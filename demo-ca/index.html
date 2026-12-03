@@ -1325,7 +1325,7 @@
          En la app no hay interruptor: un tour es de pago cuando tiene precio, y el € sale
          solo en esos. Aquí sirve para enseñar las dos caras delante del cliente. -->
     <div class="fila" style="justify-content:center; margin-top:8px;">
-      <button class="btn mini sec" id="ag-pago" aria-pressed="false" onclick="cambiaAgPago()">Ver como tours de pago</button>
+      <button class="btn mini sec" id="ag-pago" aria-pressed="false" onclick="cambiaAgPago()">Veure com a tours de pagament</button>
     </div>
     <p class="mini muted ag-pago-pie" id="ag-pago-pie" hidden></p>
   </div>
@@ -2684,9 +2684,9 @@ var GUION_SEMANA = {
           entero, el precio es por grupo con tramos y se reservó con una señal en la web. La
           aceptó una persona de la oficina —una solicitud privada no se confirma sola, decisión
           de Carlos— y el resto lo cobra el guía al empezar. Audutor no cobra: apunta. */
-       { hora:'11:30', tit:'Sevilla en privado', privado:{ hasta:6, senal:0.3 }, guia:'Elena', rec:0,
+       { hora:'11:30', tit:'Sevilla en privat', privado:{ hasta:6, senal:0.3 }, guia:'Elena', rec:0,
          res:resAg([['Fam. Whitmore',8,'Web propia',0,0,0,{senal:1}]]),
-         obs:[{ a:'admin', rec:true, t:'Solicitud de la web aceptada por la oficina el lunes. Recogida en su hotel de la Plaza Nueva, en inglés; vienen dos niños.' }] },
+         obs:[{ a:'admin', rec:true, t:'Sol·licitud de la web acceptada per l’oficina dilluns. Recollida al seu hotel de la Plaza Nueva, en anglès; vénen dos nens.' }] },
        { hora:'17:00', tit:'Centro histórico', guia:'Elena', rec:0,
          res:resAg([['T. Bergman',2,'GuruWalk',0],['Fam. Gil',3,'Web propia',0],
                     ['R. Kovács',2,'Civitatis',0],['Fam. Bonet',4,'Web propia',0],
@@ -8504,21 +8504,21 @@ function pagoAg(t, a){
 function importeAg(t, a){ return t.privado ? precioGrupoAg(t, a.p) - senalAg(t, a) : (+a.p || 0) * precioAg(t); }
 function textoPagoAg(t, a){
   var e = pagoAg(t, a);
-  return e === 'plataforma' ? 'pagada en ' + a.canal
-    : e === 'web' ? 'pagada en la web'
-    : e === 'visto' ? 'pago de la web visto'
-    : e === 'pendiente' ? '💳 pago de la web por confirmar'
-    : e === 'senal' ? 'señal pagada en la web (' + precioTxt(senalAg(t, a)) + ') · faltan ' + precioTxt(importeAg(t, a))
-    : e === 'cobrado' ? 'cobrada aquí · ' + precioTxt(importeAg(t, a)) + (a.cobro === 'tarjeta' ? ' con tarjeta' : ' en efectivo')
-    : 'por cobrar en el punto · ' + precioTxt(importeAg(t, a));
+  return e === 'plataforma' ? 'pagada a ' + a.canal
+    : e === 'web' ? 'pagada a la web'
+    : e === 'visto' ? 'pagament de la web vist'
+    : e === 'pendiente' ? '💳 pagament de la web per confirmar'
+    : e === 'senal' ? 'senyal pagada a la web (' + precioTxt(senalAg(t, a)) + ') · falten ' + precioTxt(importeAg(t, a))
+    : e === 'cobrado' ? 'cobrada aquí · ' + precioTxt(importeAg(t, a)) + (a.cobro === 'tarjeta' ? ' amb targeta' : ' en efectiu')
+    : 'per cobrar al punt · ' + precioTxt(importeAg(t, a));
 }
 function cambiaAgPago(){
   S.agPago = !S.agPago;
   var b = document.getElementById('ag-pago'), pie = document.getElementById('ag-pago-pie');
   b.setAttribute('aria-pressed', String(S.agPago));
-  b.textContent = S.agPago ? 'Volver a free tours' : 'Ver como tours de pago';
+  b.textContent = S.agPago ? 'Tornar als free tours' : 'Veure com a tours de pagament';
   pie.hidden = !S.agPago;
-  pie.textContent = 'Así lo ve un operador de tours de pago, a ' + precioTxt(precioTicket()) + ' la entrada. El ' + MK.moneda.sim + ' de cada reserva sale verde si ya está pagada y gris si se cobra en el punto: púlsalo al cobrar.';
+  pie.textContent = 'Així ho veu un operador de tours de pagament, a ' + precioTxt(precioTicket()) + ' l’entrada. El ' + MK.moneda.sim + ' de cada reserva surt verd si ja està pagada i gris si es cobra al punt: prem-lo en cobrar.';
   pintaManifiesto();
 }
 /* El resumen va arriba porque es lo primero que necesita el guía en el punto: cuánto dinero
@@ -8533,46 +8533,46 @@ function resumenPagoAg(t){
     else if (e === 'pendiente') n.porConfirmar++;
     else { n.pagadas++; if (e === 'cobrado') cobrado += importeAg(t, a); }
   });
-  return '<div class="sem-pago">' + MK.moneda.sim + ' <b>' + n.pagadas + ' ' + plural(n.pagadas, 'pagada', 'pagadas') + '</b>' +
-    (n.porCobrar ? ' · <b style="color:var(--amber)">' + n.porCobrar + ' por cobrar (' + precioTxt(debe) + ')</b>' : ' · nada por cobrar') +
-    (n.porConfirmar ? ' · ' + n.porConfirmar + ' por confirmar en la web' : '') +
-    (cobrado ? ' · ' + precioTxt(cobrado) + ' ' + plural(cobrado, 'cobrado', 'cobrados') + ' aquí' : '') + '</div>';
+  return '<div class="sem-pago">' + MK.moneda.sim + ' <b>' + n.pagadas + ' ' + plural(n.pagadas, 'pagada', 'pagades') + '</b>' +
+    (n.porCobrar ? ' · <b style="color:var(--amber)">' + n.porCobrar + ' per cobrar (' + precioTxt(debe) + ')</b>' : ' · res per cobrar') +
+    (n.porConfirmar ? ' · ' + n.porConfirmar + ' per confirmar a la web' : '') +
+    (cobrado ? ' · ' + precioTxt(cobrado) + ' ' + plural(cobrado, 'cobrado', 'cobrats') + ' aquí' : '') + '</div>';
 }
 /* El privado no tiene «reservas pagadas»: tiene un grupo, un precio y lo que falta. */
 function resumenPrivadoAg(t){
   var a = t.res[0]; if (!a) return '';
   var e = pagoAg(t, a), resto = importeAg(t, a);
-  return '<div class="sem-pago"><b>Privado</b> · ' + precioTxt(precioGrupoAg(t, a.p)) + ' el grupo de ' + a.p +
-    ' (hasta ' + t.privado.hasta + ', ' + precioTxt(precioPrivado()) + '; cada persona más, ' + precioTxt(extraPrivadoAg()) + ')' +
-    (a.senal ? ' · señal de ' + precioTxt(senalAg(t, a)) + ' pagada en la web' : '') +
-    (e === 'senal' ? ' · <b style="color:var(--amber)">faltan ' + precioTxt(resto) + '</b>'
-      : e === 'cobrado' ? ' · resto de ' + precioTxt(resto) + ' cobrado aquí' : ' · pagado') + '</div>';
+  return '<div class="sem-pago"><b>Privat</b> · ' + precioTxt(precioGrupoAg(t, a.p)) + ' el grup de ' + a.p +
+    ' (fins a ' + t.privado.hasta + ', ' + precioTxt(precioPrivado()) + '; cada persona més, ' + precioTxt(extraPrivadoAg()) + ')' +
+    (a.senal ? ' · senyal de ' + precioTxt(senalAg(t, a)) + ' pagada a la web' : '') +
+    (e === 'senal' ? ' · <b style="color:var(--amber)">falten ' + precioTxt(resto) + '</b>'
+      : e === 'cobrado' ? ' · resta de ' + precioTxt(resto) + ' cobrat aquí' : ' · pagat') + '</div>';
 }
 function pulsaPagoAg(t, a, dia, b){
   var e = pagoAg(t, a), an = ancla(b.parentNode), imp = precioTxt(importeAg(t, a)), nota = null;
   if (e === 'plataforma' || e === 'web'){
-    toast(a.n + ' pagó al reservar' + (e === 'web' ? ' en la web' : ' en ' + a.canal) + ': no hay nada que cobrarle.');
+    toast(a.n + ' va pagar en reservar' + (e === 'web' ? ' a la web' : ' en ' + a.canal) + ': no cal cobrar-li res.');
     return;
   }
   if (e === 'pendiente' || e === 'visto'){
     if (S.guiaVista){
-      toast(e === 'visto' ? 'La oficina ya vio el pago de ' + a.n + ' en la pasarela.'
-        : 'El pago de ' + a.n + ' en la web lo confirma la oficina al verlo en su pasarela. No le cobres otra vez sin preguntar.');
+      toast(e === 'visto' ? 'L’oficina ja va veure el pagament de ' + a.n + ' a la passarel·la.'
+        : 'El pagament de ' + a.n + ' a la web el confirma l’oficina quan el veu a la seva passarel·la. No li cobris un altre cop sense preguntar.');
       return;
     }
     a.pagoVisto = e === 'pendiente';
-    nota = a.pagoVisto ? 'Pago de la web de ' + a.n + ' visto en la pasarela (' + imp + ').' : 'Se retira el pago visto de ' + a.n + '.';
-    toast(a.pagoVisto ? '✓ Pago visto en la pasarela: la plaza de ' + a.n + ' queda confirmada.' : 'Quitado: el pago de ' + a.n + ' vuelve a «por confirmar».');
+    nota = a.pagoVisto ? 'Pagament de la web de ' + a.n + ' vist a la passarel·la (' + imp + ').' : 'Es retira el pagament vist de ' + a.n + '.';
+    toast(a.pagoVisto ? '✓ Pagament vist a la passarel·la: la plaça de ' + a.n + ' queda confirmada.' : 'Tret: el pagament de ' + a.n + ' torna a «per confirmar».');
   } else if (e === 'punto' || e === 'senal'){
     a.cobro = 'efectivo';
-    nota = a.n + ': cobradas ' + imp + ' en efectivo en el punto' + (e === 'senal' ? ', el resto después de la señal.' : '.');
-    toast('💶 Cobradas ' + imp + ' a ' + a.n + ' en efectivo' + (e === 'senal' ? ': con la señal, el grupo queda pagado.' : '. Suman solas en la caja del tour.'));
+    nota = a.n + ': cobrats ' + imp + ' en efectiu al punt' + (e === 'senal' ? ', la resta després de la senyal.' : '.');
+    toast('💶 Cobrats ' + imp + ' a ' + a.n + ' en efectiu' + (e === 'senal' ? ': amb la senyal, el grup queda pagat.' : '. Se sumen soles a la caixa del tour.'));
   } else {                                     // cobrado: el mismo botón lo deshace
     a.cobro = null;
-    nota = 'Se deshace el cobro de ' + a.n + ' (' + imp + ').';
-    toast('Cobro deshecho: ' + a.n + ' vuelve a «por cobrar».');
+    nota = 'Es desfà el cobrament de ' + a.n + ' (' + imp + ').';
+    toast('Cobrament desfet: ' + a.n + ' torna a «per cobrar».');
   }
-  if (dia.pasado && nota) (t.obs || (t.obs = [])).push({ a:'sistema', rec:true, t:'Rectificado en una salida cerrada: ' + nota });
+  if (dia.pasado && nota) (t.obs || (t.obs = [])).push({ a:'sistema', rec:true, t:'Rectificat en una sortida tancada: ' + nota });
   pintaManifiesto(); anclaRestaura(an);
 }
 /* EL AVISO AL LLEGAR. El gesto que el guía ya hace es marcar la llegada; acordarse de otro
@@ -8584,20 +8584,20 @@ function franjaPagoAg(d, t, a, dia){
   if (!a.ok || (e !== 'punto' && e !== 'pendiente' && e !== 'senal')) return;
   var f = document.createElement('div'); f.className = 'att-cobrar';
   if (e === 'pendiente'){
-    f.innerHTML = '<span>Ha llegado con el pago de la web <b>per confirmar</b>. Pregunta a la oficina antes de cobrarle.</span>';
+    f.innerHTML = '<span>Ha arribat amb el pagament de la web <b>per confirmar</b>. Pregunta a l’oficina abans de cobrar-li.</span>';
     d.appendChild(f); return;
   }
   f.innerHTML = (e === 'senal'
-      ? '<span>Ha llegado con la <b>señal pagada</b> (' + precioTxt(senalAg(t, a)) + '): falta el resto, <b>' + precioTxt(importeAg(t, a)) + '</b></span>'
-      : '<span>Ha llegado <b>sin pagar</b>: ' + a.p + ' × ' + precioTxt(precioAg(t)) + ' = <b>' + precioTxt(importeAg(t, a)) + '</b></span>') +
-    '<button type="button" class="btn mini" data-m="efectivo">💶 Efectivo</button>' +
-    '<button type="button" class="btn mini sec" data-m="tarjeta">💳 Tarjeta</button>';
+      ? '<span>Ha arribat amb la <b>senyal pagada</b> (' + precioTxt(senalAg(t, a)) + '): falta la resta, <b>' + precioTxt(importeAg(t, a)) + '</b></span>'
+      : '<span>Ha arribat <b>sense pagar</b>: ' + a.p + ' × ' + precioTxt(precioAg(t)) + ' = <b>' + precioTxt(importeAg(t, a)) + '</b></span>') +
+    '<button type="button" class="btn mini" data-m="efectivo">💶 Efectiu</button>' +
+    '<button type="button" class="btn mini sec" data-m="tarjeta">💳 Targeta</button>';
   f.querySelectorAll('button').forEach(function(b){ b.onclick = function(){
     var an = ancla(d.querySelector('.fila'));
     a.cobro = b.dataset.m;
-    if (dia.pasado) (t.obs || (t.obs = [])).push({ a:'sistema', rec:true, t:'Rectificado en una salida cerrada: ' + a.n + ' cobrado en el punto.' });
+    if (dia.pasado) (t.obs || (t.obs = [])).push({ a:'sistema', rec:true, t:'Rectificat en una sortida tancada: ' + a.n + ' cobrat al punt.' });
     pintaManifiesto(); anclaRestaura(an);
-    toast((a.cobro === 'tarjeta' ? '💳' : '💶') + ' Cobradas ' + precioTxt(importeAg(t, a)) + ' a ' + a.n + (a.cobro === 'tarjeta' ? ' con tarjeta.' : ' en efectivo.'));
+    toast((a.cobro === 'tarjeta' ? '💳' : '💶') + ' Cobrats ' + precioTxt(importeAg(t, a)) + ' a ' + a.n + (a.cobro === 'tarjeta' ? ' amb targeta.' : ' en efectiu.'));
   }; });
   d.appendChild(f);
 }
@@ -8607,9 +8607,9 @@ function pieEntradasAg(t){
   var ef = 0, ta = 0;
   t.res.forEach(function(a){ if (a.cobro === 'tarjeta') ta += importeAg(t, a); else if (a.cobro) ef += importeAg(t, a); });
   var p = document.createElement('p'); p.className = 'mini muted'; p.style.margin = '6px 0 0';
-  p.innerHTML = (t.privado ? '🎟️ Cobrado aquí del grupo: <b>' : '🎟️ Entradas cobradas aquí: <b>') + precioTxt(ef + ta) + '</b>' +
-    (ef && ta ? ' (' + precioTxt(ef) + ' en efectivo · ' + precioTxt(ta) + ' con tarjeta)' : ef ? ' en efectivo' : ta ? ' con tarjeta' : '') +
-    '. Se suman solas desde el ' + MK.moneda.sim + ' de cada reserva; la propina va aparte.';
+  p.innerHTML = (t.privado ? '🎟️ Cobrat aquí del grup: <b>' : '🎟️ Entrades cobrades aquí: <b>') + precioTxt(ef + ta) + '</b>' +
+    (ef && ta ? ' (' + precioTxt(ef) + ' en efectiu · ' + precioTxt(ta) + ' amb targeta)' : ef ? ' en efectiu' : ta ? ' amb targeta' : '') +
+    '. Se sumen soles des del ' + MK.moneda.sim + ' de cada reserva; la propina va a part.';
   return p;
 }
 
@@ -8660,7 +8660,7 @@ function pintaManifiestoReal(){
     var descu=t.res.reduce(function(s,r){ return s+(r.res0-r.p); },0);  // reservado − real
     var h='<div class="fila" style="justify-content:space-between; margin-bottom:4px;">'+
       '<b>🕒 '+t.hora+(t.horaAntes?' <span class="mini muted">abans '+t.horaAntes+'</span>':'')+' · '+t.tit+'</b>'+chip+'</div>'+
-      '<div class="mini muted" style="margin-bottom:6px;">Guia: <b>'+t.guia+'</b> · '+(t.privado?'privado: la salida es solo de este grupo':t.res.length+(t.res.length===1?' reserva':' reserves'))+'</div>'+
+      '<div class="mini muted" style="margin-bottom:6px;">Guia: <b>'+t.guia+'</b> · '+(t.privado?'privat: la sortida és només d’aquest grup':t.res.length+(t.res.length===1?' reserva':' reserves'))+'</div>'+
       '<div class="sem">👥 <b>'+pax+' persones</b> · ✓ '+pres+' al punt'+
         (tarde.length?' · <b>⏰ '+tarde.length+' tard</b>':'')+
         (dia.pasado && nsAuto.length
@@ -8811,8 +8811,8 @@ function pintaManifiestoReal(){
     };
     /* El privado no reparte bote ni cuenta adultos para la casa: al guía se le paga por la
        salida, y la caja solo dice lo cobrado del grupo. */
-    if (t.privado) caja.innerHTML = '<strong>💶 Cobro del privado</strong>' +
-      '<p class="mini muted" style="margin:6px 0 0;">Al guía de un privado se le paga por la salida, no por reparto. Lo que se cobre aquí lo apunta Audutor; cobrar lo cobra el operador.</p>';
+    if (t.privado) caja.innerHTML = '<strong>💶 Cobrament del privat</strong>' +
+      '<p class="mini muted" style="margin:6px 0 0;">Al guia d’un privat se li paga per la sortida, no per repartiment. El que es cobri aquí ho apunta Audutor; cobrar-ho, ho cobra l’operador.</p>';
     if (dePago) caja.appendChild(pieEntradasAg(t));
     mov.appendChild(caja);
     // observaciones del tour (cambios de pax del guía + avisos de GuIA/encargado)

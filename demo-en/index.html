@@ -369,6 +369,28 @@
   .att .pax-n{ min-width:2ch; text-align:center; font-size:17px; font-weight:800;
     font-variant-numeric:tabular-nums; color:var(--ink); }
   .att.aju{ box-shadow:inset 0 0 0 1.5px var(--gold); }
+  /* EL BOTÓN DEL DINERO DE LOS TOURS DE PAGO, como en la española (26-nov-2026, aquí desde
+     el 28-nov). Gris es «se cobra en el punto»; se ilumina al cobrar. Lo que ya venía pagado
+     —plataforma o web— sale en verde suave y no se toca. Ámbar es el pago de la web que la
+     oficina aún no ha visto en su pasarela; medio lleno, la señal de un privado. */
+  .att .eur{ flex:0 0 auto; width:44px; min-height:44px; padding:0; font:inherit; font-size:17px; font-weight:800;
+    line-height:1; border:1.5px solid var(--line); border-radius:11px; background:var(--paper); color:var(--muted);
+    opacity:.55; transition:background .18s ease, opacity .18s ease; }
+  .att .eur.e-plataforma, .att .eur.e-web{ opacity:1; background:var(--acc-soft); border-color:var(--acc-soft); color:var(--acc2); }
+  .att .eur.e-cobrado, .att .eur.e-visto{ opacity:1; background:var(--acc); border-color:var(--acc); color:#fff; }
+  .att .eur.e-pendiente{ opacity:1; background:var(--gold-soft); border-color:var(--gold); color:var(--amber); }
+  .att .eur.e-senal{ opacity:1; background:linear-gradient(90deg, var(--acc-soft) 50%, var(--paper) 50%); border-color:var(--acc-soft); color:var(--acc2); }
+  @media (prefers-reduced-motion:reduce){ .att .eur{ transition:none; } }
+  .att:has(> .att-cobrar:not([hidden])){ flex-wrap:wrap; }
+  .att-cobrar{ flex:1 0 100%; display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-top:4px;
+    padding:7px 9px; border-radius:9px; background:var(--gold-soft); color:var(--ink2); font-size:13px; }
+  .att-cobrar > span{ flex:1 0 100%; }
+  body.modo-guia .att:has(> .fila > .eur){ flex-wrap:wrap; }
+  body.modo-guia .att:has(> .fila > .eur) > .info{ flex:1 1 150px; }
+  body.modo-guia .att:has(> .fila > .eur) > .fila{ margin-left:auto; }
+  .sem-pago{ font-size:13px; color:var(--ink2); padding:2px 0 8px; margin-bottom:6px; border-bottom:1px solid var(--line); }
+  .sem-pago b{ color:var(--acc2); }
+  .ag-pago-pie{ margin:6px 0 0; text-align:center; }
   /* La fila de la OFICINA, compacta como en el panel (4-oct-2026): una línea por reserva y los
      mandos más pequeños; el móvil del guía conserva los suyos, que se usan en la calle. */
   body:not(.modo-guia) .att{ padding:6px 8px; gap:6px; flex-wrap:nowrap; }
@@ -377,6 +399,7 @@
   body:not(.modo-guia) .att .pax-b{ width:30px; min-height:32px; font-size:15px; }
   body:not(.modo-guia) .att .pax-n{ font-size:15px; }
   body:not(.modo-guia) .att .chk{ min-height:32px; padding:0 4px; font-size:11.5px; letter-spacing:-3px; }
+  body:not(.modo-guia) .att .eur{ width:30px; min-height:32px; font-size:15px; }
   body:not(.modo-guia) .att.ok .chk::after{ top:-5px; right:-5px; width:15px; height:15px; line-height:15px; font-size:11.5px; }
   body:not(.modo-guia) .btn-walkin{ width:auto; padding:7px 14px; font-size:13px; }
   .btn-hora{ margin:10px 0 0 8px; padding:7px 14px; font-size:13px; font-weight:700; }
@@ -1157,6 +1180,12 @@
       <button class="btn mini sec" onclick="agDia(1)">→</button>
     </div>
     <p class="mini muted" style="margin:6px 0 0; text-align:center;" id="ag-resumen-dia"></p>
+    <!-- El mismo manifiesto como lo tendría un operador de tours de pago (como en la española,
+         26-nov-2026). En la app no hay interruptor: un tour es de pago cuando tiene precio. -->
+    <div class="fila" style="justify-content:center; margin-top:8px;">
+      <button class="btn mini sec" id="ag-pago" aria-pressed="false" onclick="cambiaAgPago()">View as ticketed tours</button>
+    </div>
+    <p class="mini muted ag-pago-pie" id="ag-pago-pie" hidden></p>
   </div>
 
   <!-- The reload button. In the real app it sits above the manifest for the same reason
@@ -2249,7 +2278,7 @@ var S = {
     { n:"Mark Maclean",  p:5, canal:"GuruWalk",  ok:false, grupo:true, conf:true },
     { n:"Julia Keller",  p:2, canal:"Own site", ok:true },
     { n:"Dubois family",   p:4, canal:"Viator", ok:true  },
-    { n:"Iker Ortiz",    p:2, canal:"Own site", ok:false, tarde:true },
+    { n:"Iker Ortiz",    p:2, canal:"Own site", ok:false, tarde:true, cp:true },
   ],
   cupo:[ {p:'GuruWalk', cerrado:false}, {p:'Viator', cerrado:false}, {p:'Own site', cerrado:false} ],
   tours:[], tourChat:0, tourKb:0, kbAbierto:null,
@@ -2388,7 +2417,11 @@ function resAg(defs){ return defs.map(function(d){
   /* `pw`: ticketed walk booked on the OWN site and payment not yet confirmed — the tick
      is set by a person once the money shows in THEIR gateway (motor fase 2, 17-ago).
      Esta demo no lleva el detector porcentual del ciclo ES: aquí solo viaja `pw`. */
-  return {n:d[0], p:d[1], canal:d[2], ok:!!d[3], walkin:!!d[4], nsAuto:!!d[5], pw:!!s.pw}; }); }
+  /* `cp`: booked on the own site, PAID AT THE MEETING POINT; `senal`: a PRIVATE walk with
+     the deposit paid online (los dos, 28-nov-2026, como en la española). Esta demo no tiene
+     localizadores: la española elige por ellos la mitad de las reservas de la web que se
+     pagan en el punto; aquí se marcan a mano. */
+  return {n:d[0], p:d[1], canal:d[2], ok:!!d[3], walkin:!!d[4], nsAuto:!!d[5], pw:!!s.pw, cp:!!s.cp, senal:!!s.senal}; }); }
 S.agDia = 2;   // índice de "hoy" (sáb 18) en S.agenda
 /* La base ISO del parte (el «hoy» ficticio de la demo, sábado 18 de julio): con ella el
    motor resuelve «al viernes» a una fecha real y puede mover reservas de día. */
@@ -2403,25 +2436,31 @@ S.agenda = [
                   ['N. Berger',2,'GuruWalk',0,0,1],['C. Vidal',2,'Viator',0,0,1]]) },
      { hora:'17:00', tit:'Old Town', guia:'Liam', rec:214.5,
        res:resAg([['Rossi family',3,'Own site',1],['H. Meyer',2,'GuruWalk',1],['Lévy group',5,'Viator',1],
-                  ['J. Alonso',2,'Own site',1],['T. Bianchi',4,'GuruWalk',1],['Walk-in',4,'walk-in',1,1]]) },
+                  ['J. Alonso',2,'Own site',1,0,0,{cp:1}],['T. Bianchi',4,'GuruWalk',1],['Walk-in',4,'walk-in',1,1]]) },
   ]},
   { fecha:'Sat 18 Jul · TODAY', hoy:true, tours:[
      { hora:'10:00', tit:'Old Town', guia:'Emma', live:true, rec:0, res:S.att,
        obs:[{ a:'GuIA', rec:false, t:'“Dubois family” messaged to say 3 are coming, not 4 — adjust it when they arrive' }] },
      { hora:'17:00', tit:'Old Town', guia:'Liam', rec:0,
-       res:resAg([['Green family',4,'Own site',0],['L. Conti',2,'Viator',0],['S. Petit',3,'GuruWalk',0]]) },
+       res:resAg([['Green family',4,'Own site',0,0,0,{cp:1}],['L. Conti',2,'Viator',0],['S. Petit',3,'GuruWalk',0]]) },
      { hora:'18:30', tit:'Leith food & whisky walk', guia:'Emma', rec:0,
        res:resAg([['R. Ferrari',2,'Own site',0],['Dubois group',6,'GuruWalk',0]]) },
   ]},
   { fecha:'Sun 19 Jul', tours:[
      { hora:'10:00', tit:'Old Town', guia:'Liam', rec:0,
-       res:resAg([['A. Novak',2,'Viator',0],['Ruiz family',4,'Own site',0],['K. Schmidt',2,'GuruWalk',0]]) },
+       res:resAg([['A. Novak',2,'Viator',0],['Ruiz family',4,'Own site',0,0,0,{cp:1}],['K. Schmidt',2,'GuruWalk',0]]) },
+     /* A PRIVATE WALK (como el jueves de la española, 26-nov-2026): the departure belongs to
+        the whole group, the price is per group with tiers and it was booked with a deposit
+        online. A person in the office accepted the request; the guide collects the rest. */
+     { hora:'11:30', tit:'Edinburgh in private', privado:{ hasta:6, senal:0.3 }, guia:'Emma', rec:0,
+       res:resAg([['Whitmore family',8,'Own site',0,0,0,{senal:1}]]),
+       obs:[{ a:'admin', rec:true, t:'Website request accepted by the office on Monday. Pick-up at their hotel on the Royal Mile, in English; two children coming.' }] },
      { hora:'21:00', tit:'Ghosts & legends night walk', guia:'— unassigned —', sinGuia:true, rec:0,
        res:resAg([['P. Marín',2,'Own site',0,0,0,{pw:1}]]) },
   ]},
   { fecha:'Mon 20 Jul', tours:[
      { hora:'10:00', tit:'Old Town', guia:'Emma', rec:0,
-       res:resAg([['Weber family',3,'GuruWalk',0],['I. Costa',2,'Own site',0]]) },
+       res:resAg([['Weber family',3,'GuruWalk',0],['I. Costa',2,'Own site',0,0,0,{cp:1}]]) },
   ]},
 ];
 
@@ -7218,6 +7257,9 @@ function pintaManifiesto(){
    el móvil del guía no mueve reservas. Aquí el calendario son los días de la semana de la demo
    que aún no han pasado, y mover cambia de verdad la reserva de salida en la demo. */
 function aforoMover(t){
+  /* A private booking takes the whole departure: no seats left, and «Move to another
+     departure» doesn't offer it as a destination (como aforoDeTour en la española). */
+  if (t.privado) return Math.max(paxDe(t.res||[]), 1);
   if (typeof aforoDeTour === 'function') return aforoDeTour(t);
   var ficha = (S.tours||[]).filter(function(tr){ return tr.nombre === t.tit; })[0];
   var a = ficha && ficha.kb && parseInt(ficha.kb.aforo, 10);
@@ -7325,6 +7367,142 @@ function horaDemo(mov, t, dia){
   mov.appendChild(b); mov.appendChild(f);
 }
 
+/* ══ THE PAYMENT OF EACH BOOKING ON A TICKETED TOUR (española 26-nov-2026; aquí 28-nov) ══
+   Casi todas las reservas YA vienen pagadas —la plataforma cobra al reservar, la web propia
+   también— y el guía solo cobra a quien paga en el punto y a los walk-ins. Por eso el estado
+   sale del origen:
+     plataforma  paid on GuruWalk, Viator…                    soft green, not tapped
+     web         paid on the own site                         soft green, not tapped
+     pendiente   website payment not yet seen (`pw`)          amber
+     visto       the office has seen it                       green
+     senal       private walk, deposit paid online            half full
+     punto       paid at the meeting point (`cp`, walk-ins)   grey
+     cobrado     the guide has collected it                   green
+   El guía no puede dar por bueno un pago de la web: no lo ve, y si cobra otra vez cobra dos
+   veces. Eso lo confirma la oficina. */
+S.agPago = false;
+function precioAg(t){ return t.precio || (S.agPago ? precioTicket() : 0); }
+/* EL PRIVADO: precio por grupo con tramos —hasta 6, el «from» que dice GuIA; cada persona
+   más, una cantidad fija— y una señal pagada en la web. */
+function extraPrivadoAg(){ return tpRedondea(25, 5); }
+function precioGrupoAg(t, p){ return precioPrivado() + Math.max(0, (+p || 0) - t.privado.hasta) * extraPrivadoAg(); }
+function senalAg(t, a){ return a.senal ? Math.round(precioGrupoAg(t, a.res0 != null ? a.res0 : a.p) * t.privado.senal) : 0; }
+function pagoAg(t, a){
+  if (a.cobro) return 'cobrado';
+  if (a.walkin) return 'punto';
+  if (a.canal !== 'Own site') return 'plataforma';
+  if (a.pw) return a.pagoVisto ? 'visto' : 'pendiente';
+  if (t.privado && a.senal) return 'senal';
+  if (a.cp) return 'punto';
+  return 'web';
+}
+function importeAg(t, a){ return t.privado ? precioGrupoAg(t, a.p) - senalAg(t, a) : (+a.p || 0) * precioAg(t); }
+function textoPagoAg(t, a){
+  var e = pagoAg(t, a);
+  return e === 'plataforma' ? 'paid on ' + a.canal
+    : e === 'web' ? 'paid on the website'
+    : e === 'visto' ? 'website payment seen'
+    : e === 'pendiente' ? '💳 website payment to confirm'
+    : e === 'senal' ? 'deposit paid online (' + precioTxt(senalAg(t, a)) + ') · ' + precioTxt(importeAg(t, a)) + ' to go'
+    : e === 'cobrado' ? 'paid here · ' + precioTxt(importeAg(t, a)) + (a.cobro === 'tarjeta' ? ' by card' : ' in cash')
+    : 'to collect at the meeting point · ' + precioTxt(importeAg(t, a));
+}
+function cambiaAgPago(){
+  S.agPago = !S.agPago;
+  var b = document.getElementById('ag-pago'), pie = document.getElementById('ag-pago-pie');
+  b.setAttribute('aria-pressed', String(S.agPago));
+  b.textContent = S.agPago ? 'Back to free tours' : 'View as ticketed tours';
+  pie.hidden = !S.agPago;
+  pie.textContent = 'This is how a ticketed-tour operator sees it, at ' + precioTxt(precioTicket()) + ' a ticket. The ' + MK.moneda.sim + ' on each booking is green if it’s already paid and grey if it’s paid at the meeting point: tap it when you take the money.';
+  pintaManifiesto();
+}
+/* El resumen va arriba: es lo primero que necesita el guía en el punto. Cuenta reservas. */
+function resumenPagoAg(t){
+  if (t.privado) return resumenPrivadoAg(t);
+  var n = { pagadas:0, porCobrar:0, porConfirmar:0 }, debe = 0, cobrado = 0;
+  t.res.forEach(function(a){
+    if (a.nsAuto || !(+a.p)) return;
+    var e = pagoAg(t, a);
+    if (e === 'punto'){ n.porCobrar++; debe += importeAg(t, a); }
+    else if (e === 'pendiente') n.porConfirmar++;
+    else { n.pagadas++; if (e === 'cobrado') cobrado += importeAg(t, a); }
+  });
+  return '<div class="sem-pago">' + MK.moneda.sim + ' <b>' + n.pagadas + ' paid</b>' +
+    (n.porCobrar ? ' · <b style="color:var(--amber)">' + n.porCobrar + ' to collect (' + precioTxt(debe) + ')</b>' : ' · nothing to collect') +
+    (n.porConfirmar ? ' · ' + n.porConfirmar + ' to confirm online' : '') +
+    (cobrado ? ' · ' + precioTxt(cobrado) + ' collected here' : '') + '</div>';
+}
+function resumenPrivadoAg(t){
+  var a = t.res[0]; if (!a) return '';
+  var e = pagoAg(t, a), resto = importeAg(t, a);
+  return '<div class="sem-pago"><b>Private</b> · ' + precioTxt(precioGrupoAg(t, a.p)) + ' for the group of ' + a.p +
+    ' (up to ' + t.privado.hasta + ', ' + precioTxt(precioPrivado()) + '; each extra person, ' + precioTxt(extraPrivadoAg()) + ')' +
+    (a.senal ? ' · ' + precioTxt(senalAg(t, a)) + ' deposit paid online' : '') +
+    (e === 'senal' ? ' · <b style="color:var(--amber)">' + precioTxt(resto) + ' to go</b>'
+      : e === 'cobrado' ? ' · remaining ' + precioTxt(resto) + ' collected here' : ' · paid') + '</div>';
+}
+function pulsaPagoAg(t, a, dia, b){
+  var e = pagoAg(t, a), an = ancla(b.parentNode), imp = precioTxt(importeAg(t, a)), nota = null;
+  if (e === 'plataforma' || e === 'web'){
+    toast(a.n + ' paid when booking' + (e === 'web' ? ' on the website' : ' on ' + a.canal) + ': nothing to collect.');
+    return;
+  }
+  if (e === 'pendiente' || e === 'visto'){
+    if (S.guiaVista){
+      toast(e === 'visto' ? 'The office has already seen ' + a.n + '’s payment in the gateway.'
+        : a.n + '’s website payment is confirmed by the office when it shows in their gateway. Don’t charge them again without asking.');
+      return;
+    }
+    a.pagoVisto = e === 'pendiente';
+    nota = a.pagoVisto ? 'Website payment from ' + a.n + ' seen in the gateway (' + imp + ').' : 'Payment seen removed for ' + a.n + '.';
+    toast(a.pagoVisto ? '✓ Payment seen in the gateway: ' + a.n + '’s place is confirmed.' : 'Removed: ' + a.n + '’s payment is back to “to confirm”.');
+  } else if (e === 'punto' || e === 'senal'){
+    a.cobro = 'efectivo';
+    nota = a.n + ': ' + imp + ' collected in cash at the meeting point' + (e === 'senal' ? ', the rest after the deposit.' : '.');
+    toast('💶 Collected ' + imp + ' from ' + a.n + ' in cash' + (e === 'senal' ? ': with the deposit, the group is fully paid.' : '. It adds itself to the tour’s takings.'));
+  } else {                                     // cobrado: the same button undoes it
+    a.cobro = null;
+    nota = 'Collection undone for ' + a.n + ' (' + imp + ').';
+    toast('Collection undone: ' + a.n + ' is back to “to collect”.');
+  }
+  if (dia.pasado && nota) (t.obs || (t.obs = [])).push({ a:'sistema', rec:true, t:'Corrected on a closed departure: ' + nota });
+  pintaManifiesto(); anclaRestaura(an);
+}
+/* EL AVISO AL LLEGAR: quien está en el punto y no ha pagado lleva debajo una franja con lo
+   que debe, y ahí se elige efectivo o tarjeta. */
+function franjaPagoAg(d, t, a, dia){
+  var e = pagoAg(t, a);
+  if (!a.ok || (e !== 'punto' && e !== 'pendiente' && e !== 'senal')) return;
+  var f = document.createElement('div'); f.className = 'att-cobrar';
+  if (e === 'pendiente'){
+    f.innerHTML = '<span>Arrived with the website payment <b>to confirm</b>. Ask the office before charging.</span>';
+    d.appendChild(f); return;
+  }
+  f.innerHTML = (e === 'senal'
+      ? '<span>Arrived with the <b>deposit paid</b> (' + precioTxt(senalAg(t, a)) + '): the rest is due, <b>' + precioTxt(importeAg(t, a)) + '</b></span>'
+      : '<span>Arrived <b>without paying</b>: ' + a.p + ' × ' + precioTxt(precioAg(t)) + ' = <b>' + precioTxt(importeAg(t, a)) + '</b></span>') +
+    '<button type="button" class="btn mini" data-m="efectivo">💶 Cash</button>' +
+    '<button type="button" class="btn mini sec" data-m="tarjeta">💳 Card</button>';
+  f.querySelectorAll('button').forEach(function(b){ b.onclick = function(){
+    var an = ancla(d.querySelector('.fila'));
+    a.cobro = b.dataset.m;
+    if (dia.pasado) (t.obs || (t.obs = [])).push({ a:'sistema', rec:true, t:'Corrected on a closed departure: ' + a.n + ' collected at the meeting point.' });
+    pintaManifiesto(); anclaRestaura(an);
+    toast((a.cobro === 'tarjeta' ? '💳' : '💶') + ' Collected ' + precioTxt(importeAg(t, a)) + ' from ' + a.n + (a.cobro === 'tarjeta' ? ' by card.' : ' in cash.'));
+  }; });
+  d.appendChild(f);
+}
+/* Lo cobrado en el punto, en la caja: se suma de los botones, sin volver a teclearlo. */
+function pieEntradasAg(t){
+  var ef = 0, ta = 0;
+  t.res.forEach(function(a){ if (a.cobro === 'tarjeta') ta += importeAg(t, a); else if (a.cobro) ef += importeAg(t, a); });
+  var p = document.createElement('p'); p.className = 'mini muted'; p.style.margin = '6px 0 0';
+  p.innerHTML = (t.privado ? '🎟️ Collected here from the group: <b>' : '🎟️ Tickets paid here: <b>') + precioTxt(ef + ta) + '</b>' +
+    (ef && ta ? ' (' + precioTxt(ef) + ' in cash · ' + precioTxt(ta) + ' by card)' : ef ? ' in cash' : ta ? ' by card' : '') +
+    '. They add up on their own from the ' + MK.moneda.sim + ' on each booking; tips are separate.';
+  return p;
+}
+
 function pintaManifiestoReal(){
   var tt=agTotales();
   document.getElementById('ag-sem-pax').textContent=tt.semPax;
@@ -7360,20 +7538,24 @@ function pintaManifiestoReal(){
     // cabecera
     var chip = t.live?'<span class="chip" style="background:var(--acc-soft); color:var(--acc2);">out now</span>'
              : t.sinGuia?'<span class="chip rojo">no guide</span>'
-             : dia.pasado?'<span class="chip gris">cerrado</span>'
-             : '<span class="chip gris">programado</span>';
+             : dia.pasado?'<span class="chip gris">closed</span>'
+             : '<span class="chip gris">scheduled</span>';
     t.res.forEach(function(a){ if(a.res0==null) a.res0=a.p; });
     var faltan=t.res.reduce(function(s,r){return s+(r.walkin?0:Math.max(0,r.res0-(r.ok?r.p:0)))},0);
     var descu=t.res.reduce(function(s,r){ return s+(r.res0-r.p); },0);  // reservado − real
     var h='<div class="fila" style="justify-content:space-between; margin-bottom:4px;">'+
       '<b>🕒 '+gpHora12(t.hora)+(t.horaAntes?' <span class="mini muted">was '+gpHora12(t.horaAntes)+'</span>':'')+' · '+t.tit+'</b>'+chip+'</div>'+
-      '<div class="mini muted" style="margin-bottom:6px;">Guide: <b>'+t.guia+'</b> · '+t.res.length+' booking'+(t.res.length===1?'':'s')+'</div>'+
+      '<div class="mini muted" style="margin-bottom:6px;">Guide: <b>'+t.guia+'</b> · '+(t.privado?'private: this departure is just for this group':t.res.length+' booking'+(t.res.length===1?'':'s'))+'</div>'+
       '<div class="sem">👥 <b>'+pax+' people</b> · ✓ '+pres+' at the meeting point'+
         (tarde.length?' · <b>⏰ '+tarde.length+' running late</b>':'')+
         (dia.pasado && nsAuto.length
           ? ' · <b style="color:var(--rojo);">🚫 '+nsAuto.length+' no-shows (auto)</b>'
           : '')+' · '+faltan+' missing'+
         (descu!==0?' · <b style="color:'+(descu>0?'var(--rojo)':'var(--acc)')+';">out by '+(descu>0?'−':'+')+Math.abs(descu)+'</b>':'')+'</div>';
+    var dePago = !!t.privado || !!precioAg(t);
+    /* Una salida que ya pasó se cobró en su día: lo que se pagaba en el punto sale cobrado. */
+    if (dePago && dia.pasado) t.res.forEach(function(a){ if (a.ok && a.cobro === undefined && ['punto','senal'].indexOf(pagoAg(t, a)) > -1) a.cobro = 'efectivo'; });
+    if (dePago) h += resumenPagoAg(t);
     mov.innerHTML=h;
     // aviso de grupo (solo tour live, con el grupo Maclean si está)
     if (t.live && t.res.some(function(r){return r.grupo})){
@@ -7392,18 +7574,23 @@ function pintaManifiestoReal(){
       d.innerHTML='<div class="info">'+(a.walkin?'➕ ':'')+a.n+' · '+a.p+'p'+
         '<small>'+a.canal+(a.tarde&&!a.ok?' · ⏰ said they’re running late':'')+
         (a.nsAuto?' · <b style="color:var(--rojo);">🚫 no-show (marked automatically)</b>':'')+
-        (a.pw?' · 💳 payment to confirm':'')+
+        (dePago?' · '+textoPagoAg(t, a):a.pw?' · 💳 payment to confirm':'')+
         (a.grupo?' · 👥 group':'')+(a.walkin?' · walk-in':'')+difTxt+'</small></div>'+
         '<div class="fila" style="gap:4px; align-items:center;" data-ancla="att:'+String(a.n).replace(/"/g,'')+'">'+
           '<button class="pax-b" data-d="-1" title="one person fewer">−</button>'+
           '<span class="pax-n" aria-hidden="true">'+a.p+'</span>'+
           '<button class="pax-b" data-d="1" title="one person more">+</button>'+
+          /* El dinero va ANTES de los muñecos: la llegada se queda en el borde. */
+          (dePago ? '<button type="button" class="eur e-'+pagoAg(t, a)+'" aria-pressed="'+(['cobrado','visto','plataforma','web'].indexOf(pagoAg(t, a))>-1)+'"'+
+            ' title="'+textoPagoAg(t, a).replace(/^💳 /,'')+'" aria-label="Payment for '+String(a.n).replace(/"/g,'')+': '+textoPagoAg(t, a).replace(/^💳 /,'')+'">'+MK.moneda.sim+'</button>' : '')+
           '<button class="chk" title="Check in">'+'🧍'.repeat(Math.min(a.p,4)||1)+'</button>'+
         '</div>';
       d.querySelector('.chk').onclick=function(){ if(dia.pasado&&!confirm('Correct attendance for this closed departure? Accounts may change. Review any claim already submitted.')) return; var an=ancla(this.parentNode); a.ok=!a.ok; if(dia.pasado){ a.nsAuto=!a.ok&&!a.walkin; (t.obs||(t.obs=[])).push({a:'sistema',rec:true,t:'Attendance corrected in the demo: '+a.n+' · '+(a.ok?'present':'absent')+'. No platform claim has been changed.'}); } RECIEN_ATT=a; if (navigator.vibrate) { try { navigator.vibrate(8); } catch(e){} } pintaManifiesto(); RECIEN_ATT=null; anclaRestaura(an);
         if(a.ok) toast(a.n+' checked in ✓ — it shows on the dashboard straight away'); };
       d.querySelectorAll('.pax-b').forEach(function(b){ b.onclick=function(){ var an=ancla(b.parentNode); ajustarPax(t, a, +b.dataset.d); anclaRestaura(an); }; });
-      if (!S.guiaVista && !a.walkin) masDemo(d, t, a, dia);   // «⋯» con mover, solo en la oficina
+      if (dePago){ var eur=d.querySelector('.eur'); eur.onclick=function(){ pulsaPagoAg(t, a, dia, eur); }; franjaPagoAg(d, t, a, dia); }
+      /* El privado no se mueve a otra salida: lo que cambia es la hora de la suya. */
+      if (!S.guiaVista && !a.walkin && !t.privado) masDemo(d, t, a, dia);   // «⋯» con mover, solo en la oficina
       mov.appendChild(d);
     });
     /* No-shows automáticos: el tour se cierra solo media hora después de terminar (como la app
@@ -7441,7 +7628,8 @@ function pintaManifiestoReal(){
       pintaManifiesto();
       toast('➕ '+nom+' ('+p+'p) added to the tour at '+t.hora+' — counts towards takings and the payout');
     };
-    mov.appendChild(wbtn); mov.appendChild(wform);
+    /* A un privado no se suma un walk-in: la salida es del grupo. */
+    if (!t.privado){ mov.appendChild(wbtn); mov.appendChild(wform); }
     /* Cambiar la hora de esta salida, como en el manifiesto de la app (5-oct-2026). */
     if (!S.guiaVista && !dia.pasado && !t.live) horaDemo(mov, t, dia);
     // caja de recaudación
@@ -7492,6 +7680,11 @@ function pintaManifiestoReal(){
       t.rec=v; pintaManifiesto();
       toast('💶 Takings saved: '+euros(v)+' — it already counts in the week, the month and the payout');
     };
+    /* El privado no reparte bote: al guía se le paga por la salida, y la caja solo dice lo
+       cobrado del grupo. */
+    if (t.privado) caja.innerHTML = '<strong>💶 Private payment</strong>' +
+      '<p class="mini muted" style="margin:6px 0 0;">The guide on a private walk is paid per departure, not from a split. Audutor records what’s collected here; the operator does the collecting.</p>';
+    if (dePago) caja.appendChild(pieEntradasAg(t));
     mov.appendChild(caja);
     // observaciones del tour (cambios de pax del guía + avisos de GuIA/encargado)
     t.obs = t.obs || [];
