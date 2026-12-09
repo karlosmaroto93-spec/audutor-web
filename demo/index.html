@@ -1149,7 +1149,7 @@
     <details class="demo-ajustes"><summary>Plan y mercado</summary>
     <div class="leyenda-planes">
       <b>Tu plan (demo):</b> cámbialo y mira qué se desbloquea. Esencial trae
-      <b>1 tour y 2 guías</b>; desde Pro, ilimitados. El plan es un <b>bono de viajeros</b>: tu web va en todos; GuIA se suma aparte.
+      <b>1 tour y 2 guías</b>; desde Pro, ilimitados y con los mensajes anti no-show. El plan es un <b>bono de viajeros</b>: tu web va en todos; GuIA se suma aparte.
       <div class="mk-sel">
         <b>Mercado (demo):</b> el mismo producto, en el mismo idioma, adaptado a la moneda, el modelo de negocio y las costumbres de cada país.
         <div class="fila" id="mk-btns" style="gap:4px; margin-top:6px; flex-wrap:wrap;"></div>
@@ -1464,7 +1464,7 @@
       <span class="chip gris">toda la empresa</span>
     </div>
     <div class="mini muted" style="margin:8px 0 4px;">El mensaje que se envía al acabar cada
-      tour. El agradecimiento va <b>a todos</b>; el <b>enlace de reseñas</b> solo a quien dijo que sí,
+      tour. El agradecimiento va <b>a todos</b> salvo a las de GuruWalk, que no deja escribir acabado el tour; el <b>enlace de reseñas</b> solo a quien dijo que sí,
       y nunca a las de plataforma (ya reciben la suya). <details class="mas"><summary>ⓘ más</summary><span class="mas-p">Responde estas preguntas rápidas y abajo se despliega el mensaje final
       que queda, adaptado solo a cada tour de tu empresa.</span></details></div>
     <div id="post-preguntas"></div>
@@ -1521,7 +1521,7 @@
 
   <div class="card" id="ns-franja" style="box-shadow:inset 4px 0 0 var(--acc);">
     🌙 <b>Los recordatorios se preparan de 8:00 a 21:00.</b>
-    Lo que caería fuera de esa franja se propone para las 8:00.
+    Lo que caería fuera de esa franja se pasa a la mañana, a partir de las 8:00.
     Audutor prepara el texto: <b>tú lo envías desde tu propio móvil</b>, por WhatsApp o SMS.
     No se envía automáticamente ni se comprueba aquí su entrega. Va en todos los planes.
   </div>
@@ -2901,14 +2901,17 @@ function clonaTours(ts){
    a las diez y falla a las ocho no es una red. Cuando el día viene fijado (`__DEMO_HOY`,
    que es el gancho de las pruebas) la hora se fija también, a las 10:30 — que es la que
    deja el 10:00 en marcha, o sea el estado con el que se escribió el banco.
-   Con `?dia=` NO se fija: ahí la demo se está enseñando de verdad y la hora es la de quien
-   la abre. */
+   SIEMPRE LAS 10:30 (9-dic-2026, decisión de Carlos). Tomaba la hora de quien la abría, y de
+   noche la primera pantalla decía «Ningún tour en marcha · Hoy ya no queda ninguna salida» con
+   avisos de un tour de las 10:00 ya pasado: quien leía el correo de captación por la tarde veía
+   la peor versión (docs/evaluaciones/2026-12-08-analisis-completo, punto 3). La demo inglesa ya
+   fijaba las 10:30. Para enseñar otro momento a propósito, `?hora=HH:MM`. */
 var VENTANA_LIVE_ANTES = 30, VENTANA_LIVE_DESPUES = 150;
 var HORA_DEMO = (function(){
-  var fijada = (typeof window !== 'undefined' && window.__DEMO_AHORA) ||
-    (typeof window !== 'undefined' && window.__DEMO_HOY ? '10:30' : null);
-  if (fijada){ var p = String(fijada).split(':'); return (+p[0])*60 + (+p[1]||0); }
-  var n = new Date(); return n.getHours()*60 + n.getMinutes();
+  var pedida = typeof location !== 'undefined' &&
+    (location.search.match(/[?&]hora=(\d{1,2}:\d{2})/) || [])[1];
+  var fijada = (typeof window !== 'undefined' && window.__DEMO_AHORA) || pedida || '10:30';
+  var p = String(fijada).split(':'); return (+p[0])*60 + (+p[1]||0);
 })();
 /* «HORA», en el nombre, por un fallo: se llamaba `minutosDe` y el 16-nov el motor de GuIA,
    incrustado más abajo en este mismo <script>, declaró su `minutosDe(txt)` —los minutos de un

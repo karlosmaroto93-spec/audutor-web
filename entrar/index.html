@@ -127,6 +127,11 @@ button:disabled{ background:var(--line); color:var(--muted); cursor:default; }
 .alta-condiciones b{ display:block; color:var(--ink); margin-bottom:4px; }
 @media (prefers-reduced-motion:reduce){ .modo{ transition:none; } }
 .campo-mas{ margin-top:14px; }
+/* La casilla del contrato de encargo: caja a la izquierda del texto, que en un móvil ocupa
+   dos líneas, y sin el negrita de las etiquetas de los campos. */
+label.acepta{ display:flex; align-items:flex-start; gap:10px; margin-top:16px;
+  font-weight:400; font-size:13px; line-height:1.45; }
+label.acepta input{ flex:0 0 auto; width:20px; height:20px; margin:0; }
 .aviso{ margin:16px 0 0; font-size:13px; line-height:1.45; }
 .aviso.malo{ color:var(--coral); }
 .aviso.bueno{ color:var(--acc); }
@@ -199,6 +204,11 @@ button:disabled{ background:var(--line); color:var(--muted); cursor:default; }
       <option value="NL">Países Bajos</option>
       <option value="XX">Otro país</option>
     </select>
+    <!-- EL CONTRATO DE ENCARGO (8-dic-2026): la app no crea la cuenta sin él. `required`
+         y sin marcar por defecto; el enlace lo apunta el script a la app, como el resto. -->
+    <label class="acepta"><input id="ac" type="checkbox" required>
+      <span>He leído y acepto el <a id="ac-texto" href="#" target="_blank" rel="noopener">contrato
+      de encargo del tratamiento</a> en nombre de mi empresa.</span></label>
     <button type="submit" id="ab">Crear mi empresa</button>
     <p class="aviso" id="amsg" role="status" aria-live="polite"></p>
   </form>
@@ -222,6 +232,7 @@ var APP_URL = 'https://audutor.fly.dev';
   var cerrado = document.getElementById('cerrado');
   if (!APP_URL){ cerrado.hidden = false; return; }
   document.getElementById('acceso-app').href = APP_URL.replace(/\/+$/, '') + '/';
+  document.getElementById('ac-texto').href = APP_URL.replace(/\/+$/, '') + '/contrato-de-encargo';
   f.hidden = false;
 
   var msg = document.getElementById('msg');
@@ -293,7 +304,7 @@ var APP_URL = 'https://audutor.fly.dev';
     ev.preventDefault();
     var correo = document.getElementById('ae').value.trim();
     var empresa = document.getElementById('an').value.trim();
-    if (!correo || !empresa) return;
+    if (!correo || !empresa || !document.getElementById('ac').checked) return;
     ab.disabled = true; ab.textContent = 'Creando…';
     amsg.className = 'aviso'; amsg.textContent = '';
     fetch(APP_URL.replace(/\/+$/, '') + '/api/alta/empresa', {
@@ -301,7 +312,7 @@ var APP_URL = 'https://audutor.fly.dev';
       /* El país es dato de la empresa (moneda, y mañana zona horaria y avisos):
          hasta ahora nadie lo preguntaba y toda alta quedaba como España. Optativo:
          el servidor sigue aceptando el cuerpo sin él. */
-      body: JSON.stringify({ email: correo, nombreEmpresa: empresa,
+      body: JSON.stringify({ email: correo, nombreEmpresa: empresa, aceptaContrato: true,
                              pais: (document.getElementById('ap') || {}).value || undefined }),
     }).then(function(r){
       return r.json().catch(function(){ return {}; }).then(function(j){

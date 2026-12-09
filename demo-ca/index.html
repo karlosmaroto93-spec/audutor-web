@@ -1146,7 +1146,7 @@
     <details class="demo-ajustes"><summary>Pla i mercat</summary>
     <div class="leyenda-planes">
       <b>El teu pla (demo):</b> canvia’l i mira què es desbloqueja. Essencial porta
-      <b>1 tour i 2 guies</b>; des de Pro, il·limitats. El pla és un <b>bo de viatgers</b>: la teva web va en tots; GuIA se suma a part.
+      <b>1 tour i 2 guies</b>; desde Pro, ilimitados y con los mensajes anti no-show. El plan es un <b>bo de viatgers</b>: la teva web va en tots; GuIA se suma a part.
       <div class="mk-sel">
         <b>Mercat (demo):</b> el mateix producte, en el mateix idioma, adaptat a la moneda, el model de negoci i els costums de cada país.
         <div class="fila" id="mk-btns" style="gap:4px; margin-top:6px; flex-wrap:wrap;"></div>
@@ -1438,7 +1438,7 @@
       <h2 style="margin:0;">📮 Missatge post-tour</h2>
       <span class="chip gris">tota l’empresa</span>
     </div>
-    <div class="mini muted" style="margin:8px 0 4px;">El missatge que s’envia en acabar cada tour. L’agraïment va <b>a tothom</b>; l’<b>enllaç de ressenyes</b> només a qui va dir que sí, i mai a les de plataforma (ja reben la seva). <details class="mas"><summary>ⓘ més</summary><span class="mas-p">Respon aquestes preguntes ràpides i a sota es desplega el missatge final, adaptat només a cada tour de la teva empresa.</span></details></div>
+    <div class="mini muted" style="margin:8px 0 4px;">El missatge que s’envia en acabar cada tour. L’agraïment va <b>a tothom</b> excepte a les de GuruWalk, que no deixa escriure un cop acabat el tour; l’<b>enllaç de ressenyes</b> només a qui va dir que sí, i mai a les de plataforma (ja reben la seva). <details class="mas"><summary>ⓘ més</summary><span class="mas-p">Respon aquestes preguntes ràpides i a sota es desplega el missatge final, adaptat només a cada tour de la teva empresa.</span></details></div>
     <div id="post-preguntas"></div>
     <p class="mini muted" id="post-hint" style="margin:10px 0 0;"></p>
     <div id="post-prev" style="display:none;"></div>
@@ -1484,7 +1484,7 @@
 
   <div class="card" id="ns-franja" style="box-shadow:inset 4px 0 0 var(--acc);">
     🌙 <b>Els recordatoris es preparen de 8:00 a 21:00.</b>
-    El que cauria fora d’aquesta franja es proposa per a les 8:00. Audutor prepara el text: <b>tu l’envies des del teu propi mòbil</b>, per WhatsApp o SMS. No s’envia automàticament ni se’n comprova aquí el lliurament. Va en tots els plans.
+    El que cauria fora d’aquesta franja passa al matí, a partir de les 8:00. Audutor prepara el text: <b>tu l’envies des del teu propi mòbil</b>, per WhatsApp o SMS. No s’envia automàticament ni se’n comprova aquí el lliurament. Va en tots els plans.
   </div>
 
   <div class="card" style="overflow-x:auto;" id="ns-tabla-card">
@@ -2795,14 +2795,17 @@ function clonaTours(ts){
    a las diez y falla a las ocho no es una red. Cuando el día viene fijado (`__DEMO_HOY`,
    que es el gancho de las pruebas) la hora se fija también, a las 10:30 — que es la que
    deja el 10:00 en marcha, o sea el estado con el que se escribió el banco.
-   Con `?dia=` NO se fija: ahí la demo se está enseñando de verdad y la hora es la de quien
-   la abre. */
+   SIEMPRE LAS 10:30 (9-dic-2026, decisión de Carlos). Tomaba la hora de quien la abría, y de
+   noche la primera pantalla decía «Ningún tour en marcha · Hoy ya no queda ninguna salida» con
+   avisos de un tour de las 10:00 ya pasado: quien leía el correo de captación por la tarde veía
+   la peor versión (docs/evaluaciones/2026-12-08-analisis-completo, punto 3). La demo inglesa ya
+   fijaba las 10:30. Para enseñar otro momento a propósito, `?hora=HH:MM`. */
 var VENTANA_LIVE_ANTES = 30, VENTANA_LIVE_DESPUES = 150;
 var HORA_DEMO = (function(){
-  var fijada = (typeof window !== 'undefined' && window.__DEMO_AHORA) ||
-    (typeof window !== 'undefined' && window.__DEMO_HOY ? '10:30' : null);
-  if (fijada){ var p = String(fijada).split(':'); return (+p[0])*60 + (+p[1]||0); }
-  var n = new Date(); return n.getHours()*60 + n.getMinutes();
+  var pedida = typeof location !== 'undefined' &&
+    (location.search.match(/[?&]hora=(\d{1,2}:\d{2})/) || [])[1];
+  var fijada = (typeof window !== 'undefined' && window.__DEMO_AHORA) || pedida || '10:30';
+  var p = String(fijada).split(':'); return (+p[0])*60 + (+p[1]||0);
 })();
 /* «HORA», en el nombre, por un fallo: se llamaba `minutosDe` y el 16-nov el motor de GuIA,
    incrustado más abajo en este mismo <script>, declaró su `minutosDe(txt)` —los minutos de un
