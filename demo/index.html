@@ -47,7 +47,7 @@
        CONTRASTE; la sombra solo lo confirma. */
     /* LOS TONOS DE LOS ICONOS DEL MENÚ (25-sep). Al cambiar los emoji por trazos el menú se
        quedó de un solo color, y Carlos lo echó en falta: los emoji eran lo que daba color a la
-       columna y lo que dejaba encontrar una entrada sin leerla. Siete tonos, cada uno en claro
+       columna y lo que dejaba encontrar una entrada sin leerla. Ocho tonos, cada uno en claro
        (sobre el verde del menú) y hondo (sobre la crema de la entrada activa). El mismo mapa
        icono → tono en la app (`mando.js`, TONO) y en la demo; `mismo-aspecto` lo vigila. */
     --tono-verde:#86dfb4; --tono-verde-hondo:#12805f;
@@ -57,6 +57,7 @@
     --tono-teal:#72d9ca;  --tono-teal-hondo:#12776b;
     --tono-lila:#c7b8fb;  --tono-lila-hondo:#6a4cbf;
     --tono-rosa:#f7aac6;  --tono-rosa-hondo:#ad3d67;
+    --tono-gris:#c9d8d1;  --tono-gris-hondo:#54655d;
     --ink:#1c2b25; --ink2:#40554c; --muted:#5c6b64; --bg:#eee7d7; --paper:#fffefa;
     --acc:#12805f; --acc2:#0c6b56; --acc-deep:#0a5847; --acc-soft:#e2f1e9;
     --gold:#d99a33; --gold-soft:#fbf3e1; --amber:#7a5210;
@@ -93,7 +94,7 @@
      se leía como un corte pegado. El verde resuelve las dos cosas a la vez — separa el
      mando del lienzo, que es como se ordenan las aplicaciones de trabajo, y hace rimar
      la demo con la barra superior de la app real, que ya es este mismo verde. */
-  aside.demo-sidebar{ background:linear-gradient(180deg, #14634c, #0e4a3a 60%, #0c4133); color:#c9ddd4; padding:20px 14px; position:sticky; top:0; height:100vh; overflow:auto; border-right:1px solid rgba(0,0,0,.18); box-shadow:inset -1px 0 0 rgba(255,255,255,.06); scrollbar-width:thin; scrollbar-color:#9e8e68 transparent; }
+  aside.demo-sidebar{ background:linear-gradient(180deg, #0f4d3c, #0c4133 45%, #0b3b2e); color:#c9ddd4; padding:20px 14px; position:sticky; top:0; height:100vh; overflow:auto; border-right:1px solid rgba(0,0,0,.18); box-shadow:inset -1px 0 0 rgba(255,255,255,.06); scrollbar-width:thin; scrollbar-color:#9e8e68 transparent; }
   aside.demo-sidebar::-webkit-scrollbar{ width:7px; }
   aside.demo-sidebar::-webkit-scrollbar-track{ background:transparent; }
   aside.demo-sidebar::-webkit-scrollbar-thumb{ background:#9e8e68; border:2px solid #0e4a3a; border-radius:99px; }
@@ -129,9 +130,9 @@
   /* Los iconos del menú: trazos que heredan el color, igual que en la app. */
   aside nav .ico{ flex:0 0 auto; vertical-align:-3px; }
   /* Cada icono en su baldosa de color, como en el menú de la app (mismo mapa icono → tono). */
-  aside nav .ico{ width:15px; height:15px; padding:3.5px; box-sizing:content-box; border-radius:6px;
-    color:var(--t, #eaf4ef); background:color-mix(in srgb, var(--t, #eaf4ef) 17%, transparent); }
-  aside nav a.act .ico{ color:var(--th, #0c4133); background:color-mix(in srgb, var(--th, #0c4133) 13%, transparent); }
+  aside nav .ico{ width:20px; height:20px; padding:6px; box-sizing:content-box; border-radius:10px;
+    color:#0c3328; background:var(--t, #eaf4ef); }
+  aside nav a.act .ico{ color:#fff; background:var(--th, #0c4133); }
   .t-verde{ --t:var(--tono-verde); --th:var(--tono-verde-hondo); }
   .t-oro{ --t:var(--tono-oro); --th:var(--tono-oro-hondo); }
   .t-coral{ --t:var(--tono-coral); --th:var(--tono-coral-hondo); }
@@ -139,7 +140,8 @@
   .t-teal{ --t:var(--tono-teal); --th:var(--tono-teal-hondo); }
   .t-lila{ --t:var(--tono-lila); --th:var(--tono-lila-hondo); }
   .t-rosa{ --t:var(--tono-rosa); --th:var(--tono-rosa-hondo); }
-  aside nav a{ display:flex; gap:8px; align-items:center; color:#dce9e1; text-decoration:none; padding:10px 11px; min-height:44px; border-radius:9px; font-size:13px; font-weight:500; margin-bottom:3px; transition:background .14s, color .14s; }
+  .t-gris{ --t:var(--tono-gris); --th:var(--tono-gris-hondo); }
+  aside nav a{ display:flex; gap:11px; align-items:center; color:#eaf4ef; text-decoration:none; padding:5px 8px; min-height:44px; border-radius:10px; font-size:15px; font-weight:600; margin:1px 0; transition:background .14s, color .14s; }
   aside nav a:hover{ background:rgba(255,255,255,.09); color:#fff; }
   /* ===== La lupa líquida del menú lateral =====
      La misma gota de cristal que en la web, pero QUIETA: en un menú que se usa para
@@ -149,8 +151,8 @@
      entrada la gota se retira. El script va al final de la página. */
   #nav-princ{ position:relative; }
   #nav-princ > *:not(.gota){ position:relative; z-index:1; }
-  #nav-princ a, #nav-princ .nav-g-cab{ transform-origin:left center; transition:background .14s, color .14s; }
-  #nav-princ a:not(.act):hover, #nav-princ .nav-g-cab:hover{ background:transparent; }
+  #nav-princ a{ transform-origin:left center; transition:background .14s, color .14s; }
+  #nav-princ a:not(.act):hover{ background:transparent; }
   #nav-princ .lupa{ color:#fff; }
   .gota{ position:absolute; top:0; left:0; z-index:0; width:0; height:0; background:rgba(242,196,106,.10); border:1px solid rgba(242,196,106,.24); box-shadow:inset 0 1px 0 rgba(255,255,255,.05), 0 3px 8px -5px rgba(0,0,0,.28); opacity:0; pointer-events:none; transform:translate(0,0); transition:transform .22s ease, width .22s ease, height .22s ease, opacity .18s ease; animation:none; border-radius:9px; will-change:transform,width,height; }
     .gota.visible{ opacity:1; }
@@ -180,19 +182,13 @@
      profundo del lateral quedaba una losa fría que se comía la atención. El crema es el
      mismo tono del área de contenido, así que el activo pasa a decir algo además de
      destacar: es la página en la que estás, del mismo material que lo que abre. */
-  aside nav a.act{ background:var(--bg); color:#0c4133; font-weight:700; box-shadow:inset 3px 0 0 var(--gold), 0 2px 4px rgba(0,0,0,.08); }
-  /* Operaciones: la entrada destacada — es donde se vive cada mañana */
-  aside nav a.destacada{ font-size:17px; padding:12px 11px; min-height:50px; border:1px solid rgba(255,255,255,.18); background:rgba(255,255,255,.035); margin-bottom:16px; border-radius:10px; color:#eaf4ef; }
-  aside nav a.destacada.act{ background:var(--bg); border-color:var(--bg); color:#0c4133; }
-  /* grupos desplegables del menú, por temas */
+  aside nav a.act{ background:var(--bg); color:#0c4133; font-weight:700; }
   /* ── El menú, plegable en móvil ────────────────────────────────────────────────────
      En móvil el lateral deja de ser lateral: se apila arriba y, con el menú entero
      desplegado, ocupaba la primera pantalla completa. Quien abre la demo en el teléfono
      veía un índice, no el producto. Ahora hay un botón y el menú nace cerrado.
      En escritorio el botón no existe y el menú se ve siempre: ahí el lateral no le quita
-     sitio a nada. Lo que sí cambia en los dos es que los GRUPOS nacen plegados, para que
-     el primer golpe de vista sea corto — `ir()` abre solo el grupo de la vista activa,
-     así que ni te pierdes al navegar ni se rompe un enlace directo a una vista de dentro. */
+     sitio a nada. */
   /* El aviso legal, al pie de la PÁGINA. Estuvo en dos sitios malos antes: entre el
      nombre de la empresa y el menú (el punto de más peso visual de la barra) y luego al
      final del lateral — que sobre el papel es el fondo, pero con el menú plegado el
@@ -224,32 +220,10 @@
     aside.menu-abierto .pie-demo{ display:block; }
 
   }
-  .nav-g-cab{ display:flex; gap:8px; align-items:center; width:100%; text-align:left; border:0; background:transparent; color:#b5cdc0; padding:10px 11px; min-height:44px; border-radius:9px; font-size:11.5px; font-weight:700; letter-spacing:.045em; text-transform:uppercase; margin-bottom:2px; cursor:pointer; font-family:inherit; transition:background .14s, color .14s; }
-  .nav-g-cab:hover{ background:rgba(255,255,255,.09); color:#fff; }
-  /* ── LA FLECHA DEL MENÚ ───────────────────────────────────────────────────────────
-     Era el carácter «▾» a 11 px y en el gris del texto: sobre el verde de la barra casi no
-     se veía, y a un palmo del ojo no se distinguía si el grupo estaba abierto o cerrado.
-
-     Ahora se DIBUJA con dos bordes en vez de escribirse. Tres motivos, y ninguno es de
-     gusto: un glifo depende de la fuente del sistema y cambia de tamaño y de peso en cada
-     máquina; un trazo de 2 px sobre fondo oscuro se ve donde un carácter fino no; y así el
-     estado abierto puede tener SU PROPIO COLOR además de su giro — que es la regla de la
-     casa, el estado se distingue por forma y no solo por color. */
-  .nav-g-cab .flecha{ margin-left:auto; flex:0 0 auto; width:16px; height:16px;
-    position:relative; font-size:0; color:transparent; transition:transform .22s ease; }
-  .nav-g-cab .flecha::before{ content:''; position:absolute; left:3px; top:4px;
-    width:8px; height:8px; border-right:2px solid #9dc4b6; border-bottom:2px solid #9dc4b6;
-    transform:rotate(45deg); border-radius:1px; transition:border-color .14s; }
-  .nav-g-cab:hover .flecha::before{ border-color:#fff; }
-  .nav-g.abierto .nav-g-cab .flecha{ transform:rotate(180deg); }
-  /* Abierto además en dorado: si el único cambio fuera el giro, con el menú a media
-     pantalla hay que mirar dos veces para saber cuál está desplegado. */
-  .nav-g.abierto .nav-g-cab .flecha::before{ border-color:var(--gold); }
-  .nav-g.abierto .nav-g-cab{ color:#fff; }
-  .nav-g-hijos{ display:none; padding-left:4px; border-left:1px solid rgba(255,255,255,.16); margin:2px 0 11px 14px; }
-  .nav-g.abierto .nav-g-hijos{ display:block; animation:aparece .25s ease; }
-  aside nav a .n{ margin-left:auto; background:var(--rojo); color:#fff; font-size:11.5px;
-    font-weight:800; border-radius:99px; padding:1px 7px; }
+  /* La raya que separa lo de cada día de GuIA y los ajustes, como `.mando-raya` del panel. */
+  .nav-raya{ height:1px; margin:12px 10px; background:rgba(255,255,255,.18); }
+  aside nav a .n{ margin-left:auto; background:#e8a33d; color:#0c4133; font-size:13px; min-width:22px;
+    text-align:center; font-weight:800; border-radius:99px; padding:1px 6px; }
   .pie-demo{ font-size:11.5px; color:#a9c6b8; padding:18px 8px 4px; line-height:1.55; border-top:1px solid rgba(255,255,255,.15); margin-top:14px; }
   .pie-demo button{ background:none; border:1px solid rgba(255,255,255,.24); color:#dce9e1; border-radius:8px; padding:8px 10px; min-height:44px; font-size:13px; cursor:pointer; margin-top:6px; }
 
@@ -538,7 +512,9 @@
   body:not(.modo-guia) .att .eur{ width:30px; min-height:32px; font-size:15px; }
   body:not(.modo-guia) .att.ok .chk::after{ top:-5px; right:-5px; width:15px; height:15px; line-height:15px; font-size:11.5px; }
   body:not(.modo-guia) .btn-walkin{ width:auto; padding:7px 14px; font-size:13px; }
-  .btn-hora{ margin:10px 0 0 8px; padding:7px 14px; font-size:13px; font-weight:700; }
+  .btn-hora, .btn-mas{ margin:10px 0 0 8px; padding:7px 14px; font-size:13px; font-weight:700; }
+  .btn-mas::after{ content:'▾'; margin-left:6px; }
+  .btn-mas[aria-expanded="true"]::after{ content:'▴'; }
   .att:has(> .att-acciones:not([hidden])){ flex-wrap:wrap; }
   .att-mas{ flex:0 0 auto; width:30px; height:32px; padding:0; border:1.5px solid var(--line); border-radius:10px;
     background:var(--paper); color:var(--ink2); font:inherit; font-size:17px; font-weight:800; line-height:1; }
@@ -728,10 +704,11 @@
   input[type=range]{ accent-color:var(--acc); }
 
   /* candados de suplementos */
-  .cand{ font-size:11.5px; opacity:.85; margin-left:4px; }
+  .cand{ font-size:11.5px; opacity:.85; }
   aside nav a .n{ margin-left:auto; }
   .sup-chip{ font-size:11.5px; font-weight:800; letter-spacing:.04em; text-transform:uppercase;
-    background:rgba(217,154,51,.24); color:#f0c878; padding:1px 5px; border-radius:5px; margin-left:6px; }
+    background:rgba(217,154,51,.24); color:#f0c878; padding:1px 5px; border-radius:5px; }
+  nav a.act .sup-chip{ color:var(--ink2); }
   .leyenda-planes{ background:none; border:0; border-radius:0; padding:12px 0 0; font-size:11.5px; line-height:1.55; color:#c0d4c8; margin-bottom:12px; }
   .leyenda-planes b{ color:#e4efe9; }
   .lock-gate{ text-align:center; max-width:520px; margin:20px auto; padding:34px 26px;
@@ -1033,8 +1010,8 @@
     .btn{ min-height:38px; }
   }
   @media (prefers-reduced-motion: reduce){
-    .vista.act, .nav-g.abierto .nav-g-hijos, .seg-vivo{ animation:none !important; }
-    .btn, .card, .bloq-inline, #toast, .nav-g-cab .flecha{ transition:none !important; }
+    .vista.act, .seg-vivo{ animation:none !important; }
+    .btn, .card, .bloq-inline, #toast{ transition:none !important; }
   }
 /* DEMO_PLAN_CSS_INICIO */
 .dp-panel, #dp-equipo { margin:16px 0; padding:16px; border:1px solid var(--line); border-radius:12px; background:var(--acc-soft); }
@@ -1055,7 +1032,6 @@
   /* Los títulos agrupan; las funciones permanecen en frase normal. La barra no cambia
      los tokens ni el mapa de iconos del panel, solo su jerarquía y su espacio. */
   .demo-nav-texto{ flex:1; min-width:0; line-height:1.4; }
-  .nav-g{ padding-top:3px; }
   .demo-ajustes{ margin:0 0 12px; }
   .demo-ajustes > summary, .demo-contexto > summary{ display:flex; align-items:center; gap:10px;
     min-height:44px; padding:10px 0; cursor:pointer; list-style:none; color:#e5eee7;
@@ -1077,7 +1053,7 @@
 <body>
 <!-- Iconos de Lucide (https://lucide.dev), licencia ISC, © Lucide Icons and Contributors: los mismos
      trazos que el menú de la app (24-sep-2026), en vez de emoji que cambian con cada sistema. -->
-<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><symbol id="i-guia" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22c-2.2-2.8-7-5.2-7-10.6a7 7 0 0 1 14 0c0 5.4-4.8 7.8-7 10.6Z"/><path d="M9.4 10.6v.4"/><path d="M14.6 10.6v.4"/><path d="M9.3 13.8q2.7 2.1 5.4 0"/></symbol><symbol id="i-briefcase" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/><rect width="20" height="14" x="2" y="6" rx="2"/></symbol><symbol id="i-calendar-days" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v3"/><path d="M16 2v3"/><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M8 13h.01"/><path d="M12 13h.01"/><path d="M16 13h.01"/><path d="M8 17h.01"/><path d="M12 17h.01"/><path d="M16 17h.01"/></symbol><symbol id="i-clipboard-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></symbol><symbol id="i-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></symbol><symbol id="i-layout-dashboard" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></symbol><symbol id="i-megaphone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 6a13 13 0 0 0 8.4-2.8A1 1 0 0 1 21 4v12a1 1 0 0 1-1.6.8A13 13 0 0 0 11 14H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z"/><path d="M6 14a12 12 0 0 0 2.4 7.2 2 2 0 0 0 3.2-2.4A8 8 0 0 1 10 14"/><path d="M8 6v8"/></symbol><symbol id="i-plug" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22v-5"/><path d="M15 8V2"/><path d="M17 8a1 1 0 0 1 1 1v4a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1z"/><path d="M9 8V2"/></symbol><symbol id="i-send" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/></symbol><symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><path d="M16 3.128a4 4 0 0 1 0 7.744"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><circle cx="9" cy="7" r="4"/></symbol></defs></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><symbol id="i-guia" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22c-2.2-2.8-7-5.2-7-10.6a7 7 0 0 1 14 0c0 5.4-4.8 7.8-7 10.6Z"/><path d="M9.4 10.6v.4"/><path d="M14.6 10.6v.4"/><path d="M9.3 13.8q2.7 2.1 5.4 0"/></symbol><symbol id="i-briefcase" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/><rect width="20" height="14" x="2" y="6" rx="2"/></symbol><symbol id="i-clipboard-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></symbol><symbol id="i-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></symbol><symbol id="i-layout-dashboard" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></symbol><symbol id="i-plug" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22v-5"/><path d="M15 8V2"/><path d="M17 8a1 1 0 0 1 1 1v4a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1z"/><path d="M9 8V2"/></symbol><symbol id="i-settings" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/></symbol><symbol id="i-compass" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z"/></symbol><symbol id="i-send" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/></symbol><symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><path d="M16 3.128a4 4 0 0 1 0 7.744"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><circle cx="9" cy="7" r="4"/></symbol></defs></svg>
 
 <!-- Mascota GuIA (pin de mapa sonriente con paraguas de free tour) — misma que la landing, inline y reutilizable -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -1122,34 +1098,24 @@
   <button class="nav-hamb" onclick="menuMovil()" aria-expanded="false" aria-controls="nav-princ"><span aria-hidden="true">☰</span><span class="hamb-txt">Menú</span></button>
 <nav id="nav-princ">
     <div class="gota" aria-hidden="true"></div>
-    <!-- Los grupos van ABIERTOS de entrada. Estaban plegados y el «Manifiesto del guía»
-         —que es de lo primero que hay que enseñar— quedaba detrás de un clic que nadie
-         sabía que tenía que dar: para quien mira la demo, eso es que no existe. Un menú
-         de nueve entradas cabe entero; plegarlo no ahorraba espacio, escondía producto. -->
-    <a href="#operaciones" data-v="operaciones" class="act destacada"><svg class="ico t-verde" aria-hidden="true" focusable="false"><use href="#i-layout-dashboard"/></svg><span class="demo-nav-texto"> Operaciones </span><span class="n" id="n-exc">6</span></a>
-    <div class="nav-g" id="ng-dia">
-      <button class="nav-g-cab" aria-expanded="false" aria-controls="ng-dia-funciones" onclick="this.parentElement.classList.toggle('abierto')"><svg class="ico t-coral" aria-hidden="true" focusable="false"><use href="#i-calendar-days"/></svg><span class="demo-nav-texto"> El día a día </span><span class="flecha">▾</span></button>
-      <div class="nav-g-hijos" id="ng-dia-funciones">
-        <a href="#manifiesto" data-v="manifiesto"><svg class="ico t-oro" aria-hidden="true" focusable="false"><use href="#i-clipboard-list"/></svg><span class="demo-nav-texto"> Manifiesto del guía</span></a>
-        <a href="#equipo" data-v="equipo"><svg class="ico t-azul" aria-hidden="true" focusable="false"><use href="#i-users"/></svg><span class="demo-nav-texto"> Equipo y disponibilidad</span></a>
-      </div>
-    </div>
-    <a href="#cerebro" data-v="cerebro" data-vistas="cerebro chat"><svg class="ico t-teal" aria-hidden="true" focusable="false"><use href="#i-guia"/></svg><span class="demo-nav-texto"> GuIA, el asistente </span><span class="sup-chip">supl.</span><span class="cand">🔒</span><span class="n" id="n-der" style="display:none;">0</span></a>
-    <div class="nav-g" id="ng-ventas">
-      <button class="nav-g-cab" aria-expanded="false" aria-controls="ng-ventas-funciones" onclick="this.parentElement.classList.toggle('abierto')"><svg class="ico t-coral" aria-hidden="true" focusable="false"><use href="#i-megaphone"/></svg><span class="demo-nav-texto"> Reservas y ventas </span><span class="flecha">▾</span></button>
-      <div class="nav-g-hijos" id="ng-ventas-funciones">
-        <a href="#web" data-v="web"><svg class="ico t-azul" aria-hidden="true" focusable="false"><use href="#i-globe"/></svg><span class="demo-nav-texto"> Tu página de reservas </span><span class="cand">🔒</span></a>
-        <a href="#canales" data-v="canales"><svg class="ico t-lila" aria-hidden="true" focusable="false"><use href="#i-plug"/></svg><span class="demo-nav-texto"> Canales y sincronización</span></a>
-        <a href="#noshow" data-v="noshow"><svg class="ico t-coral" aria-hidden="true" focusable="false"><use href="#i-send"/></svg><span class="demo-nav-texto"> Anti no-show</span></a>
-      </div>
-    </div>
-    <a href="#liquidacion" data-v="liquidacion" data-vistas="liquidacion ahorro cuadro"><svg class="ico t-oro" aria-hidden="true" focusable="false"><use href="#i-briefcase"/></svg><span class="demo-nav-texto"> Cuentas </span><span class="cand">🔒</span></a>
+    <!-- Las mismas entradas, nombres y orden que el menú del panel (`MENU` de app/guia/mando.js):
+         lo vigila menu-panel-y-demo.test.js. Cuentas, pegada al manifiesto: son las dos que más se usan. -->
+    <a href="#operaciones" data-v="operaciones" class="act"><svg class="ico t-verde" aria-hidden="true" focusable="false"><use href="#i-layout-dashboard"/></svg><span class="demo-nav-texto"> Operaciones </span><span class="n" id="n-exc">6</span></a>
+    <a href="#manifiesto" data-v="manifiesto"><svg class="ico t-oro" aria-hidden="true" focusable="false"><use href="#i-clipboard-list"/></svg><span class="demo-nav-texto"> Manifiesto </span></a>
+    <a href="#liquidacion" data-v="liquidacion" data-vistas="liquidacion ahorro cuadro"><svg class="ico t-coral" aria-hidden="true" focusable="false"><use href="#i-briefcase"/></svg><span class="demo-nav-texto"> Cuentas </span></a>
+    <a href="#equipo" data-v="equipo"><svg class="ico t-azul" aria-hidden="true" focusable="false"><use href="#i-users"/></svg><span class="demo-nav-texto"> Equipo </span></a>
+    <a href="#tours" data-v="tours"><svg class="ico t-teal" aria-hidden="true" focusable="false"><use href="#i-compass"/></svg><span class="demo-nav-texto"> Tours </span></a>
+    <a href="#canales" data-v="canales" data-vistas="canales web"><svg class="ico t-lila" aria-hidden="true" focusable="false"><use href="#i-plug"/></svg><span class="demo-nav-texto"> Canales </span></a>
+    <a href="#noshow" data-v="noshow"><svg class="ico t-rosa" aria-hidden="true" focusable="false"><use href="#i-send"/></svg><span class="demo-nav-texto"> Mensajes </span></a>
+    <div class="nav-raya"></div>
+    <a href="#cerebro" data-v="cerebro" data-vistas="cerebro chat"><svg class="ico t-verde" aria-hidden="true" focusable="false"><use href="#i-guia"/></svg><span class="demo-nav-texto"> GuIA, el asistente </span><span class="sup-chip">supl.</span><span class="cand">🔒</span></a>
+    <a href="#ajustes" data-v="ajustes"><svg class="ico t-gris" aria-hidden="true" focusable="false"><use href="#i-settings"/></svg><span class="demo-nav-texto"> Ajustes y ayuda </span></a>
   </nav>
   <div class="pie-demo">
     <details class="demo-ajustes"><summary>Plan y mercado</summary>
     <div class="leyenda-planes">
       <b>Tu plan (demo):</b> cámbialo y mira qué se desbloquea. Esencial trae
-      <b>1 tour y 2 guías</b>; desde Pro, ilimitados y con los mensajes anti no-show. El plan es un <b>bono de viajeros</b>: tu web va en todos; GuIA se suma aparte.
+      <b>1 tour y 2 guías</b>; desde Pro, ilimitados y con los mensajes anti no-show. El plan es un <b>bono de viajeros</b>: tu web va en todos y GuIA, desde Pro.
       <div class="mk-sel">
         <b>Mercado (demo):</b> el mismo producto, en el mismo idioma, adaptado a la moneda, el modelo de negocio y las costumbres de cada país.
         <div class="fila" id="mk-btns" style="gap:4px; margin-top:6px; flex-wrap:wrap;"></div>
@@ -1313,7 +1279,7 @@
 
 <!-- ================= MANIFIESTO ================= -->
 <section class="vista" id="v-manifiesto">
-  <div class="cab"><h1>Manifiesto del guía</h1><span class="sub">todos los tours del día, con llegadas, walk-ins y recaudación — lo que Elena ve en su móvil</span></div>
+  <div class="cab"><h1>Manifiesto</h1><span class="sub">todos los tours del día, con llegadas, walk-ins y recaudación — lo que Elena ve en su móvil</span></div>
 
   <div class="kpi-fila" style="margin:0 0 12px;">
     <div class="kpi"><span class="v" id="ag-sem-pax">—</span><span class="l">personas agendadas <b>esta semana</b></span></div>
@@ -1405,11 +1371,17 @@
 
 <!-- ================= CEREBRO ================= -->
 <section class="vista" id="v-cerebro">
-  <div class="cab"><h1>Cerebro de GuIA</h1><span class="sub">los hechos con los que responde — edítalos y el chat cambia al instante</span></div>
+  <div class="cab"><h1>GuIA, el asistente</h1><span class="sub">lo que preguntan tus viajeros y lo que ya sabe contestar</span></div>
   <div class="guia-bocadillo">
     <svg class="guia-m" aria-hidden="true" focusable="false"><use href="#guia"/></svg>
-    <p class="mini" style="margin:0;"><b>Soy GuIA 👋</b> Todo lo que confirmes aquí es lo único que
-    uso para responder a tus clientes; si falta información, lo paso al equipo. Prueba mis respuestas.</p>
+    <p class="mini" style="margin:0;"><b>Soy GuIA 👋</b> Respondo solo con lo que confirmas en los
+    datos de cada tour; si falta algo, lo paso al equipo. Prueba mis respuestas.</p>
+  </div>
+
+  <div class="card exc" id="card-derivadas" style="display:none;">
+    <h2>🙋 Preguntas que GuIA no supo responder</h2>
+    <p class="mini muted" style="margin:0 0 8px;">Revisa la pregunta, confirma el dato en el Cerebro y prueba después la respuesta.</p>
+    <div id="lista-derivadas"></div>
   </div>
 
   <div class="card" id="card-respuestas">
@@ -1427,49 +1399,6 @@
       usar — cancelaciones, cambios, retrasos, grupos, idiomas— y cada pregunta frecuente viene con su
       borrador escrito.</p>
     <div id="resp-lista" style="display:none; margin-top:10px; max-height:430px; overflow:auto;"></div>
-  </div>
-
-  <div class="card">
-    <h2>📚 El formulario de GuIA — la empresa una vez, y un formulario por tour</h2>
-    <div class="mini muted" style="margin:0 0 10px;"><b>🪄 Lectura de la web del tour.</b> En el sistema real devuelve propuestas para que
-      tú las revises y aceptes antes de guardarlas. Esta demo rellena directamente los datos que reconoce; la URL usa un perfil de ejemplo. <details class="mas"><summary>ⓘ más</summary><span class="mas-p">Y cada pregunta ya viene con un
-      <b style="color:var(--amber);">borrador</b> escrito — solo cambias palabras o rellenas los
-      [huecos], no escribes la frase entera. GuIA <b>solo</b> afirma lo que <b>confirmas</b> (un
-      borrador sin confirmar te llega a ti: nunca lo suelta, jamás lo coge de otro tour).
-      <b style="color:var(--acc2);">★ En color, los importantes.</b> Pulsa <b>💾 Guardar</b> y el
-      formulario se pliega a su barra de progreso. El bloque <b>🏢 La empresa</b> se responde una
-      sola vez y vale para todos los tours. <b>Ojo con los [corchetes]</b>: marcan el hueco donde va
-      tu dato — al escribirlo, <b>quita también los corchetes</b> (si dejas «[10:00]», GuIA diría
-      los corchetes tal cual).</span></details></div>
-    <!-- LO QUE EL AGENTE HA LEÍDO. Va DENTRO del Cerebro y no en su tarjeta de
-         operaciones, y esa es la línea: al Cerebro va lo que cambia lo que GuIA PUEDE
-         DECIR; al panel del agente lo que cambia lo que el agente HACE.
-         Y es propuesta, nunca relleno automático: una ficha publicada puede llevar meses
-         sin tocarse, y aceptarla a ciegas mete lo viejo en boca de GuIA con toda la
-         seguridad — citando además al propio operador. -->
-    <div id="ficha-prop" style="display:none; margin:12px 0 0; padding:11px 12px;
-         background:var(--acc-soft); border-left:3px solid var(--acc); border-radius:0 12px 12px 0;">
-      <b style="font-size:13px;">El agente ya ha leído tus fichas</b>
-      <p class="mini muted" style="margin:4px 0 8px;">Esto es lo que <b>tú</b> tienes
-        publicado en las plataformas y todavía no está en el Cerebro. <b>Míralo antes de
-        aceptarlo</b>: si esa ficha lleva meses sin tocarse, GuIA repetiría lo viejo.</p>
-      <div id="ficha-lista"></div>
-    </div>
-    <div id="kb-acordeon"></div>
-  </div>
-
-  <div class="card" id="card-posttour">
-    <div class="fila" style="justify-content:space-between;">
-      <h2 style="margin:0;">📮 Mensaje post-tour</h2>
-      <span class="chip gris">toda la empresa</span>
-    </div>
-    <div class="mini muted" style="margin:8px 0 4px;">El mensaje que se envía al acabar cada
-      tour. El agradecimiento va <b>a todos</b> salvo a las de GuruWalk, que no deja escribir acabado el tour; el <b>enlace de reseñas</b> solo a quien dijo que sí,
-      y nunca a las de plataforma (ya reciben la suya). <details class="mas"><summary>ⓘ más</summary><span class="mas-p">Responde estas preguntas rápidas y abajo se despliega el mensaje final
-      que queda, adaptado solo a cada tour de tu empresa.</span></details></div>
-    <div id="post-preguntas"></div>
-    <p class="mini muted" id="post-hint" style="margin:10px 0 0;"></p>
-    <div id="post-prev" style="display:none;"></div>
   </div>
 
   <div class="card">
@@ -1492,17 +1421,12 @@
     <div id="lista-aprendidas" style="margin-top:12px;"></div>
   </div>
 
-  <div class="card exc" id="card-derivadas" style="display:none;">
-    <h2>🙋 Preguntas que GuIA no supo responder</h2>
-    <p class="mini muted" style="margin:0 0 8px;">Revisa la pregunta, confirma el dato en el Cerebro y prueba después la respuesta.</p>
-    <div id="lista-derivadas"></div>
-  </div>
 </section>
 
 
 <!-- ================= ANTI NO-SHOW ================= -->
 <section class="vista" id="v-noshow">
-  <div class="cab"><h1>Anti no-show</h1><span class="sub">mañana 10:00 · la confirmación va a quien todavía no ha confirmado</span></div>
+  <div class="cab"><h1>Mensajes</h1><span class="sub">mañana 10:00 · la confirmación va a quien todavía no ha confirmado</span></div>
   <div class="card">
     <h2>⚖️ A quién se le puede escribir</h2>
     <p class="mini muted" style="margin:0;">La pregunta no es «¿marcó la casilla?» sino <b>con
@@ -1523,7 +1447,7 @@
     🌙 <b>Los recordatorios se preparan de 8:00 a 21:00.</b>
     Lo que caería fuera de esa franja se pasa a la mañana, a partir de las 8:00.
     Audutor prepara el texto: <b>tú lo envías desde tu propio móvil</b>, por WhatsApp o SMS.
-    No se envía automáticamente ni se comprueba aquí su entrega. Va en todos los planes.
+    No se envía automáticamente ni se comprueba aquí su entrega. Va desde el plan Pro.
   </div>
 
   <div class="card" style="overflow-x:auto;" id="ns-tabla-card">
@@ -1533,6 +1457,20 @@
     <div class="mini muted" style="margin:10px 0 0;">La confirmación de la víspera va a quien todavía no
       ha confirmado; cuando te contesta que viene y lo marcas, le llega el recordatorio. <details class="mas"><summary>ⓘ más</summary><span class="mas-p">Las respuestas te llegan a tu WhatsApp: Audutor no las lee.<br>
       ⏰→8:00 = la preparación de ese recordatorio se propone para las 8:00; tú decides cuándo enviarlo.</span></details></div>
+  </div>
+
+  <div class="card" id="card-posttour">
+    <div class="fila" style="justify-content:space-between;">
+      <h2 style="margin:0;">📮 Mensaje post-tour</h2>
+      <span class="chip gris">toda la empresa</span>
+    </div>
+    <div class="mini muted" style="margin:8px 0 4px;">El mensaje que se envía al acabar cada
+      tour. El agradecimiento va <b>a todos</b> salvo a las de GuruWalk, que no deja escribir acabado el tour; el <b>enlace de reseñas</b> solo a quien dijo que sí,
+      y nunca a las de plataforma (ya reciben la suya). <details class="mas"><summary>ⓘ más</summary><span class="mas-p">Responde estas preguntas rápidas y abajo se despliega el mensaje final
+      que queda, adaptado solo a cada tour de tu empresa.</span></details></div>
+    <div id="post-preguntas"></div>
+    <p class="mini muted" id="post-hint" style="margin:10px 0 0;"></p>
+    <div id="post-prev" style="display:none;"></div>
   </div>
 
   <!-- PLEGADO (14-nov-2026). Aquí había un «Modo inteligente» encendido que decidía la cadencia
@@ -1565,7 +1503,7 @@
 
 <!-- ================= CANALES Y SINCRONIZACIÓN ================= -->
 <section class="vista" id="v-canales">
-  <div class="cab"><h1>Canales y sincronización</h1><span class="sub">De la conexión a la primera reserva comprobada</span></div>
+  <div class="cab"><h1>Canales</h1><span class="sub">De la conexión a la primera reserva comprobada</span></div>
   <div class="card" id="buzon-demo" style="border-top:4px solid var(--acc);">
     <span class="chip">Recorrido con datos ficticios</span>
     <h2>Prueba el buzón, paso a paso</h2>
@@ -1846,7 +1784,7 @@
     <div id="web-falta"></div>
     <p class="mini muted" style="margin:8px 0 0;">Un campo vacío <b>no sale</b>: ni la etiqueta, ni
       un guion, ni «consultar». Si no lo has dicho tú, tu página no lo dice — igual que GuIA.
-      <button class="btn mini" onclick="ir('cerebro')">Rellenarlo en el Cerebro</button></p>
+      <button class="btn mini" onclick="ir('tours')">Rellenarlo en el Cerebro</button></p>
   </div>
 
   <div class="card">
@@ -1875,9 +1813,58 @@
   </div>
 </section>
 
+<!-- ================= TOURS ================= -->
+<section class="vista" id="v-tours">
+  <div class="cab"><h1>Tours</h1><span class="sub">lo que se cuenta de cada uno: sale en tu página de reservas y es lo único que dice GuIA</span></div>
+
+  <div class="card">
+    <h2>🧠 El Cerebro: la empresa una vez, y un formulario por tour</h2>
+    <div class="mini muted" style="margin:0 0 10px;"><b>🪄 Lectura de la web del tour.</b> En el sistema real devuelve propuestas para que
+      tú las revises y aceptes antes de guardarlas. Esta demo rellena directamente los datos que reconoce; la URL usa un perfil de ejemplo. <details class="mas"><summary>ⓘ más</summary><span class="mas-p">Y cada pregunta ya viene con un
+      <b style="color:var(--amber);">borrador</b> escrito — solo cambias palabras o rellenas los
+      [huecos], no escribes la frase entera. GuIA <b>solo</b> afirma lo que <b>confirmas</b> (un
+      borrador sin confirmar te llega a ti: nunca lo suelta, jamás lo coge de otro tour).
+      <b style="color:var(--acc2);">★ En color, los importantes.</b> Pulsa <b>💾 Guardar</b> y el
+      formulario se pliega a su barra de progreso. El bloque <b>🏢 La empresa</b> se responde una
+      sola vez y vale para todos los tours. <b>Ojo con los [corchetes]</b>: marcan el hueco donde va
+      tu dato — al escribirlo, <b>quita también los corchetes</b> (si dejas «[10:00]», GuIA diría
+      los corchetes tal cual).</span></details></div>
+    <!-- LO QUE EL AGENTE HA LEÍDO. Va DENTRO del Cerebro y no en su tarjeta de
+         operaciones, y esa es la línea: al Cerebro va lo que cambia lo que GuIA PUEDE
+         DECIR; al panel del agente lo que cambia lo que el agente HACE.
+         Y es propuesta, nunca relleno automático: una ficha publicada puede llevar meses
+         sin tocarse, y aceptarla a ciegas mete lo viejo en boca de GuIA con toda la
+         seguridad — citando además al propio operador. -->
+    <div id="ficha-prop" style="display:none; margin:12px 0 0; padding:11px 12px;
+         background:var(--acc-soft); border-left:3px solid var(--acc); border-radius:0 12px 12px 0;">
+      <b style="font-size:13px;">El agente ya ha leído tus fichas</b>
+      <p class="mini muted" style="margin:4px 0 8px;">Esto es lo que <b>tú</b> tienes
+        publicado en las plataformas y todavía no está en el Cerebro. <b>Míralo antes de
+        aceptarlo</b>: si esa ficha lleva meses sin tocarse, GuIA repetiría lo viejo.</p>
+      <div id="ficha-lista"></div>
+    </div>
+    <div id="kb-acordeon"></div>
+  </div>
+</section>
+
+<!-- ================= AJUSTES Y AYUDA ================= -->
+<section class="vista" id="v-ajustes">
+  <div class="cab"><h1>Ajustes y ayuda</h1><span class="sub">tu cuenta con Audutor</span></div>
+  <div class="card"><h2>Tu tarifa</h2>
+    <p class="mini muted" style="margin:0;">En esta demo tienes el plan <b id="aj-plan">Esencial</b>. Para ver qué cambia con otro, elígelo en «Plan y mercado», al final del menú.</p></div>
+  <div class="card"><h2>Contrato de encargo</h2>
+    <p class="mini muted" style="margin:0;">El contrato de protección de datos que aceptas al crear la cuenta, con su fecha y una copia para guardar.</p></div>
+  <div class="card"><h2>Avisos</h2>
+    <p class="mini muted" style="margin:0;">Te escribimos si el buzón deja de leerse, si un viajero espera respuesta o si te contesta soporte. Solo los que actives.</p></div>
+  <div class="card"><h2>Soporte</h2>
+    <p class="mini muted" style="margin:0;">Nos escribes desde el panel y te contesta una persona en el mismo hilo. Puedes pedir un aviso por correo cuando haya respuesta.</p></div>
+  <div class="card"><h2>Borrar datos de un viajero</h2>
+    <p class="mini muted" style="margin:0;">Si un viajero pide que borres sus datos, lo haces aquí: buscas su reserva y confirmas escribiéndolo.</p></div>
+</section>
+
 <!-- ================= EQUIPO Y DISPONIBILIDAD ================= -->
 <section class="vista" id="v-equipo">
-  <div class="cab"><h1>Equipo y disponibilidad</h1><span class="sub">quién guía, cuándo puede y qué salidas faltan por cubrir</span></div>
+  <div class="cab"><h1>Equipo</h1><span class="sub">quién guía, cuándo puede y qué salidas faltan por cubrir</span></div>
 
   <div class="card" style="overflow-x:auto;">
     <h2>👥 Equipo · <span id="eq-activos"></span></h2>
@@ -1913,7 +1900,7 @@
   <div class="card">
     <h2>🗓 Horario y calendario de la semana</h2>
     <div class="mini muted" style="margin:0 0 6px;">Los tours salen del
-      <a href="#cerebro" style="color:var(--acc2); font-weight:700;" onclick="ir('cerebro'); return false;">🧠 Cerebro</a>.
+      <a href="#tours" style="color:var(--acc2); font-weight:700;" onclick="ir('tours'); return false;">🧠 Cerebro</a>.
       Si sale más de un guía, <b>el orden de las iniciales marca la jerarquía</b> (1ª = principal); las
       <span style="color:var(--amber); font-weight:700;">ámbar</span> salen pero están sin cubrir, y las
       rayadas son días sin salida. <details class="mas"><summary>ⓘ más</summary><span class="mas-p">Dos guías con la misma inicial se muestran con dos letras
@@ -1943,7 +1930,7 @@
       <p class="mini muted" style="margin:8px 0 0;"><b>En el panel real revisas todas las propuestas antes de guardar.</b>
         Cada salida muestra el guía, el motivo, la duración y el idioma pendiente de comprobar, si falta ese dato.
         Si cambia la propuesta mientras la revisas, se pide revisarla de nuevo. El margen entre salidas se configura
-        en Equipo y disponibilidad; el reparto respeta ese margen cuando conoce el final de la salida anterior.
+        en Equipo; el reparto respeta ese margen cuando conoce el final de la salida anterior.
         Esta demo muestra un patrón semanal de ejemplo; no realiza el reparto real del panel.</p>
       <p class="mini muted" style="margin:8px 0 0;"><b>Disponibilidad por horas en la app del guía.</b>
         Puede indicar hasta seis franjas por día, no disponible o sin indicar. El panel comprueba si la salida completa
@@ -2620,7 +2607,7 @@ S.derivadas.push(
   { q:'¿Tenéis descuento para colegios?', tourId:S.tours[0].id, tipo:'cortafuegos', canal:'WhatsApp', hace:'hace 25 min' },
   { q:'¿Podéis recogernos en el hotel?',  tourId:S.tours[0].id, tipo:'sin-regla', canal:'🌐 web',   hace:'hace 2 h' }
 );
-/* Equipo y disponibilidad — como en el sistema real: cada guía marca su semana
+/* Equipo — como en el sistema real: cada guía marca su semana
    desde su enlace personal; el encargado ve el cuadro, asigna y da permisos. */
 var DIAS_CAL=['L','M','X','J','V','S','D'];   // lun..dom
 S.equipo = {
@@ -7198,7 +7185,7 @@ function tdArranca(){
    que añade valor pero no es la base. */
 var SUPLEMENTOS={
   chat:      { n:'GuIA · Probar GuIA', plan:'Pro', d:'El asistente que atiende a tus clientes en el chat de tu web: consulta los hechos de cada tour y pasa al equipo lo que no puede resolver. Prueba sus respuestas antes de abrirlo a viajeros.' },
-  cerebro:   { n:'GuIA · Cerebro', plan:'Pro', d:'El formulario de hechos por tour que alimenta al asistente, con IA que lo rellena desde la web del tour y borradores editables.' },
+  cerebro:   { n:'GuIA · Preguntas y respuestas', plan:'Pro', d:'Lo que GuIA ya contesta, lo que no supo contestar y las respuestas que le enseñas tú.' },
   web:       { n:'Tu página de reservas', plan:'todos', d:'Tu página pública, sacada de lo que ya escribiste en el Cerebro: un bloque por tipo de pregunta y un campo vacío no sale. EL TOUR SE RESERVA AQUÍ, contra el aforo de verdad; los que llevan precio necesitan tu dirección de cobro. También abre la página de cada guía con su QR. Va en todos los planes: en Esencial con la marca «con Audutor», en los planes de pago con la tuya.' },
   cuadro:    { n:'Cuadro de mando', plan:'todos', d:'La analítica del negocio: ocupación, canales, propina por guía y por franja, no-shows. Para decidir con datos, no a ojo.' },
   liquidacion:{ n:'Liquidación a guías', plan:'todos', d:'La cuenta de cada tour siempre cuadrada: reparto por % o tarifa fija, coste de canal, CSV e imprimir. El guía nunca paga.' },
@@ -7317,8 +7304,9 @@ function pintaComplementos(){
 function bloqueado(v){ return SUPLEMENTOS[v] && !disponible(v); }
 function pintaCandados(){
   document.querySelectorAll('aside nav a[data-v]').forEach(function(a){
-    var c=a.querySelector('.cand'); if(!c) return;
-    c.style.display = bloqueado(a.dataset.v) ? '' : 'none';
+    /* «supl.» y el candado van juntos, como en el panel: a quien ya lo tiene no se le anuncia. */
+    var v = bloqueado(a.dataset.v);
+    a.querySelectorAll('.cand, .sup-chip').forEach(function(c){ c.style.display = v ? '' : 'none'; });
   });
 }
 
@@ -7418,6 +7406,7 @@ function pintaPlanSel(){
     var P = PLANES[b.dataset.plan];
     if (P) b.innerHTML = '<b>' + P.n + '</b>' + P.precio;
     b.classList.toggle('on', b.dataset.plan===S.plan); });
+  var aj = document.getElementById('aj-plan'); if (aj) aj.textContent = PLANES[S.plan].n;
 }
 /* El botón del cartel: marca el complemento y repinta, que es exactamente lo que hace la
    casilla del selector. Un sitio solo donde se contrata en la demo. */
@@ -7654,8 +7643,6 @@ function ir(v){
     a.classList.toggle('act', a.dataset.v===v || (' '+(a.dataset.vistas||'')+' ').indexOf(' '+v+' ') >= 0); });
   history.replaceState(null,'','#'+v);
   cierraMenuMovil();
-  var enlace=document.querySelector('aside nav a[data-v="'+v+'"]');
-  if (enlace && enlace.closest('.nav-g')) enlace.closest('.nav-g').classList.add('abierto');
   var ov=document.getElementById('gate-overlay');
   if (bloqueado(v)){ sec.classList.add('borroso'); pintaGate(v); ov.style.display='block'; window.scrollTo(0,0); }
   else { ov.style.display='none'; }
@@ -7671,7 +7658,7 @@ document.querySelectorAll('aside nav a').forEach(function(a){
    entrada para GuIA y otra para las cuentas, como en el panel (`SECCIONES` de mando.js), y
    sin esta barra el Probar GuIA, la Conciliación y el Cuadro quedaban sin camino. Cada vista
    sigue siendo la suya: los enlaces de toda la demo a #chat o #cuadro llevan a donde iban. */
-var VISTAS_JUNTAS = [ [['cerebro','Cerebro'],['chat','Probar GuIA']], [['liquidacion','Liquidación a guías'],['ahorro','Conciliación y ahorro'],['cuadro','Resultados']] ];
+var VISTAS_JUNTAS = [ [['canales','Correo'],['web','Página de reservas']], [['cerebro','Preguntas y respuestas'],['chat','Probar GuIA']], [['liquidacion','Liquidación a guías'],['ahorro','Conciliación y ahorro'],['cuadro','Resultados']] ];
 VISTAS_JUNTAS.forEach(function(grupo){
   grupo.forEach(function(op){
     var sec = document.getElementById('v-'+op[0]); if (!sec) return;
@@ -8335,7 +8322,7 @@ function pintaExcepciones(){
   var sin = (dia.tours||[]).filter(function(t){ return t.sinGuia; })[0];
   var paxSin = sin ? paxDe(sin.res) : 0;
   pon('exc-guia', !!sin, sin && ('<b>' + paxSin + ' personas</b> · sin guía. Curro marcó disponibilidad ' +
-    'esa franja. Un toque para asignar (o míralo en Equipo y disponibilidad).'));
+    'esa franja. Un toque para asignar (o míralo en Equipo).'));
   var cabG = document.querySelector('#exc-guia b');
   if (cabG && sin) cabG.textContent = '🧭 Falta guía por asignar — ' + sin.tit + ' · ' + sin.hora;
 
@@ -8572,7 +8559,12 @@ function horaDemo(mov, t, dia){
     pintaManifiesto();
     toast('🕒 La salida pasa a las '+v+'. Sus '+t.res.length+' reservas siguen dentro: cambia la hora también en las plataformas y avisa a los viajeros.');
   };
-  mov.appendChild(b); mov.appendChild(f);
+  /* Como en la app: a la vista el walk-in, y lo de un día de cada muchos dentro de «Más». */
+  var m=document.createElement('button'); m.type='button'; m.className='btn sec btn-mas'; m.textContent='Más';
+  m.setAttribute('aria-label','Más acciones de la salida de las '+t.hora); m.setAttribute('aria-expanded','false');
+  b.style.display='none';
+  m.onclick=function(){ var abre=b.style.display==='none'; b.style.display=abre?'':'none'; if(!abre){ f.style.display='none'; b.setAttribute('aria-expanded','false'); } m.setAttribute('aria-expanded',String(abre)); };
+  mov.appendChild(m); mov.appendChild(b); mov.appendChild(f);
 }
 
 /* ══ EL PAGO DE CADA RESERVA EN UN TOUR DE PAGO (26-nov-2026) ══
@@ -8912,7 +8904,7 @@ function pintaManifiestoReal(){
         '<span class="mini muted rec-media">'+(t.rec?media:'')+'</span>'+
       '</div>'+
       '<p class="mini muted" style="margin:6px 0 0;">Apunta la propina total al terminar — con esto se calcula la liquidación'+
-        (t.sinGuia?'. ⚠️ Este tour no tiene guía asignado (mira Equipo y disponibilidad).':'.')+'</p>';
+        (t.sinGuia?'. ⚠️ Este tour no tiene guía asignado (mira Equipo).':'.')+'</p>';
     }
     if (liqModo!=='fijo') caja.querySelector('.rec-save').onclick=function(){
       var v=parseFloat(caja.querySelector('.rec-in').value.replace(',','.'))||0;
@@ -9623,9 +9615,8 @@ function pintaCerebro(){
   // derivadas pendientes (con su tour)
   var card=document.getElementById('card-derivadas');
   var ld=document.getElementById('lista-derivadas'); ld.innerHTML='';
-  var n=document.getElementById('n-der');
   if (S.derivadas.length){
-    card.style.display='block'; n.style.display='inline-block'; n.textContent=S.derivadas.length;
+    card.style.display='block';
     /* Por frecuencia, no por llegada: lo que más se repite es lo que más trabajo te
        quita si lo resuelves, y por orden de llegada quedaba escondido debajo. */
     S.derivadas.slice().sort(function(a,b){ return (b.veces||1)-(a.veces||1) }).forEach(function(dv){
@@ -9644,7 +9635,8 @@ function pintaCerebro(){
          rellenes el campo, no que escribas la respuesta a mano una vez. */
       if (dv.tipo==='hueco' || dv.tipo==='empresa'){
         b.textContent='🧠 Rellenar el hecho';
-        b.onclick=function(){ var el=document.getElementById('kb-'+dv.campo)||document.getElementById('kbe-'+dv.campo);
+        /* Los datos están en Tours desde el 16-dic-2026: primero la pantalla, luego el campo. */
+        b.onclick=function(){ ir('tours'); var el=document.getElementById('kb-'+dv.campo)||document.getElementById('kbe-'+dv.campo);
           if (el){ el.focus(); el.scrollIntoView({behavior:'smooth', block:'center'}); }
           else toast('Búscalo en el Cerebro: '+mo.chip); };
       } else if (dv.tipo==='cortafuegos' || dv.tipo==='persona'){
@@ -9658,7 +9650,7 @@ function pintaCerebro(){
       }
       d.appendChild(b); ld.appendChild(d);
     });
-  } else { card.style.display='none'; n.style.display='none'; }
+  } else { card.style.display='none'; }
   pintaSelectorChat();
   pintaEnsAmbito();
   pintaRespuestas();
@@ -11050,7 +11042,7 @@ function lupaLiquida(marco, selector, opciones) {
   marco.addEventListener('click', (e) => { if (e.target.closest(selector)) esconde(); });
   marco.addEventListener('focusout', (e) => { if (!marco.contains(e.relatedTarget)) esconde(); });
 }
-lupaLiquida(document.getElementById('nav-princ'), 'a[data-v], .nav-g-cab');
+lupaLiquida(document.getElementById('nav-princ'), 'a[data-v]');
 /* BUZON_DEMO_INICIO: mismo recorrido en ambos idiomas, datos sólo en memoria. */
 var buzonDemo = (function(){
   var en=document.documentElement.lang.indexOf('en')===0;
@@ -11096,18 +11088,13 @@ var buzonDemo = (function(){
   if(!lateral||!nav)return;
   var boton=lateral.querySelector('.nav-hamb');
   function sincroniza(){
-    nav.querySelectorAll('.nav-g').forEach(function(grupo){
-      var cab=grupo.querySelector('.nav-g-cab'),hijos=grupo.querySelector('.nav-g-hijos');
-      cab.setAttribute('aria-expanded',String(grupo.classList.contains('abierto')));
-      cab.setAttribute('aria-controls',hijos.id);
-    });
     nav.querySelectorAll('a[data-v]').forEach(function(a){
       if(a.classList.contains('act'))a.setAttribute('aria-current','page');
       else a.removeAttribute('aria-current');
     });
   }
   new MutationObserver(function(cambios){
-    if(cambios.some(function(c){return c.target.matches('.nav-g,a[data-v]');}))sincroniza();
+    if(cambios.some(function(c){return c.target.matches('a[data-v]');}))sincroniza();
   }).observe(nav,{subtree:true,attributes:true,attributeFilter:['class']});
   nav.addEventListener('click',function(e){
     if(innerWidth<=760&&e.target.closest('a[data-v]')&&!lateral.classList.contains('menu-abierto'))boton.focus();

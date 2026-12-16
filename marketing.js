@@ -7,10 +7,13 @@
   var video=document.querySelector('[data-bucle]'), boton=document.querySelector('[data-bucle-pausa]');
   if(!video||!boton) return;
   var quieto=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
-  var parado=quieto, visible=true;
+  /* `arrastrando`, aquí arriba: mientras se arrastra la barra, nada arranca el vídeo. El
+     IntersectionObserver llama a sigue() al entrar en pantalla, y lo arrancaba en pleno
+     arrastre (9-dic-2026, barra-del-video-pantalla.test.js). */
+  var parado=quieto, visible=true, arrastrando=false;
   function pinta(){ boton.textContent=video.paused?boton.getAttribute('data-sigue'):boton.getAttribute('data-pausa'); }
   function sigue(){
-    if(parado||!visible){ video.pause(); return; }
+    if(parado||!visible||arrastrando){ video.pause(); return; }
     /* Safari con ahorro de energía rechaza el play() sin sonido: queda en pausa y el botón
        ofrece reproducir, en vez de un error en la consola. Un AbortError (una pausa que llega
        antes de que arranque, al salir de la pantalla) no es una negativa: no lo para del todo. */
@@ -30,7 +33,7 @@
   var barra=document.querySelector('[data-bucle-barra]');
   if(barra){
     var X0=64/1080, X1=1016/1080, DESDE=2.8, FIN=46.25;
-    var arrastrando=false, seguia=false, destino=null;
+    var seguia=false, destino=null;
     var tiempoEn=function(x){ var r=video.getBoundingClientRect(); var p=((x-r.left)/r.width-X0)/(X1-X0); return DESDE+Math.min(1,Math.max(0,p))*(FIN-DESDE); };
     /* Un salto por cuadro: al arrastrar llegan más movimientos que cuadros y cada salto hace
        que el navegador busque el fotograma; con el último basta. */
