@@ -569,6 +569,15 @@
   .seg-fila.confirmado .seg-chip{ background:var(--acc-soft); color:var(--acc2); }
   .seg-fila.tarde .seg-chip{ background:var(--gold-soft); color:var(--amber); }
   .seg-fila.pendiente .seg-chip{ background:#eef1ee; color:var(--muted); }
+  .seg-msg{ background:var(--acc-soft); border-radius:11px; padding:10px 12px; margin:0 4px 10px; font-size:13px; }
+  .seg-msg p{ margin:0; }
+  .seg-msg p + p{ margin-top:6px; }
+  /* En el móvil el botón baja a su línea: al lado del nombre se salía de la tarjeta. */
+  @media (max-width:600px){
+    .seg-fila.pendiente{ flex-wrap:wrap; }
+    .seg-fila.pendiente .seg-nombre{ min-width:150px; }
+    .seg-fila.pendiente .btn{ margin-left:20px; }
+  }
   .seg-cancel{ margin-top:12px; padding-top:10px; border-top:1px dashed var(--line); font-size:13px; }
 
   /* vista previa de mensajes y controles de formulario */
@@ -1463,7 +1472,7 @@
     <div style="overflow-x:auto;"><table id="cn-recon"></table></div>
     <p class="mini muted" style="margin:10px 0 0;">From the guide’s head count plus these settings, Audutor builds
       the list of <b>no-shows to report</b> inside each platform’s deadline on its own, and works out what
-      the company would absorb if they aren’t reported (you see it under 📈 Analytics).</p>
+      the company would absorb if they aren’t reported (you see it under 📈 Results).</p>
     </div>
   </div>
   <div class="card" style="background:linear-gradient(115deg, var(--acc-soft), #f4f8f2); border-color:var(--acc);">
@@ -1558,7 +1567,7 @@
 
 <!-- ================= CUADRO DE MANDO (analítica) ================= -->
 <section class="vista" id="v-cuadro">
-  <div class="cab"><h1>Analytics</h1><span class="sub">how the business is doing, at a glance · July 2026</span></div>
+  <div class="cab"><h1>Results</h1><span class="sub">how the business is doing, at a glance · July 2026</span></div>
 
   <div class="kpi-fila" style="margin:0 0 14px;">
     <div class="kpi"><span class="v">114</span><span class="l">people this month (7 departures)</span></div>
@@ -6436,6 +6445,21 @@ function respuestaEN(t){
 }
 
 /* ═══ FIN MOTOR GuIA ═══ */
+/* Por qué le ha llegado una pregunta al operador, en inglés. El motor es el mismo en las dos
+   demos y se lo dice en español: hasta el 16-dic-2026 la inglesa lo enseñaba tal cual. */
+function motivoEnIngles(dv){
+  var m = motivoDerivada(dv), campo = (/«(.*)»/.exec(m.chip) || [])[1];
+  var r = {
+    hueco: ['fill in “'+campo+'”', 'It stops coming once you fill in that fact'],
+    empresa: ['fill in “'+campo+'”', 'It stops coming once you fill in that fact (it covers every tour)'],
+    urgencia: ['URGENT · to you NOW', 'Possible medical emergency. It can’t be taught or automated: the answer is 112 and a person.'],
+    autorizacion: ['needs your permission', 'A child without an adult, a medical condition, a guide dog: the answer isn’t a fact, it’s a permission. It can’t be taught — you give it.'],
+    idioma: ['another language', 'GuIA doesn’t speak that language yet. Teaching it an answer won’t help: reply yourself, or use a translator.'],
+    cortafuegos: ['always yours', 'Invoices, complaints, allergies: GuIA never improvises these. They will keep coming to you, and that’s right.'],
+    persona: ['yours, on purpose', 'There is a rule, and it still comes to you: lost property, or sums that need data GuIA doesn’t have.']
+  }[dv.tipo] || ['didn’t understand it', 'Answer it once and GuIA learns it'];
+  return { chip: r[0], clase: m.clase, ayuda: r[1] };
+}
 
 
 /* ── THE RELOAD BUTTON ────────────────────────────────────────────────────────────────
@@ -6479,7 +6503,7 @@ cerebro:   { n:'GuIA · Questions & answers', plan:'Pro', d:'What GuIA already a
      cuando la app ya los cerraba desde el 8-dic-2026. */
   noshow:    { n:'Messages', plan:'Pro', d:'The confirmation the day before, the reminder on the day and the nudge to whoever has not turned up, already written for each traveller. You send them from your own phone.' },
   web:       { n:'Your booking page', plan:'todos', d:'Your public page, built from what you already wrote in the Brain: one block per kind of question, and an empty field does not appear. THE TOUR IS BOOKED HERE, against the real capacity; the ones with a price need your payment address. It also opens each guide\'s own page with their QR. It comes with every plan: with a small “with Audutor” badge on Essential, with your brand on paid plans.' },
-  cuadro:    { n:'Analytics', plan:'todos', d:'The numbers behind the business: occupancy, channels, tips by guide and time slot, no-shows. So you decide on data, not on a hunch.' },
+  cuadro:    { n:'Results', plan:'todos', d:'The numbers behind the business: occupancy, channels, tips by guide and time slot, no-shows. So you decide on data, not on a hunch.' },
   liquidacion:{ n:'Guide payouts', plan:'todos', d:'Every tour’s books balanced: split by percentage or flat fee, channel cost, CSV and print. The guide never pays.' },
   /* Claves de gating INLINE (sin vista propia ni enlace de nav): las usa pintaGatesInline()
      para difuminar bloques dentro de vistas accesibles en todos los planes. */
@@ -7181,6 +7205,41 @@ function pintaSegCab(){
         'guide checks them in.')+'</p>';
 }
 
+/* «ABRIR WHATSAPP», COMO LA APP (16-dic-2026). Aquí había un «Reenviar» que decía «Recordatorio
+   reenviado»: no mandaba nada, la app no lo tiene, y en Esencial funcionaba con Mensajes bajo
+   candado. La app deja el texto escrito y lo manda una persona desde su WhatsApp, desde Pro.
+   Los dos textos son los de `canal.compone` en el servidor: la confirmación hasta que sale el
+   grupo y, desde quince minutos después, el rescate. Lo vigila demo-abrir-whatsapp.test.js. */
+function mensajeSeg(t, a){
+  /* El título del parte abrevia el del tour («Old Town» por «Free Old Town walking tour»). */
+  var ficha = S.tours.filter(function(tr){ return tr.nombre.indexOf(t.tit)!==-1; })[0], punto = ficha && ficha.kb.punto;
+  var donde = punto ? ' We meet at '+punto+'.' : '';
+  if (HORA_DEMO - minutosDeHora(t.hora) >= 15)
+    return 'Hi, '+a.n+'! We have already set off with the '+t.hora+' group.'+donde+
+      ' Are you on your way? Let us know and we will tell you where we are.';
+  return 'Hi, '+a.n+'! Your '+t.tit+' tour is today at '+t.hora+'.'+donde+
+    ' Can you confirm '+(a.p===1?'that you are coming':'that all '+a.p+' of you are coming')+'? A simple “yes” will do. '+
+    'If you can’t make it after all, let us know so we don’t wait for you 🙂';
+}
+function notaSeg(a){
+  return a.canal==='Civitatis'
+    ? 'Audutor writes it and you send it from your own WhatsApp. Civitatis gives no phone number: you pick the contact.'
+    : 'Audutor writes it: in the app your WhatsApp opens on that person’s chat and you send it.';
+}
+function botonSeg(f, t, a){
+  var b=document.createElement('button'); b.type='button'; b.className='btn mini sec'; b.style.flexShrink='0';
+  f.appendChild(b);
+  if (bloqueado('noshow')){ b.textContent='🔒 Open WhatsApp'; b.onclick=function(){ ir('noshow'); }; return; }
+  b.textContent='📲 Open WhatsApp'; b.setAttribute('aria-expanded','false');
+  b.onclick=function(){
+    var abierta = f.nextSibling && f.nextSibling.className==='seg-msg' ? f.nextSibling : null;
+    b.setAttribute('aria-expanded', abierta ? 'false' : 'true');
+    if (abierta){ abierta.remove(); return; }
+    var c=document.createElement('div'), m=document.createElement('p'), n=document.createElement('p');
+    c.className='seg-msg'; m.textContent=mensajeSeg(t, a); n.textContent=notaSeg(a); n.className='mini muted';
+    c.appendChild(m); c.appendChild(n); f.after(c);
+  };
+}
 function pintaSeguimiento(){
   pintaSegCab();
   var lista=document.getElementById('seg-lista'); if(!lista) return;
@@ -7205,9 +7264,7 @@ function pintaSeguimiento(){
     f.innerHTML='<span class="seg-dot"></span>'+
       '<span class="seg-nombre">'+a.n+' <span class="mini muted" style="font-weight:400;">· '+a.p+'p</span></span>'+
       '<span class="seg-chip">'+CH[e]+'</span>';
-    if(e==='pendiente'){ var b=document.createElement('button'); b.className='btn mini sec'; b.style.flexShrink='0';
-      b.textContent='📲 Send again'; b.onclick=function(){ toast('Reminder sent again to '+a.n+' by text'); };
-      f.appendChild(b); }
+    if(e==='pendiente') botonSeg(f, _t, a);
     lista.appendChild(f);
   });
   /* Aquí había una cancelación escrita a mano que «filled the waiting-list gap above»: la
@@ -7743,7 +7800,7 @@ function pintaManifiestoReal(){
       if(lecturas.length){
         var historia=document.createElement('details'); historia.className='mini';
         var resumen=document.createElement('summary'); resumen.textContent='Who has read this'; historia.appendChild(resumen);
-        lecturas.forEach(function(l){var p=document.createElement('p'); p.textContent=l.quien+' · '+(l.ts?new Date(l.ts).toLocaleString('en-GB'):'date not recorded'); historia.appendChild(p)});
+        lecturas.forEach(function(l){var p=document.createElement('p'); p.textContent=l.quien+' · '+(l.ts?new Date(l.ts).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' }):'date not recorded'); historia.appendChild(p)});
         d.appendChild(historia);
       }
       if (!leida){
@@ -8064,7 +8121,7 @@ function fraseGuia(k, o){
     case 'punto':   return 'We meet at '+v+' 📍'+(horas?' We set off '+horas+'.':'')+(senal?' Get there a few minutes early and look for the '+senal+'.':'');
     case 'fin':     return 'The walk finishes at '+v+' — we leave you well placed there to carry on by yourself 🙂';
     case 'visita':  return 'We’ll see '+v+' 🙂';
-    case 'idiomas': return 'El tour es en '+v+'. If you need another language, tell me and I’ll check with the manager.';
+    case 'idiomas': return 'The tour is in '+v+'. If you need another language, tell me and I’ll check with the manager.';
     case 'aforo':   return 'Each departure takes up to '+v+' people 🙂';
     case 'grupomin':return 'For groups of more than 6 (even if you split it across several bookings), the guide will ask for a deposit of '+v.replace(/ per person\.?$/i,'')+' per person AT MINIMUM at the start — never less. It comes off what you give at the end.';
     case 'minimo':  return v+' 🙂';
@@ -8324,7 +8381,7 @@ function pintaDerivadasChat(){
      se resuelve, y por orden de llegada quedaba escondido debajo. */
   S.derivadas.slice().sort(function(a,b){ return (b.veces||1)-(a.veces||1) }).forEach(function(dv){
     var nombreTour=(S.tours.filter(function(t){return t.id===dv.tourId})[0]||{}).nombre||'';
-    var mo=motivoDerivada(dv);
+    var mo=motivoEnIngles(dv);
     var d=document.createElement('div'); d.className='der-item';
     d.innerHTML='<span style="flex:1; min-width:200px;">“'+dv.q.replace(/</g,'&lt;')+'” '+
       ((dv.veces||1)>1?'<span class="chip ambar">×'+dv.veces+'</span>':'')+
@@ -8488,10 +8545,10 @@ function pintaCerebro(){
           '<p class="mini muted" style="margin:4px 0 8px;">Quickest way: the <b>tour URL</b> (GuruWalk, Viator, your own site…). If you don’t have it handy, paste the profile text instead. The <b>real system returns proposals</b> for you to review and accept before saving. <b>This demo fills recognised data directly; the URL uses a sample profile.</b></p>'+
           '<div class="fila" style="gap:8px;">'+
             '<input class="ia-url" value="https://www.guruwalk.com/walks/essential-edinburgh-old-town-free-tour" style="flex:1; min-width:220px; border:1.5px solid var(--line); border-radius:8px; padding:8px 10px; font-size:11.5px; font-family:var(--mono);">'+
-            '<button class="btn mini ia-go-url">🔗 Leer la URL</button></div>'+
+            '<button class="btn mini ia-go-url">🔗 Read the URL</button></div>'+
           '<textarea class="ia-txt" placeholder="…or paste the tour profile text here" style="width:100%; min-height:60px; margin-top:8px; font-family:inherit; font-size:13px; border:1.5px solid var(--line); border-radius:8px; padding:8px;"></textarea>'+
           '<div class="fila" style="gap:10px; margin-top:8px; align-items:center;">'+
-            '<button class="btn mini sec ia-go">🪄 Leer el texto pegado</button>'+
+            '<button class="btn mini sec ia-go">🪄 Read the pasted text</button>'+
             '<span class="mini muted">(in the demo the URL loads a sample profile; in the real system it fetches the page)</span></div>';
         var txt=ia.querySelector('.ia-txt');
         var corre=function(texto, fuente){
@@ -8623,7 +8680,7 @@ function pintaCerebro(){
     var d=document.createElement('div');
     d.className='mini'; d.style.cssText='padding:7px 10px; border-left:3px solid var(--acc); background:#f2f7f4; border-radius:0 8px 8px 0; margin:5px 0;';
     d.innerHTML='<b>'+ap.q.replace(/</g,'&lt;')+'</b> <span class="chip gris">'+
-      (ap.ambito==='tour'?('solo: '+nombreTour):'toda la empresa')+'</span><br>'+ap.a.replace(/</g,'&lt;');
+      (ap.ambito==='tour'?('only: '+nombreTour):'whole company')+'</span><br>'+ap.a.replace(/</g,'&lt;');
     la.appendChild(d);
   });
   // derivadas pendientes (con su tour)
@@ -8633,7 +8690,7 @@ function pintaCerebro(){
     card.style.display='block';
     S.derivadas.slice().sort(function(a,b){ return (b.veces||1)-(a.veces||1) }).forEach(function(dv){
       var nombreTour=(S.tours.filter(function(t){return t.id===dv.tourId})[0]||{}).nombre||'';
-      var mo=motivoDerivada(dv);
+      var mo=motivoEnIngles(dv);
       var d=document.createElement('div'); d.className='fila';
       d.style.cssText='justify-content:space-between; padding:7px 0; border-bottom:1px dashed var(--line);';
       d.innerHTML='<span>“'+dv.q.replace(/</g,'&lt;')+'” '+
@@ -8715,12 +8772,12 @@ function pintaPost(){
     (p.resena===false ? '<span class="chip ambar">no review link: just the thank-you, plus whatever you pick in 3 and 4</span>' : ''));
   h+=fila('2 · Do you run private tours?',
     b('Yes', p.privados===true, "postSet('privados',true)")+b('No', p.privados===false, "postSet('privados',false)")+
-    (p.privados===true ? '<label class="mini">descuento a ofrecer <input value="'+p.desc+'" style="'+inp+' width:70px;" onchange="S.post.desc=this.value; pintaPost();"></label>' : '')+
+    (p.privados===true ? '<label class="mini">discount to offer <input value="'+p.desc+'" style="'+inp+' width:70px;" onchange="S.post.desc=this.value; pintaPost();"></label>' : '')+
     (p.privados===false ? '<span class="chip gris">just the thank-you</span>' : ''));
   h+=fila('3 · Anything else to add? <span class="mini muted">(optional)</span>',
-    b('Otro tour de la empresa', p.oferta==='tour', "postSet('oferta','tour')")+
+    b('Another of your tours', p.oferta==='tour', "postSet('oferta','tour')")+
     b('The company page', p.oferta==='web', "postSet('oferta','web')")+
-    b('Nada', p.oferta==='nada', "postSet('oferta','nada')")+
+    b('Nothing', p.oferta==='nada', "postSet('oferta','nada')")+
     (p.oferta==='web' ? '<input value="'+p.web+'" style="'+inp+' width:170px;" onchange="S.post.web=this.value; pintaPost();">' : ''));
   h+=fila('4 · When does it go out?',
     ['2 h after the tour','that same evening · 7:00 PM','the next day · 10:00 AM'].map(function(x){
@@ -8732,7 +8789,7 @@ function pintaPost(){
   var faltan=(p.resena===null?1:0)+(p.privados===null?1:0);
   if (faltan){
     pv.style.display='none';
-    hint.textContent=(faltan===2?'Responde las preguntas':'Te queda 1 pregunta')+
+    hint.textContent=(faltan===2?'Answer the questions':'One question left')+
       ' and the finished message opens up here, tour by tour, so you can check it at a glance.';
     return;
   }
@@ -9669,6 +9726,9 @@ function calQuitarSalida(slot){
   delete S.equipo.cobertura[slot]; S.equipo.pick=null; pintaEquipo();
   toast('Departure taken off the schedule');
 }
+/* «1st», «2nd»… La usaba el panel de abajo y no existía: desde el 25-jul-2026, tocar en el
+   calendario una salida con guía lo abría en blanco. En la española es «1º» y no hace falta. */
+function ordEN(n){ var u=n%10, d=n%100; return n+(d>10&&d<14?'th':u===1?'st':u===2?'nd':u===3?'rd':'th'); }
 function pintaCalPicker(){
   var p=document.getElementById('eq-cal-picker'); if(!p) return;
   var slot=S.equipo.pick;
@@ -9685,7 +9745,7 @@ function pintaCalPicker(){
           '<span class="ini grande" style="background:'+g.color+'">'+iniGuia(g)+'</span>'+
           '<b>'+ordEN(ix+1)+'</b> '+g.n+marcaVisto(gi, slot)+(ix===0?' <span class="chip" style="background:var(--acc-soft); color:var(--acc2);">lead</span>':
             ' <button class="btn mini sec" style="padding:3px 8px;" onclick="calSubir(\''+slot+'\','+gi+')" title="move up the running order">▲</button>')+
-          ' <button class="btn mini sec" style="padding:3px 8px;" onclick="calToggleGuia(\''+slot+'\','+gi+')" title="quitar">✕</button></span>'; }).join('')
+          ' <button class="btn mini sec" style="padding:3px 8px;" onclick="calToggleGuia(\''+slot+'\','+gi+')" title="remove">✕</button></span>'; }).join('')
     : '<i class="mini muted">Nobody assigned — tap a guide to put them at the front of this departure.</i>';
   var chips=S.equipo.guias.map(function(g,gi){
     if(!g.activo) return '';
@@ -9702,7 +9762,7 @@ function pintaCalPicker(){
     '<p class="mini muted" style="margin:6px 0 8px;">Who’s out? Tap the guides in <b>running order</b> — the first one leads. Before adding a guide, review their hours and warnings.</p>'+
     '<div style="display:flex; flex-direction:column; gap:6px; margin-bottom:10px;">'+seq+'</div>'+
     '<div class="fila" style="gap:6px; flex-wrap:wrap;">'+chips+'</div>'+
-    '<div style="margin-top:10px;"><button class="btn mini sec" onclick="calQuitarSalida(\''+slot+'\')" style="border-color:var(--rojo); color:var(--rojo);">🗑 Quitar esta salida del horario</button></div>';
+    '<div style="margin-top:10px;"><button class="btn mini sec" onclick="calQuitarSalida(\''+slot+'\')" style="border-color:var(--rojo); color:var(--rojo);">🗑 Remove this departure from the schedule</button></div>';
 }
 function seedDispo(){
   var fr=franjasEmpresa();
@@ -9944,8 +10004,8 @@ function pintaEquipo(){
       if(gs.dispo[f.key+'|'+d]===true) { porTour[f.hora+' · '+f.tour]=(porTour[f.hora+' · '+f.tour]||0)+1; totDisp++; } }); });
     var lista=Object.keys(porTour).map(function(k){ return k+' ('+porTour[k]+' d)'; });
     res.innerHTML= lista.length
-      ? '<b>'+gs.n+'</b> se ofrece a <b>'+totDisp+'</b> salidas: '+lista.join(' · ')+
-        '. <span style="color:'+gs.color+'; font-weight:700;">🔒 = ya asignado</span> en el calendario.'
+      ? '<b>'+gs.n+'</b> is up for <b>'+totDisp+'</b> departures: '+lista.join(' · ')+
+        '. <span style="color:'+gs.color+'; font-weight:700;">🔒 = already assigned</span> on the calendar.'
       : '<b>'+gs.n+'</b> hasn’t marked any tours yet — ask them to open their link and pick.';
   }
   // salidas sin cubrir — DERIVADAS del calendario (salidas que salen pero no tienen guía)

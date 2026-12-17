@@ -128,7 +128,8 @@ button:disabled{ background:var(--line); color:var(--muted); cursor:default; }
    dos líneas, y sin el negrita de las etiquetas de los campos. */
 label.acepta{ display:flex; align-items:flex-start; gap:10px; margin-top:16px;
   font-weight:400; font-size:13px; line-height:1.45; }
-label.acepta input{ flex:0 0 auto; width:20px; height:20px; margin:0; }
+label.acepta input{ flex:0 0 auto; width:20px; height:20px; min-height:0; margin:0; accent-color:var(--acc); }
+label.acepta a{ color:var(--acc); font-weight:600; }
 .aviso{ margin:16px 0 0; font-size:13px; line-height:1.45; }
 .aviso.malo{ color:var(--coral); }
 .aviso.bueno{ color:var(--acc); }
@@ -243,16 +244,19 @@ var APP_URL = 'https://audutor.fly.dev';
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ email: correo }),
     }).then(function(r){
-      if (!r.ok) throw new Error('HTTP ' + r.status);
+      if (!r.ok) throw Object.assign(new Error('HTTP ' + r.status), { http: r.status });
       msg.className = 'aviso bueno';
       /* The SAME sentence whether that address exists or not: if it changed, this page
          would be a checker of who is an Audutor customer, and that is not our data. */
       msg.textContent = 'Done. Check your email: the link expires shortly and works once.';
       b.textContent = 'Link sent';
-    }).catch(function(){
+    }).catch(function(e){
       b.disabled = false; b.textContent = 'Send me the link';
       msg.className = 'aviso malo';
-      msg.textContent = "We couldn't request it right now. Try again in a minute, or write to us.";
+      /* Five per hour and address: «in a minute» told people to repeat what was going to fail. */
+      msg.textContent = e && e.http === 429
+        ? "You've asked for several links in the last hour. Look for the latest one in your email, spam included, or ask again in an hour."
+        : "We couldn't request it right now. Try again in a minute, or write to us.";
     });
   });
 
@@ -323,7 +327,7 @@ var APP_URL = 'https://audutor.fly.dev';
          the email had an account or not — so it can't be used to probe who's a client —
          and in that case what lands in the inbox is the usual log-in link. This line is
          true either way. */
-      amsg.textContent = 'Done. Check your email: we have sent you the link to get in.';
+      amsg.textContent = "Done. Check your email: we have sent you the link to get in. If it doesn't arrive in a minute, check your spam or correct the address above.";
       ab.textContent = 'Done';
     }).catch(function(e){
       ab.disabled = false; ab.textContent = 'Create my company';
@@ -331,6 +335,18 @@ var APP_URL = 'https://audutor.fly.dev';
       amsg.textContent = 'Could not do it: ' + e.message;
     });
   });
+
+  /* WRONG ADDRESS: CORRECT IT AND ASK AGAIN (17-dic-2026). The button stayed off at "Link sent" and
+     "Done", with the field in plain sight, until the page was reloaded. */
+  function alCorregir(campo, boton, hecho, texto, aviso){
+    campo.addEventListener('input', function(){
+      if (boton.textContent !== hecho) return;
+      boton.disabled = false; boton.textContent = texto;
+      aviso.className = 'aviso'; aviso.textContent = '';
+    });
+  }
+  alCorregir(document.getElementById('e'), b, 'Link sent', 'Send me the link', msg);
+  alCorregir(document.getElementById('ae'), ab, 'Done', 'Create my company', amsg);
 })();
 </script>
 </body>

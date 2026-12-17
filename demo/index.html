@@ -698,6 +698,15 @@
   .seg-fila.confirmado .seg-chip{ background:var(--acc-soft); color:var(--acc2); }
   .seg-fila.tarde .seg-chip{ background:var(--gold-soft); color:var(--amber); }
   .seg-fila.pendiente .seg-chip{ background:#eef1ee; color:var(--muted); }
+  .seg-msg{ background:var(--acc-soft); border-radius:11px; padding:10px 12px; margin:0 4px 10px; font-size:13px; }
+  .seg-msg p{ margin:0; }
+  .seg-msg p + p{ margin-top:6px; }
+  /* En el móvil el botón baja a su línea: al lado del nombre se salía de la tarjeta. */
+  @media (max-width:600px){
+    .seg-fila.pendiente{ flex-wrap:wrap; }
+    .seg-fila.pendiente .seg-nombre{ min-width:150px; }
+    .seg-fila.pendiente .btn{ margin-left:20px; }
+  }
   .seg-cancel{ margin-top:12px; padding-top:10px; border-top:1px dashed var(--line); font-size:13px; }
 
   /* vista previa de mensajes y controles de formulario */
@@ -1584,7 +1593,7 @@
     <div style="overflow-x:auto;"><table id="cn-recon"></table></div>
     <p class="mini muted" style="margin:10px 0 0;">Con los ajustes del guía + esta config, Audutor arma
       solo la lista de <b>no-shows a reportar</b> dentro del plazo de cada plataforma, y calcula el coste
-      que la empresa asumiría si no se reportan (lo ves en el 📈 Cuadro de mando).</p>
+      que la empresa asumiría si no se reportan (lo ves en 📈 Resultados).</p>
     </div>
   </div>
   <div class="card" style="background:linear-gradient(115deg, var(--acc-soft), #f4f8f2); border-color:var(--acc);">
@@ -1678,7 +1687,7 @@
 
 <!-- ================= CUADRO DE MANDO (analítica) ================= -->
 <section class="vista" id="v-cuadro">
-  <div class="cab"><h1>Cuadro de mando</h1><span class="sub">cómo va el negocio, de un vistazo · <span data-mes-actual>este mes</span></span></div>
+  <div class="cab"><h1>Resultados</h1><span class="sub">cómo va el negocio, de un vistazo · <span data-mes-actual>este mes</span></span></div>
 
   <div class="kpi-fila" style="margin:0 0 14px;">
     <!-- Del CICLO, no escritos a mano: decían «114 personas (7 salidas) este mes» —los de
@@ -7206,7 +7215,7 @@ var SUPLEMENTOS={
      cuando la app ya los cerraba desde el 8-dic-2026. */
   noshow:    { n:'Mensajes', plan:'Pro', d:'La confirmación de la víspera, el recordatorio del día y el aviso a quien no llega, ya escritos para cada viajero. Tú los envías desde tu móvil.' },
   web:       { n:'Tu página de reservas', plan:'todos', d:'Tu página pública, sacada de lo que ya escribiste en el Cerebro: un bloque por tipo de pregunta y un campo vacío no sale. EL TOUR SE RESERVA AQUÍ, contra el aforo de verdad; los que llevan precio necesitan tu dirección de cobro. También abre la página de cada guía con su QR. Va en todos los planes: en Esencial con la marca «con Audutor», en los planes de pago con la tuya.' },
-  cuadro:    { n:'Cuadro de mando', plan:'todos', d:'La analítica del negocio: ocupación, canales, propina por guía y por franja, no-shows. Para decidir con datos, no a ojo.' },
+  cuadro:    { n:'Resultados', plan:'todos', d:'La analítica del negocio: ocupación, canales, propina por guía y por franja, no-shows. Para decidir con datos, no a ojo.' },
   liquidacion:{ n:'Liquidación a guías', plan:'todos', d:'La cuenta de cada tour siempre cuadrada: reparto por % o tarifa fija, coste de canal, CSV e imprimir. El guía nunca paga.' },
   /* Claves de gating INLINE (sin vista propia ni enlace de nav): las usa pintaGatesInline()
      para difuminar bloques dentro de vistas accesibles en todos los planes. */
@@ -7988,7 +7997,10 @@ function pintaGuiaDispo(nombre){
 
 if (location.hash) { var v=location.hash.slice(1);
   if (v==='guia') entrarModoGuia('Elena');
-  else if (document.getElementById('v-'+v)) ir(v); }
+  /* «#operaciones» no salta a ningún sitio: es la pantalla con la que abre, y se pinta más abajo.
+     Pintarla desde aquí, con el chat de soporte (`SOP`) aún sin asignar, dejaba la demo entera
+     rota al recargar (16-dic-2026, demos-arrancan-sin-errores.test.js). */
+  else if (v!=='operaciones' && document.getElementById('v-'+v)) ir(v); }
 
 /* ============ operaciones ============ */
 function resolver(id, msj){
@@ -8180,6 +8192,40 @@ function pintaSegCab(){
         'llegado según lo va marcando el guía.')+'</p>';
 }
 
+/* «ABRIR WHATSAPP», COMO LA APP (16-dic-2026). Aquí había un «Reenviar» que decía «Recordatorio
+   reenviado»: no mandaba nada, la app no lo tiene, y en Esencial funcionaba con Mensajes bajo
+   candado. La app deja el texto escrito y lo manda una persona desde su WhatsApp, desde Pro.
+   Los dos textos son los de `canal.compone` en el servidor: la confirmación hasta que sale el
+   grupo y, desde quince minutos después, el rescate. Lo vigila demo-abrir-whatsapp.test.js. */
+function mensajeSeg(t, a){
+  var ficha = fichaDeTit(t.tit), punto = ficha && ficha.kb.punto;
+  var donde = punto ? ' Nos vemos en '+punto+'.' : '';
+  if (HORA_DEMO - minutosDeHora(t.hora) >= 15)
+    return '¡Hola, '+a.n+'! Ya hemos salido con el grupo de las '+t.hora+'.'+donde+
+      ' ¿Vienes de camino? Dinos y te decimos dónde estamos.';
+  return '¡Hola, '+a.n+'! Hoy tienes el '+t.tit+' a las '+t.hora+'.'+donde+
+    ' ¿Nos confirmas que venís '+a.p+plural(a.p,' persona',' personas')+'? Con un «sí» me vale. '+
+    'Si al final no podéis venir, dínoslo y así no os esperamos 🙂';
+}
+function notaSeg(a){
+  return a.canal==='Civitatis'
+    ? 'Audutor lo deja escrito y tú lo mandas desde tu WhatsApp. Civitatis no trae teléfono: el contacto lo eliges tú.'
+    : 'Audutor lo deja escrito: en la app se abre tu WhatsApp en el chat de esa persona y lo mandas tú.';
+}
+function botonSeg(f, t, a){
+  var b=document.createElement('button'); b.type='button'; b.className='btn mini sec'; b.style.flexShrink='0';
+  f.appendChild(b);
+  if (bloqueado('noshow')){ b.textContent='🔒 Abrir WhatsApp'; b.onclick=function(){ ir('noshow'); }; return; }
+  b.textContent='📲 Abrir WhatsApp'; b.setAttribute('aria-expanded','false');
+  b.onclick=function(){
+    var abierta = f.nextSibling && f.nextSibling.className==='seg-msg' ? f.nextSibling : null;
+    b.setAttribute('aria-expanded', abierta ? 'false' : 'true');
+    if (abierta){ abierta.remove(); return; }
+    var c=document.createElement('div'), m=document.createElement('p'), n=document.createElement('p');
+    c.className='seg-msg'; m.textContent=mensajeSeg(t, a); n.textContent=notaSeg(a); n.className='mini muted';
+    c.appendChild(m); c.appendChild(n); f.after(c);
+  };
+}
 function pintaSeguimiento(){
   pintaSegCab();
   var lista=document.getElementById('seg-lista'); if(!lista) return;
@@ -8207,9 +8253,7 @@ function pintaSeguimiento(){
     f.innerHTML='<span class="seg-dot"></span>'+
       '<span class="seg-nombre">'+a.n+' <span class="mini muted" style="font-weight:400;">· '+a.p+'p</span></span>'+
       '<span class="seg-chip">'+CH[e]+'</span>';
-    if(e==='pendiente'){ var b=document.createElement('button'); b.className='btn mini sec'; b.style.flexShrink='0';
-      b.textContent='📲 Reenviar'; b.onclick=function(){ toast('Recordatorio reenviado a '+a.n+' por WhatsApp'); };
-      f.appendChild(b); }
+    if(e==='pendiente') botonSeg(f, _t, a);
     lista.appendChild(f);
   });
   /* La cancelación era un dato del sábado escrito a mano. Solo se cuenta si la lista de
@@ -8401,15 +8445,18 @@ function pintaExcepciones(){
    al revés («Free tour centro histórico» ⊃ «Centro histórico» es el mismo, abreviado)—,
    y no por una lista de casos: dos reglas distintas para el mismo emparejamiento es el
    siguiente descuadre esperando. */
+function fichaDeTit(tit){
+  var n = normaliza(tit||'');
+  return S.tours.filter(function(tr){ return normaliza(tr.nombre)===n; })[0] ||
+         S.tours.filter(function(tr){ return normaliza(tr.nombre).indexOf(n)!==-1; })[0];
+}
 function aforoDeTour(t){
   /* Una reserva privada ocupa la salida entera: no le quedan plazas, y «Mover a otra salida»
      no la ofrece como destino. */
   if (t.privado) return Math.max(paxDe(t.res||[]), 1);
   var f = (S.franjas||[]).filter(function(x){ return x.tour===t.tit && x.hora===t.hora; })[0];
   if (f && +f.aforo) return +f.aforo;
-  var n = normaliza(t.tit||'');
-  var ficha = S.tours.filter(function(tr){ return normaliza(tr.nombre)===n; })[0] ||
-              S.tours.filter(function(tr){ return normaliza(tr.nombre).indexOf(n)!==-1; })[0];
+  var ficha = fichaDeTit(t.tit);
   var a = ficha && parseInt(ficha.kb.aforo,10);
   /* Y si el tour del parte no tiene ficha, 25 — pero eso ya no es «el aforo general»,
      es que falta una ficha. El corpus lo caza; esto solo evita el NaN. */
@@ -8977,7 +9024,7 @@ function pintaManifiestoReal(){
       if(lecturas.length){
         var historia=document.createElement('details'); historia.className='mini';
         var resumen=document.createElement('summary'); resumen.textContent='Quién lo ha leído'; historia.appendChild(resumen);
-        lecturas.forEach(function(l){var p=document.createElement('p'); p.textContent=l.quien+' · '+(l.ts?new Date(l.ts).toLocaleString('es-ES'):'sin fecha registrada'); historia.appendChild(p)});
+        lecturas.forEach(function(l){var p=document.createElement('p'); p.textContent=l.quien+' · '+(l.ts?new Date(l.ts).toLocaleString('es-ES', { dateStyle: 'medium', timeStyle: 'short' }):'sin fecha registrada'); historia.appendChild(p)});
         d.appendChild(historia);
       }
       if (!leida){

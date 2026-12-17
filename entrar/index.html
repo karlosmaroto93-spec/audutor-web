@@ -131,7 +131,8 @@ button:disabled{ background:var(--line); color:var(--muted); cursor:default; }
    dos líneas, y sin el negrita de las etiquetas de los campos. */
 label.acepta{ display:flex; align-items:flex-start; gap:10px; margin-top:16px;
   font-weight:400; font-size:13px; line-height:1.45; }
-label.acepta input{ flex:0 0 auto; width:20px; height:20px; margin:0; }
+label.acepta input{ flex:0 0 auto; width:20px; height:20px; min-height:0; margin:0; accent-color:var(--acc); }
+label.acepta a{ color:var(--acc); font-weight:600; }
 .aviso{ margin:16px 0 0; font-size:13px; line-height:1.45; }
 .aviso.malo{ color:var(--coral); }
 .aviso.bueno{ color:var(--acc); }
@@ -246,16 +247,19 @@ var APP_URL = 'https://audutor.fly.dev';
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ email: correo }),
     }).then(function(r){
-      if (!r.ok) throw new Error('HTTP ' + r.status);
+      if (!r.ok) throw Object.assign(new Error('HTTP ' + r.status), { http: r.status });
       msg.className = 'aviso bueno';
       /* La MISMA frase exista o no ese correo: si cambiara, esta página sería un
          comprobador de quién es cliente de Audutor, y ese dato no es nuestro. */
       msg.textContent = 'Listo. Mira tu correo: el enlace caduca en un rato y solo sirve una vez.';
       b.textContent = 'Enlace enviado';
-    }).catch(function(){
+    }).catch(function(e){
       b.disabled = false; b.textContent = 'Mandarme el enlace';
       msg.className = 'aviso malo';
-      msg.textContent = 'No hemos podido pedirlo ahora mismo. Inténtalo en un minuto o escríbenos.';
+      /* El tope es de cinco por hora y correo: «en un minuto» mandaba a repetir lo que iba a fallar. */
+      msg.textContent = e && e.http === 429
+        ? 'Has pedido varios enlaces en la última hora. Busca el último en tu correo, también en spam, o pídelo otra vez dentro de una hora.'
+        : 'No hemos podido pedirlo ahora mismo. Inténtalo en un minuto o escríbenos.';
     });
   });
 
@@ -325,7 +329,7 @@ var APP_URL = 'https://audutor.fly.dev';
          tenía cuenta —dejó de ser un detector de clientes— y entonces lo que llega al
          buzón es el enlace de entrar de siempre. Esta frase es verdad en los dos casos.
          Quien ya tenía cuenta acaba dentro igual: abre el correo y entra. */
-      amsg.textContent = 'Hecho. Mira tu correo: te hemos mandado el enlace para entrar.';
+      amsg.textContent = 'Hecho. Mira tu correo: te hemos mandado el enlace para entrar. Si no llega en un minuto, mira en spam o corrige el correo aquí arriba.';
       ab.textContent = 'Hecho';
     }).catch(function(e){
       ab.disabled = false; ab.textContent = 'Crear mi empresa';
@@ -333,6 +337,18 @@ var APP_URL = 'https://audutor.fly.dev';
       amsg.textContent = 'No se ha podido: ' + e.message;
     });
   });
+
+  /* QUIEN SE EQUIVOCA DE CORREO LO CORRIGE Y LO PIDE OTRA VEZ (17-dic-2026). El botón se quedaba
+     apagado en «Enlace enviado» y en «Hecho», con el campo a la vista, hasta recargar la página. */
+  function alCorregir(campo, boton, hecho, texto, aviso){
+    campo.addEventListener('input', function(){
+      if (boton.textContent !== hecho) return;
+      boton.disabled = false; boton.textContent = texto;
+      aviso.className = 'aviso'; aviso.textContent = '';
+    });
+  }
+  alCorregir(document.getElementById('e'), b, 'Enlace enviado', 'Mandarme el enlace', msg);
+  alCorregir(document.getElementById('ae'), ab, 'Hecho', 'Crear mi empresa', amsg);
 })();
 </script>
 </body>
