@@ -202,6 +202,13 @@ label.acepta a{ color:var(--acc); font-weight:600; }
       <option value="NL">Netherlands</option>
       <option value="XX">Other</option>
     </select>
+    <!-- De qué empresa es el contrato (17-dic-2026): sin esto, del que acepta solo quedaban el
+         nombre comercial y un correo. -->
+    <label class="campo-mas" for="at">Registered company name, or your full name if self-employed</label>
+    <input id="at" type="text" autocomplete="off" required maxlength="120">
+    <label class="campo-mas" for="ax">Tax ID (NIF, VAT number…)</label>
+    <input id="ax" type="text" autocomplete="off" autocapitalize="characters" required maxlength="20"
+           pattern="[A-Za-z0-9][A-Za-z0-9 .\/\-]{3,19}" title="Letters, numbers, dots, slashes or hyphens">
     <!-- EL CONTRATO DE ENCARGO (8-dic-2026): la app no crea la cuenta sin él. El texto
          solo existe en español y se dice antes de aceptarlo. -->
     <label class="acepta"><input id="ac" type="checkbox" required>
@@ -315,6 +322,8 @@ var APP_URL = 'https://audutor.fly.dev';
          hasta ahora nadie lo preguntaba y toda alta quedaba como España. Optativo:
          el servidor sigue aceptando el cuerpo sin él. */
       body: JSON.stringify({ email: correo, nombreEmpresa: empresa, aceptaContrato: true,
+                             titular: document.getElementById('at').value.trim(),
+                             nif: document.getElementById('ax').value.trim(),
                              pais: (document.getElementById('ap') || {}).value || undefined }),
     }).then(function(r){
       return r.json().catch(function(){ return {}; }).then(function(j){
