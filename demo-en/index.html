@@ -9371,7 +9371,9 @@ function pintaLiq(){
   document.getElementById('rep-v').textContent=pct;
   document.getElementById('fijo-v').textContent=fijo.toFixed(2).replace('.',',');
   var del=document.getElementById('liq-del').value, al=document.getElementById('liq-al').value;
-  document.getElementById('liq-rango').textContent=del+' → '+al;
+  /* «Dec 1 → Dec 17», not «2026-12-01 → 2026-12-17» (18-dic-2026). */
+  var diaLiq=function(f){ var p=String(f).split('-'); return p.length===3 ? ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][+p[1]-1]+' '+(+p[2]) : f; };
+  document.getElementById('liq-rango').textContent=diaLiq(del)+' → '+diaLiq(al);
   var sel=TOURS_LIQ.filter(function(x){ return x.f>=del && x.f<=al; });
 
   // tour a tour

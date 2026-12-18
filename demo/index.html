@@ -10460,7 +10460,9 @@ function pintaLiq(){
   document.getElementById('rep-v').textContent=pct;
   document.getElementById('fijo-v').textContent=fijo.toFixed(2).replace('.',',');
   var del=document.getElementById('liq-del').value, al=document.getElementById('liq-al').value;
-  document.getElementById('liq-rango').textContent=del+' → '+al;
+  /* «1 dic → 17 dic», no «2026-12-01 → 2026-12-17» (18-dic-2026). MESES_CORTO lo traduce ca.json. */
+  var diaLiq=function(f){ var p=String(f).split('-'); return p.length===3 ? (+p[2])+' '+MESES_CORTO[+p[1]-1] : f; };
+  document.getElementById('liq-rango').textContent=diaLiq(del)+' → '+diaLiq(al);
   var sel=TOURS_LIQ.filter(function(x){ return x.f>=del && x.f<=al; });
 
   // tour a tour
