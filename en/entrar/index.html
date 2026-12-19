@@ -251,7 +251,7 @@ var APP_URL = 'https://audutor.fly.dev';
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ email: correo }),
     }).then(function(r){
-      if (!r.ok) throw Object.assign(new Error('HTTP ' + r.status), { http: r.status });
+      if (!r.ok) throw Object.assign(new Error('sin respuesta'), { http: r.status });
       msg.className = 'aviso bueno';
       /* The SAME sentence whether that address exists or not: if it changed, this page
          would be a checker of who is an Audutor customer, and that is not our data. */
@@ -274,6 +274,19 @@ var APP_URL = 'https://audutor.fly.dev';
      checker of who is an Audutor customer— and was left with no way in and no way to
      sign up. The signup route existed on the server from day one; this was what was
      missing. */
+  var EN_INGLES = {
+    "para crear la cuenta hay que aceptar el contrato de encargo del tratamiento": "To create the account, please accept the data processing agreement.",
+    "falta la razón social, o tu nombre completo si eres autónomo": "Please write the company's legal name, or your full name if you are self-employed.",
+    "falta el NIF o número fiscal de la empresa": "Please write the company's tax number (VAT or NIF).",
+    "el NIF solo lleva letras, números, puntos, barras o guiones": "The tax number can only have letters, numbers, dots, slashes or hyphens.",
+    "titular (nombre o razón social) no puede pasar de 120 letras": "The legal name can be up to 120 characters.",
+    "nif no puede pasar de 20 letras": "The tax number can be up to 20 characters.",
+    "ese correo parece incompleto; revísalo": "That email looks incomplete. Please check it.",
+    "hace falta el nombre de la empresa": "Please write the company name.",
+    "el nombre de la empresa no puede pasar de 80 letras": "The company name can be up to 80 characters.",
+    "demasiadas altas seguidas; espera un rato": "Too many sign-ups in a row. Please wait a while.",
+    "demasiadas peticiones; espera un rato": "Too many requests. Please wait a while."
+  };
   var fa = document.getElementById('fa');
   var amsg = document.getElementById('amsg');
   var ab = document.getElementById('ab');
@@ -327,7 +340,9 @@ var APP_URL = 'https://audutor.fly.dev';
                              pais: (document.getElementById('ap') || {}).value || undefined }),
     }).then(function(r){
       return r.json().catch(function(){ return {}; }).then(function(j){
-        if (!r.ok) throw new Error(j.error || ('HTTP ' + r.status));
+        /* Solo el aviso del servidor se enseña tal cual; lo demás («Failed to fetch», una página
+           de error) es del navegador y no le dice nada a quien se da de alta (18-dic-2026). */
+        if (!r.ok) throw j.error ? Object.assign(new Error(j.error), { delServidor: true }) : Object.assign(new Error('sin respuesta'), { http: r.status });
         return j;
       });
     }).then(function(){
@@ -341,7 +356,11 @@ var APP_URL = 'https://audutor.fly.dev';
     }).catch(function(e){
       ab.disabled = false; ab.textContent = 'Create my company';
       amsg.className = 'aviso malo';
-      amsg.textContent = 'Could not do it: ' + e.message;
+      /* Los avisos del servidor llegan en español: se dicen en inglés, y uno sin traducir cae a
+         la frase de siempre en vez de salir en español (18-dic-2026). */
+      amsg.textContent = e && e.delServidor
+        ? (EN_INGLES[e.message] || 'We could not create it: please check the form, or write to us.')
+        : 'We could not create it just now. Try again in a minute or write to us.';
     });
   });
 

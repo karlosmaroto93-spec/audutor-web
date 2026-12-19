@@ -254,7 +254,7 @@ var APP_URL = 'https://audutor.fly.dev';
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ email: correo }),
     }).then(function(r){
-      if (!r.ok) throw Object.assign(new Error('HTTP ' + r.status), { http: r.status });
+      if (!r.ok) throw Object.assign(new Error('sin respuesta'), { http: r.status });
       msg.className = 'aviso bueno';
       /* La MISMA frase exista o no ese correo: si cambiara, esta página sería un
          comprobador de quién es cliente de Audutor, y ese dato no es nuestro. */
@@ -329,7 +329,9 @@ var APP_URL = 'https://audutor.fly.dev';
                              pais: (document.getElementById('ap') || {}).value || undefined }),
     }).then(function(r){
       return r.json().catch(function(){ return {}; }).then(function(j){
-        if (!r.ok) throw new Error(j.error || ('HTTP ' + r.status));
+        /* Solo el aviso del servidor se enseña tal cual; lo demás («Failed to fetch», una página
+           de error) es del navegador y no le dice nada a quien se da de alta (18-dic-2026). */
+        if (!r.ok) throw j.error ? Object.assign(new Error(j.error), { delServidor: true }) : Object.assign(new Error('sin respuesta'), { http: r.status });
         return j;
       });
     }).then(function(){
@@ -343,7 +345,7 @@ var APP_URL = 'https://audutor.fly.dev';
     }).catch(function(e){
       ab.disabled = false; ab.textContent = 'Crear mi empresa';
       amsg.className = 'aviso malo';
-      amsg.textContent = 'No se ha podido: ' + e.message;
+      amsg.textContent = e && e.delServidor ? 'No se ha podido: ' + e.message : 'No hemos podido crearla ahora mismo. Inténtalo en un minuto o escríbenos.';
     });
   });
 

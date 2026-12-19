@@ -404,6 +404,8 @@
     padding:8px 10px; font:inherit; font-size:13px; resize:none; background:var(--paper); color:inherit; }
   .sop-cab{ flex:0 0 auto; }
   .card h2{ font-size:15px; margin:0 0 10px; font-weight:700; }
+  /* Sin esto los apartados de Canales salían más grandes que el título de su tarjeta (19-dic-2026). */
+  #v-canales h2{ font-size:17px; } #v-canales h3{ font-size:15px; margin:10px 0 4px; }
   .fila{ display:flex; gap:12px; align-items:center; flex-wrap:wrap; }
   .chip{ display:inline-block; font-size:11.5px; font-weight:800; letter-spacing:.04em;
     padding:3px 10px; border-radius:99px; background:var(--acc-soft); color:var(--acc2); }
@@ -423,7 +425,7 @@
       color:var(--muted); padding:8px 10px; border-bottom:2px solid var(--line); }
   td{ padding:9px 10px; border-bottom:1px solid var(--line); vertical-align:middle; }
   tr:last-child td{ border-bottom:0; }
-  .num{ font-family:var(--mono); font-size:13px; }
+  .num{ font-family:var(--mono); font-size:13px; white-space:nowrap; }
 
   /* operaciones */
   /* El filo de color va con `box-shadow: inset` y NO con `border-left`.
@@ -1262,7 +1264,7 @@
 
   <div class="card exc" id="exc-privado">
     <div class="fila">
-      <div><b>🎯 Sol·licitud de tour privat — contacte de la web</b><br>
+      <div><b>🎯 Sol·licitud de tour privat — arriba de la teva web</b><br>
       <span class="mini muted">«María López» · 8 persones · privat pel centre, dijous vinent. Possible ingrés: respon aviat.</span></div>
       <div><button class="btn mini" onclick="resolver('exc-privado', 'Propuesta enviada a María López')">Respondre</button></div>
     </div>
@@ -1295,9 +1297,9 @@
 
   <div class="card" style="padding:11px 14px; margin-bottom:12px;">
     <div class="fila" style="justify-content:space-between; align-items:center; gap:10px;">
-      <button class="btn mini sec" onclick="agDia(-1)">←</button>
+      <button class="btn mini sec" onclick="agDia(-1)" aria-label="Dia anterior">←</button>
       <b id="ag-fecha" style="font-size:15px; text-align:center; flex:1;"></b>
-      <button class="btn mini sec" onclick="agDia(1)">→</button>
+      <button class="btn mini sec" onclick="agDia(1)" aria-label="Dia següent">→</button>
     </div>
     <p class="mini muted" style="margin:6px 0 0; text-align:center;" id="ag-resumen-dia"></p>
     <!-- Ver el mismo manifiesto como lo tendría un operador de tours de pago (26-nov-2026).
@@ -1492,15 +1494,15 @@
   <div class="card" id="buzon-demo" style="border-top:4px solid var(--acc);">
     <span class="chip">Recorregut amb dades fictícies</span>
     <h2>Prova la bústia, pas a pas</h2>
-    <p class="mini muted">Aquesta demo no connecta comptes ni envia correus. Els canvis duren fins que recarreguis la pàgina. Al panell, una connexió només es dona per comprovada quan hi ha evidència de recepció.</p>
+    <p class="mini muted">Aquesta demo no connecta comptes ni envia correus. Els canvis duren fins que recarreguis la pàgina. Al panell, una connexió només es dona per comprovada quan ha entrat un correu de debò.</p>
     <p id="bd-estado" role="status" aria-live="polite"></p>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;">
-      <div><h3>1 · Configura l’entrada</h3><p class="mini">Fes servir l’adreça de reenviament que aparegui disponible al panell o connecta la teva bústia mitjançant IMAP.</p>
+      <div><h3>1 · Configura l’entrada</h3><p class="mini">Connecta la bústia on t’arriben els avisos de les plataformes.</p>
         <button type="button" class="btn mini sec" id="bd-configurar" onclick="buzonDemo.accion('configurar')">Simular la configuració</button>
-        <details class="mas"><summary>Què es demana a l’alta</summary><p>Reenviament: confirma a Gmail i crea filtres per als avisos de reserva, canvis i cancel·lacions. IMAP: adreça, servidor, port, seguretat i contrasenya d’aplicació si el teu proveïdor l’exigeix. Introdueix credencials només al teu panell.</p></details>
+        <details class="mas"><summary>Què es demana a l’alta</summary><p>El teu correu i una contrasenya. A Gmail, Yahoo o iCloud és una d’aplicació, que es crea al teu compte; amb el correu del teu propi domini sol valer la de la bústia. Audutor busca el servidor. Escriu-la només al teu panell. Les bústies de Microsoft (Outlook, Hotmail) encara no es poden connectar: reenvia les reserves a un Gmail que facis servir només per a això i connecta aquest.</p></details>
       </div>
       <div><h3>2 · Comprova la recepció</h3><p class="mini">Una adreça desada no n’hi ha prou. Un correu de diagnòstic comprova l’accés; una reserva rebuda permet revisar recorregut, data i persones al manifest.</p><button type="button" class="btn mini sec" id="bd-recibir" onclick="buzonDemo.accion('recibir')">Simular la recepció d’un exemple</button></div>
-      <div><h3>3 · Revisa el que és ambigu</h3><p class="mini">Compara el text conservat, les dades llegides i la destinació abans de confirmar.</p><button type="button" class="btn mini sec" id="bd-revisar" onclick="buzonDemo.accion('revisar')">Revisar la proposta</button></div>
+      <div><h3>3 · Revisa el que és dubtós</h3><p class="mini">Compara el text conservat, les dades llegides i la destinació abans de confirmar.</p><button type="button" class="btn mini sec" id="bd-revisar" onclick="buzonDemo.accion('revisar')">Revisar la proposta</button></div>
     </div>
     <p id="bd-pendientes" role="status" aria-live="polite"></p>
     <div id="bd-detalle" hidden style="border:1px solid var(--line);border-radius:10px;padding:16px;">
@@ -1511,20 +1513,20 @@
       <div class="fila" style="gap:8px;flex-wrap:wrap;"><button type="button" class="btn mini sec" id="bd-aplicar" onclick="buzonDemo.accion('aplicar')">Confirmar i incorporar</button><button type="button" class="btn mini sec" id="bd-volver" onclick="buzonDemo.accion('volver')">Tornar sense canvis</button></div>
     </div>
   </div>
-  <div class="card"><h2>El que pots comprovar al teu panell</h2>
-    <p>L’alta indica el següent pas pendent. Per a l’API de la teva web es comproven per separat les consultes de places i de canvis: fer servir la clau no n’hi ha prou. Les reserves i la seva referència es desen juntes abans de confirmar-se; la mesura de les consultes s’agrupa cada 30 segons.</p>
+  <!-- Reescritas el 19-dic-2026: hablaban de «p95», «OAuth pendiente» y avisos internos nuestros a quien
+       está decidiendo si contrata. Cada frase de aquí la hace hoy la app. -->
+  <div class="card"><h2>El que veuràs al teu panell</h2>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;">
-      <div><h3>Recepció i revisió</h3><p>Estat de connexió, incidències i pendents ordenats per antiguitat. Mediana i p95 del temps mesurat des de la recepció o la primera detecció per IMAP.</p><p>Avís per correu opcional després de 15 minuts de fallada contínua o de falta d’actualització. Un avís nou cada 24 hores; una caiguda completa d’Audutor requereix un monitor extern.</p></div>
-      <div><h3>Confirmacions per correu</h3><p>Safata de sortida amb reintents i missatges que requereixen revisió. Que el servidor de correu l’accepti no vol dir que s’hagi lliurat o llegit.</p></div>
-      <div><h3>Resposta de suport</h3><p>Pots activar un avís per correu quan suport et contesti. Llegeixes i respons al panell; les respostes disponibles durant cinc minuts s’agrupen com a màxim cada quinze minuts. L’equip d’Audutor també pot activar avisos interns per objectius vençuts. Al sistema, un enviament de suport pendent es pot recuperar en recarregar la mateixa pestanya i reintentar durant 24 hores. Aquesta demo no envia missatges de suport ni correus.</p></div>
-      <div><h3>Ajuda humana a GuIA</h3><p>El viatger demana ajuda al xat web; l’equip l’assumeix i respon des del panell. La resposta es recupera en aquest xat. L’encarregat pot activar avisos per correu: consultes noves amb cinc minuts d’espera, agrupades com a màxim cada quinze minuts. Aquesta demo no envia correus.</p></div>
+      <div><h3>Si el correu funciona</h3><p>Quan es va llegir la teva bústia per última vegada, quant triguen a entrar les reserves i quins correus esperen que els miris. Si fa 15 minuts que no es pot llegir, t’avisem per correu si ho actives.</p></div>
+      <div><h3>Els correus als teus viatgers</h3><p>Quins han sortit, quins esperen i quins han fallat, per tornar-los a enviar. «Enviat» vol dir que ha sortit, no que l’hagin llegit.</p></div>
+      <div><h3>Els dubtes que GuIA no resol</h3><p>El viatger demana parlar amb una persona, el teu equip contesta des del panell i la resposta li apareix al mateix xat. Pots demanar que t’avisem per correu.</p></div>
+      <div><h3>El nostre suport</h3><p>Ens escrius i llegeixes la resposta al panell. Si vols, t’avisem per correu quan contestem.</p></div>
     </div>
   </div>
-  <div class="card"><h2>Què connecta cada via</h2>
-    <p><b>Correu:</b> crea, modifica o cancel·la reserves amb formats reconeguts. Els missatges ambigus queden per revisar. No canvia la disponibilitat a les plataformes.</p>
-    <p><b>La teva pàgina de reserves:</b> la pàgina publicada per Audutor consulta el seu aforament. La sincronització d’una web externa requereix implementar i comprovar-ne la connexió a l’API. Al panell veus per separat quan consulta disponibilitat i quan recull canvis, els intents fallits i si supera el termini que esperaves. Rebre una resposta no demostra que la teva web l’hagi aplicat.</p>
-    <p><b>WhatsApp / SMS:</b> prepares recordatoris per enviar-los des del teu mòbil. El transport automàtic de GuIA i els avisos per WhatsApp/SMS encara requereixen integració.</p>
-    <p class="mini muted">Una mostra simulada no acredita la salut d’un proveïdor real. OAuth continua pendent.</p>
+  <div class="card"><h2>Què fa cada via</h2>
+    <p><b>Correu:</b> apunta les reserves, els canvis i les cancel·lacions de les plataformes que coneixem. El que no s’entén espera que ho miris. No canvia les places que mostra cada plataforma.</p>
+    <p><b>La teva pàgina de reserves:</b> la que publiques amb Audutor mostra les places que queden. Si ja tens una altra web, cal connectar-la, i al panell veus si està consultant les places.</p>
+    <p><b>WhatsApp i SMS:</b> et deixem els recordatoris escrits i els envies tu des del teu mòbil.</p>
   </div>
 </section>
 
@@ -1599,7 +1601,7 @@
         al <input type="date" id="liq-al" aria-label="Data final de la liquidació" onchange="pintaLiq()"
           style="border:1.5px solid var(--line); border-radius:8px; padding:7px 9px; font-family:var(--mono); font-size:13px;">
       </span>
-      <span class="chip">invariant: recaptació = cost reserves + guia + empresa ✓</span>
+      <span class="chip">el compte quadra: recaptació = cost de reserves + guia + empresa ✓</span>
     </div>
     <div class="fila" style="margin-top:12px; gap:8px;">
       <b class="mini">Cost de reserves (comissions de canal):</b>
@@ -1729,7 +1731,7 @@
       <tr><td><b>Freetour</b></td><td>2</td><td>1</td><td class="num pos-guia" data-dinero="2" data-dec="2">2,00 €</td><td class="num neg" data-dinero="2" data-dec="2">2,00 €</td></tr>
     </table>
     <p class="mini muted" style="margin:10px 0 0;">La regla de cada plataforma es configura a
-      <a href="#canales" style="color:var(--acc2); font-weight:700;" onclick="ir('canales'); return false;">🔌 Canals → Conciliació</a>. Audutor munta tot sol la llista de no-shows per reportar dins del termini — que no se t’escapi cap.</p>
+      <a href="#ahorro" style="color:var(--acc2); font-weight:700;" onclick="ir('ahorro'); return false;">Conciliació i estalvi</a>. Audutor munta tot sol la llista de no-shows per reportar dins del termini — que no se t’escapi cap.</p>
   </div>
 </section>
 
@@ -1769,7 +1771,7 @@
       <input id="web-slug" aria-label="Adreça de la web" value="patio-y-compas" style="flex:1; min-width:140px; border:1.5px solid var(--line); border-radius:8px; padding:7px 10px; font-size:13px; font-family:var(--mono);">
       <button class="btn mini" onclick="publicaWeb()" id="web-pub">Publicar-la ara</button>
     </div>
-    <p class="mini muted" style="margin:0;">Tria l’adreça amb cura: estarà en cartells i en codis QR, i si la canvies <b>els enllaços que ja hagis repartit deixen de funcionar</b>. El que surt al carrer ho treu una persona: triar l’adreça i encendre l’interruptor són <b>dos
+    <p class="mini muted" style="margin:0;">Tria l’adreça amb cura: estarà en cartells i en codis QR, i si la canvies <b>els enllaços que ja hagis repartit continuen funcionant</b>. El que surt al carrer ho treu una persona: triar l’adreça i encendre l’interruptor són <b>dos
       gestos</b>, mai l’efecte secundari de desar un fet al Cervell.</p>
   </div>
 </section>
@@ -2049,6 +2051,7 @@ var MERCADOS = {
 var MK = MERCADOS['es-free'];            // mercado activo
 function dinero(v, dec){
   var d = dec===undefined ? MK.moneda.dec : dec;
+  if (Math.abs(v) < 0.5/Math.pow(10,d)) v = 0;   // «-0,00 €» en los tours sin comisiones
   var n = v.toLocaleString(MK.moneda.loc, {minimumFractionDigits:d, maximumFractionDigits:d});
   return MK.moneda.pre ? MK.moneda.sim+n : n+' '+MK.moneda.sim;
 }
@@ -2955,8 +2958,6 @@ S.agDia = VENTANA_ATRAS;              // «hoy» siempre en medio de la ventana
    que un comercial pega su mensaje preparado. */
 refrescaLocsVivos();
 S.agendaBase = S.agenda[S.agDia].iso; // el hoy REAL: el motor resuelve «al viernes» desde aquí
-S.mesBasePax = 76;      // personas de las semanas anteriores del mes
-S.mesBaseRec = 924.5;   // su recaudación
 
 function toast(t){ var e=document.getElementById('toast'); e.textContent=t;
   e.classList.add('ver'); clearTimeout(e._t); e._t=setTimeout(function(){e.classList.remove('ver')},3400); }
@@ -4142,7 +4143,11 @@ function casaAprendida(ap, texto){
 function sinPuntoFinal(t){ return String(t||'').replace(/\s*\.\s*$/, ''); }
 
 function conEn(txt, prep){
-  var t=sinPuntoFinal(String(txt||'').trim());
+  /* «Nos vemos en la fuente» y «Punto de encuentro: Plaza Mayor» ya dicen lo que pone la plantilla, y
+     salía «Quedamos en Nos vemos en la fuente» (18-dic-2026). */
+  var t=sinPuntoFinal(String(txt||'').trim())
+    .replace(/^(?:el )?punto de encuentro(?::| es:?)\s+/i,'')
+    .replace(/^(?:nos vemos|nos encontramos|nos juntamos|quedamos|estamos|os esperamos|te esperamos|salimos)\s+(?=(?:en|a|al|junto|delante|detr[aá]s|frente|enfrente|cerca|dentro|fuera|bajo|debajo|entre|desde)\s)/i,'');
   if (!t) return '';
   var ya=/^(en|a|al|junto|delante|detras|detrás|frente|enfrente|cerca|dentro|fuera|sobre|bajo|debajo|encima|entre|desde|por|hacia|arriba|abajo|justo|nada más|nada mas|saliendo|subiendo|bajando)\b/i.test(t);
   return (ya ? '' : (prep||'en')+' ') + enMedio(t);
@@ -4153,8 +4158,30 @@ function conArt(txt, art){
   var t=sinPuntoFinal(String(txt||'').trim());
   if (!t) return '';
   var ya=/^(el|la|los|las|un|una|unos|unas|mi|mis|tu|tus|su|sus|nuestro|nuestra|nuestros|nuestras)\b|^\d/i.test(t);
-  return (ya ? '' : (art||'el')+' ') + enMedio(t);
+  // «Camiseta naranja» es lo que saca el lector de webs, sin artículo: salía «el camiseta» (18-dic-2026).
+  var ella=/^(camiseta|bandera|gorra|sombrilla|mochila|chaqueta|sudadera|pancarta|pegatina|acreditación)(?=\s|$)/i.test(t);
+  t=t.replace(/^(?:Paraguas|Chaleco|Cartel|Banderín|Camiseta|Bandera|Gorra|Sombrilla|Mochila|Chaqueta|Sudadera|Pancarta|Pegatina|Acreditación)(?=\s|$)/, function(p){ return p.toLowerCase(); });
+  return (ya ? '' : (art||(ella?'la':'el'))+' ') + enMedio(t);
 }
+/* CÓMO RECONOCER AL GUÍA, con el verbo puesto (18-dic-2026). La plantilla decía siempre «busca», y lo
+   que el operador escribe suele traer ya su verbo: la propia app le sugiere «Busca al guía con…» y
+   GuruWalk lo publica como «Busca el paraguas…». El viajero leía «busca el Busca el paraguas». Y lo
+   que es una frase entera —«Llevamos un paraguas verde»— va tal cual, sin «busca» delante. */
+function buscaA(txt){
+  var t=sinPuntoFinal(String(txt||'').trim()), s=t.replace(/^busca(?:d|r)?:?\s+/i,'');
+  if (!s) return '';
+  if (/^(?:(?:el|la|los|las|tu|nuestr[oa]s?)\s+gu[ií]as?\s+)?(?:(?:te|os|nos)\s+)?(?:llev(?:a|an|o|amos|ar[aá]n?|aremos)|va|van|vamos|ir[aá]n?|iremos|viste|ver[aá]s|ver[eé]is|reconocer[aá]s|reconocer[eé]is|esper\S+|estar\S+|est[aá]n?|f[ií]jate)\s/i.test(s))
+    return s.charAt(0).toLowerCase()+s.slice(1);
+  return 'busca '+(/^al?\s/i.test(s) ? enMedio(s) : conArt(s));
+}
+function lookFor(txt){
+  var t=sinPuntoFinal(String(txt||'').trim()), s=t.replace(/^look (?:out )?for:?\s+/i,'');
+  if (!s) return '';
+  if (/^(?:(?:the|our|your)\s+guides?\s+(?:will|wears?|is|are|has|have|holds?|carr(?:y|ies))|we|you|you'll|we'll)\s/i.test(s))
+    return s.charAt(0).toLowerCase()+s.slice(1);
+  return 'look for '+conThe(s);
+}
+var mayuscula=function(t){ return t.charAt(0).toUpperCase()+t.slice(1); };
 /* Lo mismo en inglés: «Look for the » + «a big green umbrella» → «Look for the a big
    green umbrella», y «We meet at » + «next to the Powder Gate» → «at next to». El inglés
    además admite «by/next to/outside/in front of», que es como escriben los puntos de
@@ -4864,7 +4891,7 @@ function respuestaGuiaES(t){
        en otro sitio: mientras llega la persona, el punto y la señal escritos (2-nov-2026). */
     var puR = /aqui|no veo|no hay nadie|no ha venido/.test(m) && kb('punto');
     return 'No tengo la ubicación actual del grupo. Se lo paso al encargado para que te ayude a encontrarlo 📍'+
-      (puR ? '\n\nMientras, comprueba que estás '+sinPuntoFinal(conEn(puR))+'.'+(kb('senal') ? ' Busca '+conArt(kb('senal'))+'.' : '') : '');
+      (puR ? '\n\nMientras, comprueba que estás '+sinPuntoFinal(conEn(puR))+'.'+(kb('senal') ? ' '+mayuscula(buscaA(kb('senal')))+'.' : '') : '');
   }
   /* ---- TERCERA PASADA · ideas de Madrid Latido y la competencia ---- */
   // No-show empático (ya pasó): reenganche sin reproche. Va ANTES de la regla
@@ -4906,10 +4933,10 @@ function respuestaGuiaES(t){
     }
     if (!codC)
       return '¡Genial! Para dejarlo apuntado de verdad, dime tu código de reserva'+ejCod()+' y lo marco ahora mismo. '+
-        'Te esperamos'+(partes.length?': '+partes.join(', '):'')+(kb('senal')?' — busca '+conArt(kb('senal')):'')+'.';
+        'Te esperamos'+(partes.length?': '+partes.join(', '):'')+(kb('senal')?' — '+buscaA(kb('senal')):'')+'.';
     anotaGuia('«'+codC+'» confirma por el chat que viene — marcado ✅ para el guía');
     return '¡Perfecto! Queda anotado ✅ Te esperamos'+(partes.length?': '+partes.join(', '):'')+
-      (kb('senal')?' — busca '+conArt(kb('senal')):'')+'.\n\n<i>— Apuntado en las observaciones del tour (míralo en el 📋 Manifiesto).</i>';
+      (kb('senal')?' — '+buscaA(kb('senal')):'')+'.\n\n<i>— Apuntado en las observaciones del tour (míralo en el 📋 Manifiesto).</i>';
   }
   /* «¿Hoy sale?», «¿hay tour hoy?»: ver `respuestaDeHoy`. Se aparta si el mensaje trae
      otro tema que tiene su regla (tiempo, plazas, cancelar, retraso, punto, precio). */
@@ -5451,9 +5478,14 @@ function respuestaGuiaES(t){
   // «¿hay minutos de cortesía?», «¿esperáis cinco minutos?», «¿espera a que estén todos?» (2-nov-2026).
   if (RE_RETRASO.test(m) || /cuanto espera|espera el guia|espera al grupo|me esperais|nos esperais|me esperan|nos esperan|\besperais\b|espera a que|minutos de cortesia|\bcortesia\b/.test(m) ||
       (/\btarde\b/.test(m) && !RE_FRANJA_TARDE.test(m))){
-    var es=kb('espera'); if(!es) return derivaPorHueco('espera', t);
-    var codT=codDe(t);
+    /* El aviso, antes que nada (19-dic-2026): sin saber cuánto espera el guía se derivaba aquí
+       mismo y «llego tarde» no llegaba al manifiesto; en inglés sí llegaba. Y solo si AVISA: a
+       quien preguntaba «¿cuánto espera el guía?» desde su teléfono se le marcaba ⏰ sin decirlo. */
+    var avisaT = (RE_RETRASO.test(m) || /\btarde\b/.test(m)) &&
+      !/\bsi (alguien |me |nos |se |yo )?(lleg|retras|voy|vamos|es tarde)|(puedo|puede|podemos|pueden) (llegar|unirme|unirnos)|que (pasa|ocurre)|cuanto (espera|retraso)/.test(m);
+    var codT=avisaT && codDe(t);
     if (codT) anotaGuia('«'+codT+'» avisa por el chat de que llega tarde — marcado ⏰ para el guía');
+    var es=kb('espera'); if(!es) return derivaPorHueco('espera', t);
     /* Si el hecho ya es una frase —«Esperamos 10 minutos desde la hora de salida»—, no se
        mete detrás de «el guía espera en el punto de encuentro»: salía repetido el verbo y
        en tercera persona sobre una frase en primera. Se suelta la frase del operador y se
@@ -5466,12 +5498,14 @@ function respuestaGuiaES(t){
       return (esFrase(es) ? sinPuntoFinal(es) : 'El guía espera en el punto de encuentro '+conAprox(es))+
         '. Con '+tardeM+' minutos de retraso no te puedo asegurar que el grupo siga allí: se lo paso al encargado para que avise al guía 🙏'+
         (codT ? '\n\n<i>— Aviso registrado: escrito en las observaciones del tour de hoy (míralo en el 📋 Manifiesto).</i>'
-              : canalConIdentidad() ? ' Si me dices tu código'+ejCod()+', le aviso ahora mismo.' : '');
+              : avisaT && canalConIdentidad() ? ' Si me dices tu código'+ejCod()+', le aviso ahora mismo.' : '');
     }
     return (esFrase(es)
       ? '¡Tranquilo! '+sinPuntoFinal(es)+', así que unos minutos no son problema 🙂'
       : '¡Tranquilo! El guía espera en el punto de encuentro '+conAprox(es)+', así que unos minutos no son problema 🙂')+
-      (canalConIdentidad() ? ' Si me dices tu código'+ejCod()+', le aviso ahora mismo — y aparecerás en su manifiesto como «⏰ llega tarde».' : '')+
+      (codT ? (canalConIdentidad() ? ' Ya he avisado al guía de que llegas tarde.' : '')
+            : canalConIdentidad() && S.codConocido ? ' Si al final llegas tarde, dímelo y le aviso.'
+            : canalConIdentidad() ? ' Si me dices tu código'+ejCod()+', le aviso ahora mismo — y aparecerás en su manifiesto como «⏰ llega tarde».' : '')+
       (codT ? '\n\n<i>— Aviso registrado: escrito en las observaciones del tour de hoy (míralo en el 📋 Manifiesto).</i>' : '');
   }
   /* «¿El punto de encuentro tiene sombra/rampa/wifi?» no pregunta DÓNDE es: la sola
@@ -5493,7 +5527,7 @@ function respuestaGuiaES(t){
     var pu=kb('punto'); if(!pu) return derivaPorHueco('punto', t);
     return 'Quedamos '+conEn(pu)+' 📍'+(kb('horas')?' Salimos '+enMedio(sinPuntoFinal(kb('horas')))+'.':'')+
       (kb('antelacion')?' '+sinPuntoFinal(kb('antelacion'))+'.':'')+
-      (kb('senal')?' Busca '+conArt(kb('senal'))+'.':'')+
+      (kb('senal')?' '+mayuscula(buscaA(kb('senal')))+'.':'')+
       /* «cambia el tour arriba» era una instrucción de la DEMO, donde hay un selector de
          tour encima del chat. Desde que el encargado prueba a GuIA en su propio panel, esa
          frase le manda a un sitio que en su pantalla no existe. Lo que valía de la nota
@@ -5642,7 +5676,7 @@ function respuestaGuiaES(t){
        estuviera en dos sitios; y la señal de Madrid ya termina diciendo «fíjate en el
        logo», con lo que salía «fíjate en el logo en la Puerta del Sol». */
     var puS=kb('punto');
-    return 'Muy fácil: busca '+conArt(se)+
+    return 'Muy fácil: '+buscaA(se)+
       (esSimple(se,80)&&esSimple(puS,85) ? ' '+conEn(puS) : '')+
       '.'+(kb('antelacion')?' '+sinPuntoFinal(kb('antelacion'))+' 🙂':' 🙂');
   }
@@ -6303,10 +6337,10 @@ function respuestaEN(t){
     }
     if (!codY)
       return 'Great! To mark it properly, send me your booking code'+ejCod()+' and I\'ll note it right now. We\'ll be expecting you'+
-        (partesC.length?': '+partesC.join(', '):'')+(v('senal')?' — look for '+conThe(v('senal')):'')+'.';
+        (partesC.length?': '+partesC.join(', '):'')+(v('senal')?' — '+lookFor(v('senal')):'')+'.';
     anotaGuia('“'+codY+'” confirms over chat they are coming — marked ✅ for the guide');
     return 'Perfect, noted ✅ We\'ll be expecting you'+(partesC.length?': '+partesC.join(', '):'')+
-      (v('senal')?' — look for '+conThe(v('senal')):'')+'.\n\n<i>— Written into today\'s tour notes, and the manifest shows “✓ confirmed”.</i>';
+      (v('senal')?' — '+lookFor(v('senal')):'')+'.\n\n<i>— Written into today\'s tour notes, and the manifest shows “✓ confirmed”.</i>';
   }
   /* «Is it running today?», «is there a tour today?»: ver `respuestaDeHoy`. */
   var tlHoy=String(t||'').toLowerCase();
@@ -6341,7 +6375,7 @@ function respuestaEN(t){
       && !/bano|equipaje|maleta|mochila|consigna|comida|beber|agua|cancelar|cambiar/.test(m))
     return v('punto') ? 'We meet '+conAt(v('punto'))+' 📍'+(v('horas')?' We start '+sinPuntoFinal(v('horas'))+'.':'')+
       (v('antelacion')?' '+sinPuntoFinal(v('antelacion'))+'.':'')+
-      (v('senal')?' Look for '+conThe(v('senal'))+'.':'') : falta('punto');
+      (v('senal')?' '+mayuscula(lookFor(v('senal')))+'.':'') : falta('punto');
   /* «hasta cuándo puedo reservar» lleva «cuando» y no es una pregunta de horarios: es el
      corte de reservas, que tiene su regla más abajo. */
   // La hora de FIN no es la de salida: los dos datos, sin sumar nada (ver la regla española).
@@ -6640,7 +6674,7 @@ function respuestaEN(t){
   // «can i leave a backpack with the guide» es equipaje, no la seña.
   if (/guia|paraguas|bandera|chaleco|reconoc/.test(m) && !/llevar|calzado|ropa|equipaje|maleta|mochila|consigna/.test(m)){
     if (!v('senal')) return falta('senal');
-    return 'Easy: look for '+conThe(v('senal'))+
+    return 'Easy: '+lookFor(v('senal'))+
       (esSimple(v('senal'),80)&&esSimple(v('punto'),85) ? ' '+conAt(v('punto')) : '')+
       '.'+(v('antelacion')?' '+sinPuntoFinal(v('antelacion'))+' 🙂':' 🙂');
   }
@@ -6911,7 +6945,7 @@ function respuestaEN(t){
       return 'Found them! The group is here right now:\n📍 <b>'+(S.ubiMapa||'the map I will send you as soon as it is shared')+'</b>\n(live location shared by the guide '+(S.ubiHace<1?'just now':S.ubiHace+' min ago')+').'+(guiaEN?' Ask for '+guiaEN+' when you get there.':'')+' If you still cannot see them, tell me.\n\n<i>— Notice: without giving out the guide\'s phone number, and without anyone having to call anyone.</i>';
     }
     registraDerivada(t, 'persona');
-    return (v('senal') ? 'Look for '+conThe(v('senal')) : 'Look for the guide')+
+    return (v('senal') ? mayuscula(lookFor(v('senal'))) : 'Look for the guide')+
       (v('punto')?' '+conAt(v('punto')):'')+'. '+
       (v('espera') ? 'The guide waits '+v('espera')+', so hold on a moment. ' : '')+
       'I do not have the live location yet. I will pass this to the manager to help you find the group 📍.';
@@ -7404,6 +7438,11 @@ var WEB_EMPRESA = { t:'Qui som', campos:['quienes','catalogo','ciudades','privad
 var WEB_IMPRESCINDIBLES = ['visita','horas','punto','dur'];
 var S_WEB = { pagina:'', publicada:false };
 
+/* Los rótulos que lee el viajero, los de `PUBLICAS` en web.js: aquí salía «Tours privados (si
+   ofrecéis, desde cuánto)» en «así la ve un viajero» (19-dic-2026). */
+var WEB_PUBLICAS = { visita:'Què es visita', ritmo:'Ritme', llegar:'Com arribar-hi', solo:'Si vens sol', clima:'Calor o fred extrems',
+  modelo:'Preu', quienes:'Sobre nosaltres', catalogo:'Altres tours', privados:'Tours privats' };
+function webRotulo(k){ return WEB_PUBLICAS[k] || webEtiqueta(k); }
 function webEtiqueta(k){
   var t = CAMPOS_KB.filter(function(c){ return c.k===k; })[0];
   if (t) return t.l;
@@ -7461,7 +7500,7 @@ function pintaWeb(){
     });
     var e = WEB_EMPRESA.campos.map(function(k){
       var v = webHecho(S.kbEmpresa, k);
-      return v ? '<p style="margin:6px 0; font-size:13px;"><b>' + webEtiqueta(k) + ':</b> ' + v + '</p>' : '';
+      return v ? '<p style="margin:6px 0; font-size:13px;"><b>' + webRotulo(k) + ':</b> ' + v + '</p>' : '';
     }).filter(Boolean).join('');
     if (e) partes.push('<h3 style="margin:16px 0 4px; font-size:15px;">' + WEB_EMPRESA.t + '</h3>' + e);
   } else {
@@ -7470,7 +7509,7 @@ function pintaWeb(){
     WEB_BLOQUES.forEach(function(b){
       var dentro = b.campos.map(function(k){
         var v = webHecho(t.kb, k);
-        return v ? '<p style="margin:6px 0; font-size:13px;"><b>' + webEtiqueta(k) + ':</b> ' + v + '</p>' : '';
+        return v ? '<p style="margin:6px 0; font-size:13px;"><b>' + webRotulo(k) + ':</b> ' + v + '</p>' : '';
       }).filter(Boolean).join('');
       /* Un bloque cuyos campos están todos vacíos no sale: ni su título. */
       if (dentro) partes.push('<h3 style="margin:16px 0 4px; font-size:15px;">' + b.t + '</h3>' + dentro);
@@ -7716,9 +7755,9 @@ function pintaCuadroFranjas(){
   var por = {}, orden = [];
   (S.agenda||[]).forEach(function(d){ (d.tours||[]).forEach(function(t){
     var k = t.tit + ' · ' + t.hora;
-    if (!por[k]){ por[k] = { sal:0, pax:0, rec:0, paxCerr:0, precio:t.precio||0, hora:t.hora }; orden.push(k); }
+    if (!por[k]){ por[k] = { sal:0, cerr:0, pax:0, rec:0, paxCerr:0, precio:t.precio||0, privado:!!t.privado, hora:t.hora }; orden.push(k); }
     var f = por[k];
-    f.sal++; f.pax += paxDe(t.res); f.rec += (t.rec||0);
+    f.sal++; if (t.cerrada) f.cerr++; f.pax += paxDe(t.res); f.rec += (t.rec||0);
     if (t.cerrada) (t.res||[]).forEach(function(r){ if (r.ok) f.paxCerr += (+r.p||0); });
   })});
   orden.sort(function(a,b){ return por[a].hora < por[b].hora ? -1 : (por[a].hora > por[b].hora ? 1 : (a<b?-1:1)); });
@@ -7726,6 +7765,7 @@ function pintaCuadroFranjas(){
     var f = por[k];
     var media = f.sal ? (f.pax/f.sal) : 0;
     var pp = f.precio ? '<span class="mini muted">ticket ' + dinero(f.precio, 0) + '</span>'
+           : f.privado ? '<span class="mini muted">preu tancat</span>'
            : (f.paxCerr ? eur(f.rec/f.paxCerr) : '<span class="mini muted">—</span>');
     var tr = document.createElement('tr');
     tr.innerHTML = '<td><b>'+k+'</b></td><td>'+f.sal+'</td><td>'+f.pax+'</td>'+
@@ -7738,7 +7778,7 @@ function pintaCuadroFranjas(){
      mejor. Sin salidas cerradas todavía no se dictamina nada — que es lo honesto un lunes
      por la mañana, y mejor que un aviso con números de otra semana. */
   var nota = document.getElementById('cm-franja-nota'); if(!nota) return;
-  var conDato = orden.filter(function(k){ return por[k].paxCerr && !por[k].precio; });
+  var conDato = orden.filter(function(k){ return por[k].paxCerr && !por[k].precio && !por[k].privado; });
   if (!conDato.length){
     nota.innerHTML = 'Encara no ha tancat cap sortida d’aquesta setmana: tan bon punt es '+
       'liquidi la primera, aquí surt quina franja tira i quina no.';
@@ -7751,10 +7791,12 @@ function pintaCuadroFranjas(){
      mide en lo que deja cada vez que sale.
      Las franjas cuyas salidas de esta semana no han cerrado todavía se nombran aparte: no
      tienen dato, y colarlas con un cero se leería como que no dejan nada. */
-  var porSalida = function(k){ return por[k].rec / por[k].sal; };
+  /* Entre las que han salido, no entre todas las de la semana: las de mañana no han dejado nada.
+     Y sin el privado, que se cobra aparte y salía como «la que menos deja: 0,00 €» (19-dic-2026). */
+  var porSalida = function(k){ return por[k].rec / por[k].cerr; };
   conDato.sort(function(a,b){ return porSalida(a) - porSalida(b); });
   var peor = conDato[0], mejor = conDato[conDato.length-1];
-  var sinCerrar = orden.filter(function(k){ return !por[k].paxCerr && !por[k].precio; });
+  var sinCerrar = orden.filter(function(k){ return !por[k].paxCerr && !por[k].precio && !por[k].privado; });
   nota.innerHTML = (peor===mejor
     ? '<b>'+peor+'</b> deixa '+eur(porSalida(peor))+' per sortida.'
     : '⚠ <b>'+peor+'</b> és la franja que menys deixa: '+eur(porSalida(peor))+' per sortida, '+
@@ -8373,8 +8415,13 @@ function agTotales(){
        —las salidas pasadas—, igual que la recaudación: una venta futura no ha entrado. */
     if (d.pasado) sVenta += (+t.precio||0)*paxPresente(t.res) + (+t.ventaEfectivo||0);
   })});
+  /* El mes, de las mismas salidas que Cuentas: sumaba 924,50 € escritos a mano y daba 2.797 €
+     donde Cuentas enseñaba 1.742,60. Más la gente de hoy y de los próximos días del mes. */
+  var m=isoDe(HOY_DEMO).slice(0,7), mes={pax:0,rec:0};
+  TOURS_LIQ.forEach(function(x){ if (x.f.slice(0,7)===m){ mes.pax+=x.ax; mes.rec+=x.rec; } });
+  S.agenda.forEach(function(d){ if (!d.pasado && d.iso.slice(0,7)===m) d.tours.forEach(function(t){ mes.pax+=paxDe(t.res); }); });
   return { semPax:sPax, semRec:sRec, semVenta:sVenta,
-           mesPax:S.mesBasePax+sPax, mesRec:S.mesBaseRec+sRec };
+           mesPax:mes.pax, mesRec:mes.rec };
 }
 /* Las personas que de verdad se presentaron: la venta se factura sobre quien vino. */
 function paxPresente(res){
@@ -9978,8 +10025,8 @@ function razonesDe(r){
    inteligente» por riesgo, con avisos a 72 h y a 45 min que el producto no tiene. */
 function cadencia(r, hora){
   var temprano = (parseInt(hora,10)||10) - 3 < 8 ? ' ⏰→8:00' : '';
-  if (r.f.confirmo) return 'T-3h wa recordatori'+temprano;
-  return 'T-20h wa confirmació · T-3h wa recordatori si confirma'+temprano;
+  if (r.f.confirmo) return '3 h abans, recordatori per WhatsApp'+temprano;
+  return '20 h abans, confirmació per WhatsApp · 3 h abans, recordatori si confirma'+temprano;
 }
 function pintaNoshow(){
   var alto=+document.getElementById('ns-alto').value, medio=+document.getElementById('ns-medio').value;
@@ -10247,7 +10294,21 @@ function haceDias(n){
    alta y plataforma cero, y el día con dos salidas seguidas.
    El Triana lo guía YASMINA, que es quien lo guía en el parte: aquí ponía Elena, y era el
    mismo nombre discutiéndose entre dos pantallas. */
-var TOURS_LIQ = historiaLiq().concat([
+/* Los últimos días salen del propio Manifiesto (19-dic-2026): estaban escritos aparte, y la misma
+   salida del 18 a las 10:00 eran 25 personas y 231 € allí y 9 personas y 104 € en Cuentas. Los de
+   pago y los privados no reparten propina. */
+var LIQ_DESDE_PARTE = S.agenda[0].iso;
+function liqDelParte(){
+  var fuera=[];
+  S.agenda.forEach(function(d){ if (d.pasado) d.tours.forEach(function(t){
+    if (!t.cerrada || t.precio || t.privado) return;
+    fuera.push({ f:d.iso, t:t.hora+' · '+(/centro/i.test(t.tit) ? 'Centro' : /triana/i.test(t.tit) ? 'Triana' : /nocturno/i.test(t.tit) ? 'Nocturno' : t.tit),
+      g:t.guia, ax:paxPresente(t.res), rec:+t.rec||0,
+      plat:t.res.reduce(function(a,r){ return a+(r.ok && /guruwalk|freetour/i.test(r.canal) ? (+r.p||0) : 0); },0) });
+  }); });
+  return fuera;
+}
+var TOURS_LIQ = historiaLiq().filter(function(x){ return x.f < LIQ_DESDE_PARTE; }).concat([
   { f:haceDias(24), t:'10:00 · Centro',   g:'Elena',          ax:19, rec:198.0, plat:9  },
   { f:haceDias(21), t:'17:00 · Centro',   g:'Curro',          ax:15, rec:171.5, plat:7  },
   { f:haceDias(19), t:'18:30 · Triana',   g:'Yasmina',        ax:11, rec:240.0, plat:0  },
@@ -10256,10 +10317,7 @@ var TOURS_LIQ = historiaLiq().concat([
   { f:haceDias(10), t:'18:30 · Triana',   g:'Yasmina',        ax:12, rec:301.0, plat:0  },
   { f:haceDias(8),  t:'10:00 · Centro',   g:'Curro',          ax:24, rec:255.0, plat:14 },
   { f:haceDias(6),  t:'21:00 · Nocturno', g:'— sense guia —',   ax:2,  rec:0.0,  plat:2  },
-  { f:haceDias(3),  t:'10:00 · Centro',   g:'Elena',          ax:18, rec:183.0, plat:8  },
-  { f:haceDias(1),  t:'10:00 · Centro',   g:'Elena',          ax:9,  rec:104.0, plat:4  },
-  { f:haceDias(1),  t:'17:00 · Centro',   g:'Curro',          ax:20, rec:214.5, plat:10 },
-].filter(function(x){
+].concat(liqDelParte()).filter(function(x){
   /* Si HOY cae en los primeros días del mes, algunas de estas caen en el mes anterior y el
      rango por defecto («este mes») no las alcanza — pero siguen siendo salidas reales del
      histórico, así que se quedan. Lo que NO puede pasar es que se cuelen dos veces: el
@@ -10356,7 +10414,9 @@ function pintaLiq(){
   /* «1 dic → 17 dic», no «2026-12-01 → 2026-12-17» (18-dic-2026). MESES_CORTO lo traduce ca.json. */
   var diaLiq=function(f){ var p=String(f).split('-'); return p.length===3 ? (+p[2])+' '+MESES_CORTO[+p[1]-1] : f; };
   document.getElementById('liq-rango').textContent=diaLiq(del)+' → '+diaLiq(al);
-  var sel=TOURS_LIQ.filter(function(x){ return x.f>=del && x.f<=al; });
+  // Por fecha y hora: salían en el orden en que están escritos, y «12-11» por el 11 de diciembre.
+  var sel=TOURS_LIQ.filter(function(x){ return x.f>=del && x.f<=al; })
+    .sort(function(a,b){ return (a.f+a.t)<(b.f+b.t) ? -1 : 1; });
 
   // tour a tour
   var tb=document.getElementById('tabla-liq');
@@ -10369,7 +10429,7 @@ function pintaLiq(){
     var g=porGuia[x.g]=porGuia[x.g]||{tours:0,ax:0,rec:0,coste:0,guia:0,emp:0};
     g.tours++; g.ax+=x.ax; g.rec+=x.rec; g.coste+=r.coste; g.guia+=r.guia; g.emp+=r.emp;
     var tr=document.createElement('tr');
-    tr.innerHTML='<td>'+x.f.slice(5)+' · '+x.t+'</td><td>'+x.g+'</td><td class="num">'+x.ax+'</td>'+
+    tr.innerHTML='<td>'+diaLiq(x.f)+' · '+x.t+'</td><td>'+x.g+'</td><td class="num">'+x.ax+'</td>'+
       celdaEur(x.rec)+celdaEur(-r.coste)+celdaEur(r.guia,true)+celdaEur(r.emp);
     tb.appendChild(tr);
   });
@@ -10496,16 +10556,18 @@ function pintaFiltrosGuia(){
 function calcDirecto(){
   var pct=+document.getElementById('cd-pct').value;
   document.getElementById('cd-pct-v').textContent=pct;
-  // pax/mes de la demo en plataformas con fee por persona: GuruWalk 48 · Freetour 6
-  var base = 48*(S.canales.recon[0].coste||0) + 6*(S.canales.recon[1].coste||0);
-  var anual = base*12*pct/100;
+  /* La gente de plataforma del último año, de las salidas de Cuentas (19-dic-2026): eran 54 al
+     mes escritas a mano, y Cuentas cobraba comisiones por otras. */
+  var hace1 = isoDe(new Date(HOY_DEMO.getFullYear()-1, HOY_DEMO.getMonth(), HOY_DEMO.getDate()));
+  var delAnio = TOURS_LIQ.reduce(function(a,x){ return a+(x.f>hace1 ? x.plat : 0); }, 0);
+  var anual = delAnio*(S.canales.recon[0].coste||0)*pct/100;
   document.getElementById('cd-ahorro').textContent =
     dinero(anual, 0);
   document.getElementById('cd-nota').innerHTML =
-    'Amb el volum de Patio y Compás (54 p/mes en plataformes amb comissió per persona). Una agència de '+
-    '4 tours/dia (~1.100 p/mes de plataforma) estalviaria <b>~'+
+    'Amb el volum de Patio y Compás (' + Math.round(delAnio/12) + ' persones al mes en plataformes que cobren per persona). Una agència de '+
+    '4 tours al dia (unes 1.100 persones al mes de plataforma) estalviaria <b>~'+
     dinero(Math.round(1100*2.5*12*pct/100), 0)+'/año</b> amb el mateix desplaçament — '+
-    'més que el cost anual d’Audutor. La comissió que es fa servir surt de la conciliació de sota (configurable).';
+    'més que el cost anual d’Audutor. La comissió surt de la taula de dalt, i la pots canviar.';
 }
 function setRecon(i, campo, val){
   var v=parseFloat(String(val).replace(',','.'))||0;

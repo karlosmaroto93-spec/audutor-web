@@ -1160,9 +1160,9 @@
 
   <div class="card" style="padding:11px 14px; margin-bottom:12px;">
     <div class="fila" style="justify-content:space-between; align-items:center; gap:10px;">
-      <button class="btn mini sec" onclick="agDia(-1)">←</button>
+      <button class="btn mini sec" onclick="agDia(-1)" aria-label="Previous day">←</button>
       <b id="ag-fecha" style="font-size:15px; text-align:center; flex:1;"></b>
-      <button class="btn mini sec" onclick="agDia(1)">→</button>
+      <button class="btn mini sec" onclick="agDia(1)" aria-label="Next day">→</button>
     </div>
     <p class="mini muted" style="margin:6px 0 0; text-align:center;" id="ag-resumen-dia"></p>
     <!-- El mismo manifiesto como lo tendría un operador de tours de pago (como en la española,
@@ -3665,7 +3665,11 @@ function casaAprendida(ap, texto){
 function sinPuntoFinal(t){ return String(t||'').replace(/\s*\.\s*$/, ''); }
 
 function conEn(txt, prep){
-  var t=sinPuntoFinal(String(txt||'').trim());
+  /* «Nos vemos en la fuente» y «Punto de encuentro: Plaza Mayor» ya dicen lo que pone la plantilla, y
+     salía «Quedamos en Nos vemos en la fuente» (18-dic-2026). */
+  var t=sinPuntoFinal(String(txt||'').trim())
+    .replace(/^(?:el )?punto de encuentro(?::| es:?)\s+/i,'')
+    .replace(/^(?:nos vemos|nos encontramos|nos juntamos|quedamos|estamos|os esperamos|te esperamos|salimos)\s+(?=(?:en|a|al|junto|delante|detr[aá]s|frente|enfrente|cerca|dentro|fuera|bajo|debajo|entre|desde)\s)/i,'');
   if (!t) return '';
   var ya=/^(en|a|al|junto|delante|detras|detrás|frente|enfrente|cerca|dentro|fuera|sobre|bajo|debajo|encima|entre|desde|por|hacia|arriba|abajo|justo|nada más|nada mas|saliendo|subiendo|bajando)\b/i.test(t);
   return (ya ? '' : (prep||'en')+' ') + enMedio(t);
@@ -3676,8 +3680,30 @@ function conArt(txt, art){
   var t=sinPuntoFinal(String(txt||'').trim());
   if (!t) return '';
   var ya=/^(el|la|los|las|un|una|unos|unas|mi|mis|tu|tus|su|sus|nuestro|nuestra|nuestros|nuestras)\b|^\d/i.test(t);
-  return (ya ? '' : (art||'el')+' ') + enMedio(t);
+  // «Camiseta naranja» es lo que saca el lector de webs, sin artículo: salía «el camiseta» (18-dic-2026).
+  var ella=/^(camiseta|bandera|gorra|sombrilla|mochila|chaqueta|sudadera|pancarta|pegatina|acreditación)(?=\s|$)/i.test(t);
+  t=t.replace(/^(?:Paraguas|Chaleco|Cartel|Banderín|Camiseta|Bandera|Gorra|Sombrilla|Mochila|Chaqueta|Sudadera|Pancarta|Pegatina|Acreditación)(?=\s|$)/, function(p){ return p.toLowerCase(); });
+  return (ya ? '' : (art||(ella?'la':'el'))+' ') + enMedio(t);
 }
+/* CÓMO RECONOCER AL GUÍA, con el verbo puesto (18-dic-2026). La plantilla decía siempre «busca», y lo
+   que el operador escribe suele traer ya su verbo: la propia app le sugiere «Busca al guía con…» y
+   GuruWalk lo publica como «Busca el paraguas…». El viajero leía «busca el Busca el paraguas». Y lo
+   que es una frase entera —«Llevamos un paraguas verde»— va tal cual, sin «busca» delante. */
+function buscaA(txt){
+  var t=sinPuntoFinal(String(txt||'').trim()), s=t.replace(/^busca(?:d|r)?:?\s+/i,'');
+  if (!s) return '';
+  if (/^(?:(?:el|la|los|las|tu|nuestr[oa]s?)\s+gu[ií]as?\s+)?(?:(?:te|os|nos)\s+)?(?:llev(?:a|an|o|amos|ar[aá]n?|aremos)|va|van|vamos|ir[aá]n?|iremos|viste|ver[aá]s|ver[eé]is|reconocer[aá]s|reconocer[eé]is|esper\S+|estar\S+|est[aá]n?|f[ií]jate)\s/i.test(s))
+    return s.charAt(0).toLowerCase()+s.slice(1);
+  return 'busca '+(/^al?\s/i.test(s) ? enMedio(s) : conArt(s));
+}
+function lookFor(txt){
+  var t=sinPuntoFinal(String(txt||'').trim()), s=t.replace(/^look (?:out )?for:?\s+/i,'');
+  if (!s) return '';
+  if (/^(?:(?:the|our|your)\s+guides?\s+(?:will|wears?|is|are|has|have|holds?|carr(?:y|ies))|we|you|you'll|we'll)\s/i.test(s))
+    return s.charAt(0).toLowerCase()+s.slice(1);
+  return 'look for '+conThe(s);
+}
+var mayuscula=function(t){ return t.charAt(0).toUpperCase()+t.slice(1); };
 /* Lo mismo en inglés: «Look for the » + «a big green umbrella» → «Look for the a big
    green umbrella», y «We meet at » + «next to the Powder Gate» → «at next to». El inglés
    además admite «by/next to/outside/in front of», que es como escriben los puntos de
@@ -4387,7 +4413,7 @@ function respuestaGuiaES(t){
        en otro sitio: mientras llega la persona, el punto y la señal escritos (2-nov-2026). */
     var puR = /aqui|no veo|no hay nadie|no ha venido/.test(m) && kb('punto');
     return 'No tengo la ubicación actual del grupo. Se lo paso al encargado para que te ayude a encontrarlo 📍'+
-      (puR ? '\n\nMientras, comprueba que estás '+sinPuntoFinal(conEn(puR))+'.'+(kb('senal') ? ' Busca '+conArt(kb('senal'))+'.' : '') : '');
+      (puR ? '\n\nMientras, comprueba que estás '+sinPuntoFinal(conEn(puR))+'.'+(kb('senal') ? ' '+mayuscula(buscaA(kb('senal')))+'.' : '') : '');
   }
   /* ---- TERCERA PASADA · ideas de Madrid Latido y la competencia ---- */
   // No-show empático (ya pasó): reenganche sin reproche. Va ANTES de la regla
@@ -4429,10 +4455,10 @@ function respuestaGuiaES(t){
     }
     if (!codC)
       return '¡Genial! Para dejarlo apuntado de verdad, dime tu código de reserva'+ejCod()+' y lo marco ahora mismo. '+
-        'Te esperamos'+(partes.length?': '+partes.join(', '):'')+(kb('senal')?' — busca '+conArt(kb('senal')):'')+'.';
+        'Te esperamos'+(partes.length?': '+partes.join(', '):'')+(kb('senal')?' — '+buscaA(kb('senal')):'')+'.';
     anotaGuia('«'+codC+'» confirma por el chat que viene — marcado ✅ para el guía');
     return '¡Perfecto! Queda anotado ✅ Te esperamos'+(partes.length?': '+partes.join(', '):'')+
-      (kb('senal')?' — busca '+conArt(kb('senal')):'')+'.\n\n<i>— Apuntado en las observaciones del tour (míralo en el 📋 Manifiesto).</i>';
+      (kb('senal')?' — '+buscaA(kb('senal')):'')+'.\n\n<i>— Apuntado en las observaciones del tour (míralo en el 📋 Manifiesto).</i>';
   }
   /* «¿Hoy sale?», «¿hay tour hoy?»: ver `respuestaDeHoy`. Se aparta si el mensaje trae
      otro tema que tiene su regla (tiempo, plazas, cancelar, retraso, punto, precio). */
@@ -4974,9 +5000,14 @@ function respuestaGuiaES(t){
   // «¿hay minutos de cortesía?», «¿esperáis cinco minutos?», «¿espera a que estén todos?» (2-nov-2026).
   if (RE_RETRASO.test(m) || /cuanto espera|espera el guia|espera al grupo|me esperais|nos esperais|me esperan|nos esperan|\besperais\b|espera a que|minutos de cortesia|\bcortesia\b/.test(m) ||
       (/\btarde\b/.test(m) && !RE_FRANJA_TARDE.test(m))){
-    var es=kb('espera'); if(!es) return derivaPorHueco('espera', t);
-    var codT=codDe(t);
+    /* El aviso, antes que nada (19-dic-2026): sin saber cuánto espera el guía se derivaba aquí
+       mismo y «llego tarde» no llegaba al manifiesto; en inglés sí llegaba. Y solo si AVISA: a
+       quien preguntaba «¿cuánto espera el guía?» desde su teléfono se le marcaba ⏰ sin decirlo. */
+    var avisaT = (RE_RETRASO.test(m) || /\btarde\b/.test(m)) &&
+      !/\bsi (alguien |me |nos |se |yo )?(lleg|retras|voy|vamos|es tarde)|(puedo|puede|podemos|pueden) (llegar|unirme|unirnos)|que (pasa|ocurre)|cuanto (espera|retraso)/.test(m);
+    var codT=avisaT && codDe(t);
     if (codT) anotaGuia('«'+codT+'» avisa por el chat de que llega tarde — marcado ⏰ para el guía');
+    var es=kb('espera'); if(!es) return derivaPorHueco('espera', t);
     /* Si el hecho ya es una frase —«Esperamos 10 minutos desde la hora de salida»—, no se
        mete detrás de «el guía espera en el punto de encuentro»: salía repetido el verbo y
        en tercera persona sobre una frase en primera. Se suelta la frase del operador y se
@@ -4989,12 +5020,14 @@ function respuestaGuiaES(t){
       return (esFrase(es) ? sinPuntoFinal(es) : 'El guía espera en el punto de encuentro '+conAprox(es))+
         '. Con '+tardeM+' minutos de retraso no te puedo asegurar que el grupo siga allí: se lo paso al encargado para que avise al guía 🙏'+
         (codT ? '\n\n<i>— Aviso registrado: escrito en las observaciones del tour de hoy (míralo en el 📋 Manifiesto).</i>'
-              : canalConIdentidad() ? ' Si me dices tu código'+ejCod()+', le aviso ahora mismo.' : '');
+              : avisaT && canalConIdentidad() ? ' Si me dices tu código'+ejCod()+', le aviso ahora mismo.' : '');
     }
     return (esFrase(es)
       ? '¡Tranquilo! '+sinPuntoFinal(es)+', así que unos minutos no son problema 🙂'
       : '¡Tranquilo! El guía espera en el punto de encuentro '+conAprox(es)+', así que unos minutos no son problema 🙂')+
-      (canalConIdentidad() ? ' Si me dices tu código'+ejCod()+', le aviso ahora mismo — y aparecerás en su manifiesto como «⏰ llega tarde».' : '')+
+      (codT ? (canalConIdentidad() ? ' Ya he avisado al guía de que llegas tarde.' : '')
+            : canalConIdentidad() && S.codConocido ? ' Si al final llegas tarde, dímelo y le aviso.'
+            : canalConIdentidad() ? ' Si me dices tu código'+ejCod()+', le aviso ahora mismo — y aparecerás en su manifiesto como «⏰ llega tarde».' : '')+
       (codT ? '\n\n<i>— Aviso registrado: escrito en las observaciones del tour de hoy (míralo en el 📋 Manifiesto).</i>' : '');
   }
   /* «¿El punto de encuentro tiene sombra/rampa/wifi?» no pregunta DÓNDE es: la sola
@@ -5016,7 +5049,7 @@ function respuestaGuiaES(t){
     var pu=kb('punto'); if(!pu) return derivaPorHueco('punto', t);
     return 'Quedamos '+conEn(pu)+' 📍'+(kb('horas')?' Salimos '+enMedio(sinPuntoFinal(kb('horas')))+'.':'')+
       (kb('antelacion')?' '+sinPuntoFinal(kb('antelacion'))+'.':'')+
-      (kb('senal')?' Busca '+conArt(kb('senal'))+'.':'')+
+      (kb('senal')?' '+mayuscula(buscaA(kb('senal')))+'.':'')+
       /* «cambia el tour arriba» era una instrucción de la DEMO, donde hay un selector de
          tour encima del chat. Desde que el encargado prueba a GuIA en su propio panel, esa
          frase le manda a un sitio que en su pantalla no existe. Lo que valía de la nota
@@ -5165,7 +5198,7 @@ function respuestaGuiaES(t){
        estuviera en dos sitios; y la señal de Madrid ya termina diciendo «fíjate en el
        logo», con lo que salía «fíjate en el logo en la Puerta del Sol». */
     var puS=kb('punto');
-    return 'Muy fácil: busca '+conArt(se)+
+    return 'Muy fácil: '+buscaA(se)+
       (esSimple(se,80)&&esSimple(puS,85) ? ' '+conEn(puS) : '')+
       '.'+(kb('antelacion')?' '+sinPuntoFinal(kb('antelacion'))+' 🙂':' 🙂');
   }
@@ -5826,10 +5859,10 @@ function respuestaEN(t){
     }
     if (!codY)
       return 'Great! To mark it properly, send me your booking code'+ejCod()+' and I\'ll note it right now. We\'ll be expecting you'+
-        (partesC.length?': '+partesC.join(', '):'')+(v('senal')?' — look for '+conThe(v('senal')):'')+'.';
+        (partesC.length?': '+partesC.join(', '):'')+(v('senal')?' — '+lookFor(v('senal')):'')+'.';
     anotaGuia('“'+codY+'” confirms over chat they are coming — marked ✅ for the guide');
     return 'Perfect, noted ✅ We\'ll be expecting you'+(partesC.length?': '+partesC.join(', '):'')+
-      (v('senal')?' — look for '+conThe(v('senal')):'')+'.\n\n<i>— Written into today\'s tour notes, and the manifest shows “✓ confirmed”.</i>';
+      (v('senal')?' — '+lookFor(v('senal')):'')+'.\n\n<i>— Written into today\'s tour notes, and the manifest shows “✓ confirmed”.</i>';
   }
   /* «Is it running today?», «is there a tour today?»: ver `respuestaDeHoy`. */
   var tlHoy=String(t||'').toLowerCase();
@@ -5864,7 +5897,7 @@ function respuestaEN(t){
       && !/bano|equipaje|maleta|mochila|consigna|comida|beber|agua|cancelar|cambiar/.test(m))
     return v('punto') ? 'We meet '+conAt(v('punto'))+' 📍'+(v('horas')?' We start '+sinPuntoFinal(v('horas'))+'.':'')+
       (v('antelacion')?' '+sinPuntoFinal(v('antelacion'))+'.':'')+
-      (v('senal')?' Look for '+conThe(v('senal'))+'.':'') : falta('punto');
+      (v('senal')?' '+mayuscula(lookFor(v('senal')))+'.':'') : falta('punto');
   /* «hasta cuándo puedo reservar» lleva «cuando» y no es una pregunta de horarios: es el
      corte de reservas, que tiene su regla más abajo. */
   // La hora de FIN no es la de salida: los dos datos, sin sumar nada (ver la regla española).
@@ -6163,7 +6196,7 @@ function respuestaEN(t){
   // «can i leave a backpack with the guide» es equipaje, no la seña.
   if (/guia|paraguas|bandera|chaleco|reconoc/.test(m) && !/llevar|calzado|ropa|equipaje|maleta|mochila|consigna/.test(m)){
     if (!v('senal')) return falta('senal');
-    return 'Easy: look for '+conThe(v('senal'))+
+    return 'Easy: '+lookFor(v('senal'))+
       (esSimple(v('senal'),80)&&esSimple(v('punto'),85) ? ' '+conAt(v('punto')) : '')+
       '.'+(v('antelacion')?' '+sinPuntoFinal(v('antelacion'))+' 🙂':' 🙂');
   }
@@ -6434,7 +6467,7 @@ function respuestaEN(t){
       return 'Found them! The group is here right now:\n📍 <b>'+(S.ubiMapa||'the map I will send you as soon as it is shared')+'</b>\n(live location shared by the guide '+(S.ubiHace<1?'just now':S.ubiHace+' min ago')+').'+(guiaEN?' Ask for '+guiaEN+' when you get there.':'')+' If you still cannot see them, tell me.\n\n<i>— Notice: without giving out the guide\'s phone number, and without anyone having to call anyone.</i>';
     }
     registraDerivada(t, 'persona');
-    return (v('senal') ? 'Look for '+conThe(v('senal')) : 'Look for the guide')+
+    return (v('senal') ? mayuscula(lookFor(v('senal'))) : 'Look for the guide')+
       (v('punto')?' '+conAt(v('punto')):'')+'. '+
       (v('espera') ? 'The guide waits '+v('espera')+', so hold on a moment. ' : '')+
       'I do not have the live location yet. I will pass this to the manager to help you find the group 📍.';
