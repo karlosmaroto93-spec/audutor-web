@@ -832,7 +832,7 @@
 /* DEMO_PLAN_CSS_INICIO */
 .dp-panel, #dp-equipo { margin:16px 0; padding:16px; border:1px solid var(--line); border-radius:12px; background:var(--acc-soft); }
 .dp-panel label, #dp-equipo label, .dp-dialogo label { display:flex; flex-direction:column; gap:5px; min-width:0; margin:8px 0; }
-.dp-panel input, .dp-panel select, #dp-equipo input, .dp-dialogo textarea { box-sizing:border-box; width:100%; min-width:0; padding:9px; border:1px solid var(--line); border-radius:7px; font:inherit; background:white; color:#172f28; }
+.dp-panel input, .dp-panel select, #dp-equipo input, .dp-dialogo textarea { box-sizing:border-box; width:100%; min-width:0; padding:8px 12px; border:1.5px solid var(--linea-campo, #948567); border-radius:10px; font:inherit; background:white; color:#172f28; }
 .dp-panel [hidden] { display:none!important; }
 .dp-franja { display:flex; align-items:end; gap:8px; flex-wrap:wrap; }
 .dp-franja label { flex:1 1 85px; }
@@ -1044,6 +1044,88 @@ body.modo-guia .dia-izq{ padding:0; }
   body #ag-tours .att .info small{ white-space:normal; }
 }
 /* DEMO_DIA_CSS_FIN */
+/* DEMO_ACABADOS_CSS_INICIO */
+/* ── Los acabados de la app, en la demo (23-dic-2026) ──
+   La app se rehízo el 23-dic (cuatro botones, casillas de 44 px con un borde que se ve, dibujos de
+   trazo) y la demo seguía con los de antes: quien la probaba veía otro producto. Los valores son los de
+   `app/guia/estilo.css` y los vigila `app/tests/demo-acabados.test.js`. */
+:root{ --linea-campo:#948567; }
+.btn{ min-height:44px; padding:10px 18px; border:1.5px solid var(--acc); border-radius:10px; font-size:15px; line-height:1.25; }
+.btn.sec{ background:var(--paper); color:var(--acc2); border-color:var(--linea-campo); }
+.btn.peligro{ background:var(--paper); color:var(--rojo); border-color:var(--linea-campo); }
+.btn.peligro:hover{ background:var(--rojo-soft); box-shadow:none; }
+.btn.mini{ min-height:38px; padding:7px 14px; font-size:13px; }
+.btn:focus-visible{ outline:none; box-shadow:0 0 0 3px rgba(18,138,107,.35); }
+label.btn, a.btn{ display:inline-flex; align-items:center; justify-content:center; position:relative; text-decoration:none; cursor:pointer; }
+@media (max-width:760px){ .btn{ min-height:48px; } .btn.mini{ min-height:44px; } }
+
+/* `:where` y dos selectores sueltos: con `:is(#…)` la regla ganaba a la del hueco de la flecha y el texto se
+   le metía debajo. */
+:where(main, #ficha-overlay, #dp-dialogo) input:not([type=checkbox], [type=radio], [type=range], [type=file], [type=color]),
+:where(main, #ficha-overlay, #dp-dialogo) select{
+  min-height:44px; max-width:100%; padding:8px 12px; border:1.5px solid var(--linea-campo); border-radius:10px;
+  background-color:var(--paper); color:var(--ink); font-size:15px; }
+main textarea{ border-color:var(--linea-campo); font-size:15px; }
+main :is(input:not([type=checkbox], [type=radio], [type=range]), select, textarea):focus-visible{
+  outline:none; border-color:var(--acc); box-shadow:0 0 0 3px rgba(18,138,107,.35); }
+/* Una sola flecha en todos los desplegables: cada navegador ponía la suya. */
+:where(main, #ficha-overlay, #dp-dialogo) select{ appearance:none; -webkit-appearance:none; padding-right:34px; cursor:pointer;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230c6b56' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat:no-repeat; background-position:right 10px center; background-size:16px; }
+
+main .card a:not([class], [style]){ color:var(--acc2); }
+
+/* Los dibujos de trazo: del alto de la letra y con su color. */
+.trz{ width:1.15em; height:1.15em; vertical-align:-.2em; fill:none; stroke:currentColor; stroke-width:2.1;
+  stroke-linecap:round; stroke-linejoin:round; }
+h2 > .trz{ color:var(--acc2); }
+.trz-aviso{ color:var(--amber); }
+
+/* Lo pagado a cada guía. */
+.pago-frase{ margin:0 0 12px; padding:12px 14px; border-radius:12px; background:var(--acc-soft); font-size:17px; line-height:1.45; }
+.pago-guia{ padding:12px 0; border-top:1px solid var(--line); font-size:15px; }
+.pago-cab{ display:flex; justify-content:space-between; gap:10px; align-items:baseline; font-variant-numeric:tabular-nums; }
+.pago-lista{ display:grid; gap:8px; justify-items:start; margin-top:8px; }
+.pago-hecho{ display:flex; gap:4px 12px; align-items:center; justify-content:space-between; width:100%; font-size:13px; color:var(--acc2); }
+.pago-hecho.mal{ color:var(--rojo); font-weight:700; }
+.pago-queda{ margin:0; font-weight:700; }
+.pago-form{ display:flex; flex-wrap:wrap; gap:10px; align-items:end; width:100%; padding:12px; border:1px solid var(--line); border-radius:10px; }
+.pago-form label{ display:grid; gap:4px; flex:1 1 130px; font-size:13px; font-weight:700; }
+.pago-acc{ display:flex; flex-wrap:wrap; gap:8px; width:100%; justify-content:flex-end; }
+.pago-mal{ margin:0; width:100%; font-size:13px; font-weight:700; color:var(--rojo); }
+.pago-dicho{ margin:0 0 14px; padding:14px 16px; border:1.5px solid var(--line); border-radius:12px; background:var(--acc-soft); font-size:15px; }
+.pago-dicho p{ margin:0 0 10px; } .pago-dicho p:last-child{ margin:0; }
+.pago-dicho .pago-acc{ justify-content:flex-start; }
+
+/* La foto de cada tour, y los hostales con su enlace. */
+.foto-tour{ display:grid; grid-template-columns:72px 1fr; gap:6px 12px; align-items:center; padding:10px 0; border-top:1px solid var(--line); font-size:15px; }
+.foto-v{ width:72px; height:54px; border-radius:10px; background:var(--bg); overflow:hidden; }
+.foto-v img{ display:block; width:100%; height:100%; object-fit:cover; }
+.foto-acc{ display:flex; flex-wrap:wrap; gap:8px; margin-top:6px; }
+.foto-acc label:focus-within{ box-shadow:0 0 0 3px rgba(18,138,107,.35); }
+.foto-fichero{ position:absolute; width:1px; height:1px; opacity:0; }
+.foto-pon{ grid-column:1 / -1; display:grid; gap:10px; justify-items:start; }
+.foto-pon img{ max-width:100%; max-height:240px; border-radius:10px; }
+.foto-pon label:not(.foto-si){ display:grid; gap:4px; width:100%; font-size:13px; font-weight:700; }
+.foto-si{ display:flex; gap:8px; align-items:flex-start; }
+.foto-web{ display:block; width:100%; max-width:360px; aspect-ratio:3/2; object-fit:cover; border-radius:10px; margin:0 0 12px; }
+.sitio{ display:flex; flex-wrap:wrap; gap:8px 12px; align-items:center; padding:10px 0; border-top:1px solid var(--line); font-size:15px; }
+.sitio > span{ flex:1 1 240px; }
+.sitio small{ display:block; font-size:13px; color:var(--ink2); }
+.sitio-qr{ flex:1 0 100%; }
+.sitio-nuevo{ display:flex; flex-wrap:wrap; gap:8px; align-items:end; margin:12px 0 0; }
+.sitio-nuevo label{ display:grid; gap:4px; flex:1 1 200px; font-size:13px; font-weight:700; }
+
+/* Barras de Resultados: lo que traen los hostales y quién no viene. */
+.barras-tit{ margin:16px 0 4px; font-size:15px; font-weight:700; }
+.barra-d{ display:grid; grid-template-columns:minmax(110px, 190px) 1fr auto; gap:10px; align-items:center; margin:8px 0; font-size:13px; }
+.barra-d > i{ display:block; height:9px; border-radius:6px; background:var(--line); overflow:hidden; }
+.barra-d > i > i{ display:block; height:100%; background:var(--acc); }
+.barra-d.falta > i > i{ background:var(--gold); }
+.barra-d > b{ font-variant-numeric:tabular-nums; }
+@media (max-width:480px){ .barra-d{ grid-template-columns:1fr auto; } .barra-d > i{ grid-column:1 / -1; grid-row:2; } }
+.falta-det > summary{ padding:10px 0; font-size:17px; font-weight:700; color:var(--acc2); cursor:pointer; }
+/* DEMO_ACABADOS_CSS_FIN */
 </style>
 </head>
 <body>
@@ -1358,9 +1440,8 @@ body.modo-guia .dia-izq{ padding:0; }
     <p class="mini muted" style="margin:0 0 10px;">For the things particular to your company that aren’t a
       standard fact (“are there toilets?”, “can I bring my dog?”, “do you take photos?”). GuIA will use it straight away.</p>
     <div class="fila" style="align-items:stretch; flex-direction:column; gap:8px; max-width:560px;">
-      <input id="ens-q" placeholder="A common question — e.g. Are there toilets along the route?"
-             style="border:1.5px solid var(--line); border-radius:9px; padding:10px 12px; font-size:13px; font-family:inherit;">
-      <textarea id="ens-a" style="min-height:70px; font-family:inherit; font-size:13px;"
+      <input id="ens-q" placeholder="A common question — e.g. Are there toilets along the route?">
+      <textarea id="ens-a" style="min-height:70px;"
         placeholder="The answer, in your own voice — e.g. Yes! We stop halfway round next to a café with toilets 🚻"></textarea>
       <div class="fila">
         <select id="ens-ambito" aria-label="Scope of the taught answer">
@@ -1560,10 +1641,8 @@ body.modo-guia .dia-izq{ padding:0; }
 
   <div class="card">
     <div class="fila" style="justify-content:space-between;">
-      <span class="fila">From <input type="date" id="liq-del" aria-label="Settlement start date" value="2026-07-01" onchange="pintaLiq()"
-          style="border:1.5px solid var(--line); border-radius:8px; padding:7px 9px; font-family:var(--mono); font-size:13px;">
-        to <input type="date" id="liq-al" aria-label="Settlement end date" value="2026-07-18" onchange="pintaLiq()"
-          style="border:1.5px solid var(--line); border-radius:8px; padding:7px 9px; font-family:var(--mono); font-size:13px;">
+      <span class="fila">From <input type="date" id="liq-del" aria-label="Settlement start date" value="2026-07-01" onchange="pintaLiq()" style="font-family:var(--mono);">
+        to <input type="date" id="liq-al" aria-label="Settlement end date" value="2026-07-18" onchange="pintaLiq()" style="font-family:var(--mono);">
       </span>
       <span class="chip">always balances: takings = booking costs + guide + company ✓</span>
     </div>
@@ -1586,6 +1665,12 @@ body.modo-guia .dia-izq{ padding:0; }
   </div>
 
   <div class="kpi-fila" id="liq-kpis" style="margin:14px 0;"></div>
+
+  <div class="card">
+    <h2>What you have paid each guide</h2>
+    <div id="liq-pagos"></div>
+    <p class="mini muted" style="margin:10px 0 0;">Audutor never moves money: you pay as usual and note it here. The guide sees it on their phone and says if it arrived.</p>
+  </div>
 
   <div class="card" style="overflow-x:auto;">
     <h2>By guide · <span id="liq-rango" class="num"></span></h2>
@@ -1662,6 +1747,7 @@ body.modo-guia .dia-izq{ padding:0; }
     <div class="fila" style="gap:10px; margin:8px 0;"><span class="mini" style="width:110px;">Guide’s QR</span>
       <span style="flex:1; height:9px; background:var(--line); border-radius:6px; overflow:hidden;"><i style="display:block; height:100%; width:10%; background:var(--acc);"></i></span>
       <b class="mini num">10 %</b></div>
+    <div id="cm-sitios"></div>
   </div>
 
   <div class="card" style="overflow-x:auto;">
@@ -1696,6 +1782,8 @@ body.modo-guia .dia-izq{ padding:0; }
       <a href="#liquidacion" style="color:var(--acc2); font-weight:700;" onclick="ir('liquidacion'); return false;">Guide payouts</a> —
       one source of truth: what you analyse is what you pay.</p>
   </div>
+
+  <div class="card" id="cm-faltan"></div>
 
   <div class="card" style="overflow-x:auto;">
     <h2>📉 Booked vs actual — the gap the company pays for</h2>
@@ -1744,24 +1832,35 @@ body.modo-guia .dia-izq{ padding:0; }
   <div class="card">
     <h2>👁️ How it will look</h2>
     <div class="fila" style="gap:8px; flex-wrap:wrap; margin:0 0 10px; align-items:center;">
-      <select id="web-pagina" aria-label="Page to preview" onchange="pintaWeb()" style="border:1.5px solid var(--line); border-radius:8px; padding:7px 10px; font-size:13px; font-family:inherit;"></select>
+      <select id="web-pagina" aria-label="Page to preview" onchange="pintaWeb()"></select>
       <span class="chip gris" id="web-marca"></span>
     </div>
     <div id="web-previa" style="border:1.5px solid var(--line); border-radius:10px; background:#fff; color:#1a1a1a; padding:18px 20px; max-height:460px; overflow:auto;"></div>
-    <p class="mini muted" style="margin:10px 0 0;">This is what a traveller sees. <b>No photos</b>,
-      and it says why: the page holds up without them instead of leaving grey gaps. And <b>no AI</b>:
+    <p class="mini muted" style="margin:10px 0 0;">This is what a traveller sees. The photo is optional: a tour without one leaves no grey gap. And <b>no AI</b>:
       these are your words, you sign the page.</p>
+  </div>
+
+  <div class="card">
+    <h2>A photo for each tour · <span id="web-fotos-n"></span></h2>
+    <div id="web-fotos"></div>
+    <p class="mini muted" style="margin:10px 0 0;">The photo you pick stays in your browser: this demo does not upload it.</p>
+  </div>
+
+  <div class="card">
+    <h2>Hostels and other places that send you people</h2>
+    <p class="mini muted" style="margin:0 0 6px;">Each place gets its own link and a QR for the poster. Bookings made through it show under its name in Results.</p>
+    <div id="web-sitios"></div>
   </div>
 
   <div class="card">
     <h2>🌍 Publishing it</h2>
     <div class="fila" style="gap:6px; align-items:center; margin:0 0 8px; flex-wrap:wrap;">
       <span class="mini">audutor.com/w/</span>
-      <input id="web-slug" aria-label="Website address" value="old-town-walks" style="flex:1; min-width:140px; border:1.5px solid var(--line); border-radius:8px; padding:7px 10px; font-size:13px; font-family:var(--mono);">
+      <input id="web-slug" aria-label="Website address" value="old-town-walks" style="flex:1; min-width:140px; font-family:var(--mono);">
       <button class="btn mini" onclick="publicaWeb()" id="web-pub">Publish it now</button>
     </div>
     <p class="mini muted" style="margin:0;">Choose the address carefully: it will end up on posters
-      and QR codes, and if you change it <b>the links you already handed out stop working</b>. What
+      and QR codes, and if you change it <b>the links you already handed out keep working</b>. What
       goes out to the street is put out by a person: choosing the address and flipping the switch are
       <b>two gestures</b>, never a side effect of saving a fact in the Brain.</p>
   </div>
@@ -1905,14 +2004,14 @@ body.modo-guia .dia-izq{ padding:0; }
     </details>
     <div id="eq-cal-picker" style="display:none; margin-top:14px;"></div>
     <div class="fila" style="margin-top:14px; gap:8px;">
-      <input id="eq-nf-tour" placeholder="Special tour" style="border:1.5px solid var(--line); border-radius:8px; padding:7px 10px; font-size:13px; font-family:inherit;">
-      <input id="eq-nf-hora" placeholder="hh:mm" style="border:1.5px solid var(--line); border-radius:8px; padding:7px 10px; font-size:13px; font-family:var(--mono); width:80px;">
+      <input id="eq-nf-tour" placeholder="Special tour">
+      <input id="eq-nf-hora" placeholder="hh:mm" style="font-family:var(--mono); width:80px;">
       <button class="btn mini" onclick="anadirFranja()">+ Add tour to schedule</button>
     </div>
     <div class="fila" style="margin-top:10px; gap:8px; flex-wrap:wrap;">
-      <input id="eq-ng-nombre" placeholder="Guide name" style="border:1.5px solid var(--line); border-radius:8px; padding:7px 10px; font-size:13px; font-family:inherit;">
-      <input id="eq-ng-tel" type="tel" placeholder="Phone (+44 …)" style="border:1.5px solid var(--line); border-radius:8px; padding:7px 10px; font-size:13px; font-family:var(--mono); width:150px;">
-      <input id="eq-ng-email" type="email" placeholder="Email" style="border:1.5px solid var(--line); border-radius:8px; padding:7px 10px; font-size:13px; font-family:inherit;">
+      <input id="eq-ng-nombre" placeholder="Guide name">
+      <input id="eq-ng-tel" type="tel" placeholder="Phone (+44 …)" style="width:190px;">
+      <input id="eq-ng-email" type="email" placeholder="Email">
       <button class="btn mini" onclick="anadirGuia()">+ Add guide</button>
     </div>
     <p class="mini muted" style="margin:6px 0 0;">The new guide gets their own <b>personal link</b> (no account, no
@@ -2733,6 +2832,287 @@ function momentosDia(mov, t, dia){
   return mov;
 }
 /* DEMO_DIA_JS_FIN */
+/* DEMO_TRAZOS_JS_INICIO */
+var TRAZOS_APP = {
+  '⚠': ['aviso', '<path d="M12 3.5 2.5 20h19Z"/><path d="M12 10v4.5M12 17.2v.1"/>'],
+  '✉': ['sobre', '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 7 8.5 6.5L20.5 7"/>'],
+  '🔒': ['candado', '<rect x="4.5" y="11" width="15" height="10" rx="2"/><path d="M8 11V7.5a4 4 0 0 1 8 0V11"/>'],
+  '🚫': ['no', '<circle cx="12" cy="12" r="9"/><path d="m5.7 5.7 12.6 12.6"/>'],
+  '👥': ['grupo', '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-4 2.5-6.5 6.5-6.5s6.5 2.5 6.5 6.5M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14.2c2.2.8 3.5 2.8 3.5 5.8"/>'],
+  '🧍': ['persona', '<circle cx="12" cy="6.5" r="3.5"/><path d="M5.5 21c0-5 2.3-7.5 6.5-7.5s6.5 2.5 6.5 7.5"/>'],
+  '🙅': ['noviene', '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-4 2.5-6.5 6.5-6.5s6.5 2.5 6.5 6.5M17 7l4.5 4.5M21.5 7 17 11.5"/>'],
+  '📍': ['sitio', '<path d="M12 21.5C7.5 16.5 5 13.3 5 10a7 7 0 0 1 14 0c0 3.3-2.5 6.5-7 11.5Z"/><circle cx="12" cy="10" r="2.5"/>'],
+  '➕': ['mas', '<path d="M12 5v14M5 12h14"/>'],
+  '💬': ['bocadillo', '<path d="M20 4H4a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h3v4l5-4h8a1 1 0 0 0 1-1V5a1 1 0 0 0-1-1Z"/>'],
+  '🌐': ['mundo', '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 4 5.8 4 9s-1 6-4 9c-3-3-4-5.8-4-9s1-6 4-9Z"/>'],
+  '🕒': ['reloj', '<circle cx="12" cy="12" r="9"/><path d="M12 7v5.2l3.3 2"/>'],
+  '💳': ['tarjeta', '<rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="M2.5 10h19M6 15h4"/>'],
+  '✅': ['hecho', '<circle cx="12" cy="12" r="9"/><path d="m8 12.3 2.8 2.7L16 9.5"/>'],
+  '🌧': ['lluvia', '<path d="M7 15a4.5 4.5 0 0 1 .3-9A5.5 5.5 0 0 1 17.5 7 4 4 0 0 1 17 15M8 18l-1 3M12.5 18l-1 3M17 18l-1 3"/>'],
+  '⛈': ['tormenta', '<path d="M7 15a4.5 4.5 0 0 1 .3-9A5.5 5.5 0 0 1 17.5 7 4 4 0 0 1 17 15M13 11l-3 5h4l-3 5"/>'],
+  '🌡': ['calor', '<path d="M9.5 14V5a2.5 2.5 0 0 1 5 0v9a4.3 4.3 0 1 1-5 0ZM12 9v8"/>'],
+  '💶': ['euro', '<path d="M18.5 6.5A7.5 7.5 0 1 0 18.5 17.5M3 10.2h10M3 13.8h10"/>'],
+  '✋': ['mano', '<path d="M7 12V6.5a1.5 1.5 0 0 1 3 0V11V4.5a1.5 1.5 0 0 1 3 0V11V5.5a1.5 1.5 0 0 1 3 0V12V8.5a1.5 1.5 0 0 1 3 0V15a6.5 6.5 0 0 1-12 3.5L3.7 13.8a1.5 1.5 0 0 1 2.5-1.6L7 13"/>'],
+  '🖨': ['impresora', '<path d="M7 8V3h10v5M7 17H4.5a1.5 1.5 0 0 1-1.5-1.5v-6A1.5 1.5 0 0 1 4.5 8h15A1.5 1.5 0 0 1 21 9.5v6a1.5 1.5 0 0 1-1.5 1.5H17"/><path d="M7 14h10v7H7Z"/>'],
+  '🔑': ['llave', '<circle cx="8" cy="15.5" r="4.5"/><path d="M11.3 12.3 20 3.5M16 7.5l3 3"/>'],
+  '🎓': ['birrete', '<path d="M12 4 1.5 9 12 14l10.5-5ZM6 11.5V16c1.5 1.7 3.5 2.5 6 2.5s4.5-.8 6-2.5v-4.5M22.5 9v6"/>'],
+  '🏢': ['edificio', '<path d="M5 21V4.5A1.5 1.5 0 0 1 6.5 3h11A1.5 1.5 0 0 1 19 4.5V21M2.5 21h19M9 7.5h1M14 7.5h1M9 11.5h1M14 11.5h1M10 21v-5h4v5"/>'],
+  '🗂': ['capas', '<path d="M12 3 2.5 8 12 13l9.5-5ZM2.5 12.5 12 17.5l9.5-5M2.5 16.5 12 21.5l9.5-5"/>'],
+  '🪄': ['chispa', '<path d="M11 4c.8 5 2.5 6.7 7.5 7.5-5 .8-6.7 2.5-7.5 7.5-.8-5-2.5-6.7-7.5-7.5C8.5 10.7 10.2 9 11 4ZM19 3v4M17 5h4"/>'],
+  '🧠': ['libro', '<path d="M12 6.5C10 4.8 7 4.5 3 4.5v14c4 0 7 .3 9 2 2-1.7 5-2 9-2v-14c-4 0-7 .3-9 2ZM12 6.5v14"/>'],
+  '📈': ['grafica', '<path d="M4 4v16h16.5M8 15l3.5-4.5 3 2.5L20 6.5"/>'],
+  '⚖': ['balanza', '<path d="M12 3.5V20.5M7.5 20.5h9M4.5 6.5h15M5.5 6.5 2.5 14h6ZM18.5 6.5l-3 7.5h6Z"/>'],
+  '🔌': ['enchufe', '<path d="M8.5 3v5M15.5 3v5M5.5 8h13v3a6.5 6.5 0 0 1-13 0ZM12 17.5V21.5"/>'],
+  '❄': ['estrella', '<path d="m12 3.5 2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9L3.5 9.7l5.9-.8Z"/>'],
+  '✎': ['lapiz', '<path d="M4 20l1-4.5L16 4.5a1.8 1.8 0 0 1 2.5 0l1 1a1.8 1.8 0 0 1 0 2.5L8.5 19ZM14 6.5l3.5 3.5"/>'],
+  '💡': ['bombilla', '<path d="M8.5 15.5a6.5 6.5 0 1 1 7 0V18h-7ZM9.5 21h5"/>'],
+  '👁': ['ojo', '<path d="M2 12c2.5-4.5 6-6.7 10-6.7S19.5 7.5 22 12c-2.5 4.5-6 6.7-10 6.7S4.5 16.5 2 12Z"/><circle cx="12" cy="12" r="3"/>'],
+  '🧭': ['brujula', '<circle cx="12" cy="12" r="9"/><path d="m15.8 8.2-2.2 5.4-5.4 2.2 2.2-5.4Z"/>'],
+  '💼': ['maletin', '<rect x="3" y="7.5" width="18" height="12.5" rx="2"/><path d="M8.5 7.5V5.5A1.5 1.5 0 0 1 10 4h4a1.5 1.5 0 0 1 1.5 1.5v2M3 12.8h18"/>'],
+  '⚙': ['ajuste', '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>'],
+  '📞': ['telefono', '<path d="M5 3.5h3.5l1.7 4.5-2.2 1.7a12 12 0 0 0 6.3 6.3l1.7-2.2 4.5 1.7V19a1.7 1.7 0 0 1-1.9 1.7A17 17 0 0 1 3.3 5.4 1.7 1.7 0 0 1 5 3.5Z"/>'],
+  '⚡': ['rayo', '<path d="M13.5 2.5 4.5 13.5H11l-.5 8 9-11H13Z"/>'],
+  '📋': ['lista', '<rect x="4.5" y="4.5" width="15" height="17" rx="2"/><path d="M9 2.5h6v4H9ZM8.5 11.5h7M8.5 15.5h5"/>'],
+};
+var IGUALES_APP = { '⏰': '🕒', '⏱': '🕒', '🚶': '🧍' };
+/* DEMO_TRAZOS_JS_FIN */
+/* DEMO_ACABADOS_JS_INICIO */
+/* ── Los dibujos de trazo y lo nuevo del 23-dic-2026, igual que en la app ──
+   `TRAZOS_APP` e `IGUALES_APP` los saca el guion de sincronizar de `app/guia/html.js`. Aquí van los que
+   solo usa la demo. El código sigue escribiendo el símbolo y lo cambia un vigilante al pintarse, porque
+   la demo monta su HTML sumando cadenas en cientos de sitios. */
+var TRAZOS_DEMO = Object.assign({}, TRAZOS_APP, {
+  '🔗': ['enlace', '<path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3A4.5 4.5 0 0 0 13 4.6l-1.2 1.2M14 10a4.5 4.5 0 0 0-6.4 0l-3 3A4.5 4.5 0 0 0 11 19.4l1.2-1.2"/>'],
+  '🗓': ['calendario', '<rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>'],
+  '📱': ['movil', '<rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3"/>'],
+  '🔔': ['campana', '<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15ZM10 20.5h4"/>'],
+  '⬇': ['bajar', '<path d="M12 4v11M7.5 11 12 15.5 16.5 11M4.5 20h15"/>'],
+  '📸': ['camara', '<path d="M4 7.5h3.5L9 5h6l1.5 2.5H20a1 1 0 0 1 1 1V18a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8.5a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13" r="3.5"/>'],
+  '📉': ['baja', '<path d="M4 4v16h16.5M8 8l3.5 4.5 3-2.5 5.5 6.5"/>'],
+  '🔓': ['abierto', '<rect x="4.5" y="11" width="15" height="10" rx="2"/><path d="M8 11V7.5a4 4 0 0 1 7.7-1.5"/>'],
+  '🎟': ['entrada', '<path d="M3 7h18v3.2a2 2 0 0 0 0 3.6V17H3v-3.2a2 2 0 0 0 0-3.6ZM14.5 7v10"/>'],
+  '💾': ['guardar', '<path d="M4 4h12l4 4v12H4ZM8 4v5h7V4M8 20v-6h8v6"/>'],
+  '🗑': ['papelera', '<path d="M4 6.5h16M9 6.5V4h6v2.5M6 6.5 7 21h10l1-14.5M10 10.5v6.5M14 10.5v6.5"/>']
+});
+var IGUALES_DEMO = Object.assign({}, IGUALES_APP, { '⏳':'🕒', '📨':'✉', '📮':'✉', '📥':'✉', '💵':'💶', '💷':'💶', '🌍':'🌐', '☔':'🌧',
+  '📲':'📱', '🎫':'🎟', '⛔':'🚫', '✏':'✎', '🙋':'💬', '🕳':'📋', '🎯':'📍', '👎':'⚠' });
+var MARCAS_DEMO = new RegExp('(' + Object.keys(TRAZOS_DEMO).concat(Object.keys(IGUALES_DEMO)).join('|') + ')\\uFE0F?', 'gu');
+/* Lo que lee el viajero en su móvil se queda con su emoji: ahí es donde se usan de verdad. */
+var SIN_DIBUJO = 'script,style,title,textarea,option,svg,.msg,.telefono';
+function dibujaTextoDemo(n){
+  var v = n.nodeValue, p = n.parentElement;
+  MARCAS_DEMO.lastIndex = 0;
+  if (!v || !p || !MARCAS_DEMO.test(v) || p.closest(SIN_DIBUJO)) return;
+  var f = document.createDocumentFragment(), ya = 0;
+  v.replace(MARCAS_DEMO, function(todo, m, en){
+    if (en > ya) f.appendChild(document.createTextNode(v.slice(ya, en)));
+    var t = TRAZOS_DEMO[IGUALES_DEMO[m] || m], c = document.createElement('span');
+    c.innerHTML = '<svg class="trz trz-' + t[0] + '" viewBox="0 0 24 24" aria-hidden="true" focusable="false">' + t[1] + '</svg>';
+    f.appendChild(c.firstChild); ya = en + todo.length; return todo;
+  });
+  if (ya < v.length) f.appendChild(document.createTextNode(v.slice(ya)));
+  p.replaceChild(f, n);
+}
+function dibujaEnDemo(raiz){
+  if (raiz.nodeType === 3) return dibujaTextoDemo(raiz);
+  if (raiz.nodeType !== 1 || raiz.closest(SIN_DIBUJO)) return;
+  var w = document.createTreeWalker(raiz, 4), n, l = [];
+  while ((n = w.nextNode())) l.push(n);
+  l.forEach(dibujaTextoDemo);
+}
+if (typeof MutationObserver === 'function' && document.body && document.createTreeWalker){
+  dibujaEnDemo(document.body);
+  new MutationObserver(function(ms){ ms.forEach(function(m){
+    if (m.type === 'characterData') dibujaTextoDemo(m.target); else [].forEach.call(m.addedNodes, dibujaEnDemo);
+  }); }).observe(document.body, { childList:true, characterData:true, subtree:true });
+}
+
+function creaAcb(tag, clase, texto){ var e = document.createElement(tag); if (clase) e.className = clase; if (texto != null) e.textContent = texto; return e; }
+function botonAcb(clase, texto, alPulsar){ var b = creaAcb('button', 'btn mini ' + clase, texto); b.type = 'button'; b.onclick = alPulsar; return b; }
+
+/* ── Lo que le has pagado a cada guía ──
+   Audutor no mueve dinero: el encargado apunta que ha pagado y el guía contesta si le ha llegado. */
+var S_PAGOS = null, ULTIMO_LIQ = null;
+/* Un anticipo que llegó y otro sin contestar, para que se vea el camino entero sin tocar nada. */
+function ejemplosDePago(porGuia, del, al){
+  var l = [], quien = guiasDe(porGuia);
+  [[0, 'bizum', 'recibido'], [1, 'transferencia', null]].forEach(function(x){
+    var n = quien[x[0]], e = n ? Math.floor(porGuia[n].guia / 20) * 10 : 0;
+    if (e > 0) l.push({ g:n, eur:e, forma:x[1], f:al, del:del, al:al, resp:x[2] });
+  });
+  return l;
+}
+function guiasDe(porGuia){ return Object.keys(porGuia).filter(function(n){ return !/^[—-]/.test(n); }).sort(); }
+function pintaPagos(porGuia, del, al){
+  var caja = document.getElementById('liq-pagos'); if (!caja || !caja.appendChild) return;
+  var T = ACB_TXT, primera = !S_PAGOS && guiasDe(porGuia).length;
+  if (primera) S_PAGOS = ejemplosDePago(porGuia, del, al);
+  ULTIMO_LIQ = [porGuia, del, al];
+  caja.textContent = '';
+  var dentro = function(p){ return p.del >= del && p.al <= al; }, cents = function(x){ return Math.round(x * 100); };
+  var pagado = 0, queda = 0, filas = [];
+  guiasDe(porGuia).forEach(function(n){
+    var debe = porGuia[n].guia; if (cents(debe) <= 0) return;
+    var suyos = S_PAGOS.filter(function(p){ return p.g === n; }), ya = suyos.filter(dentro).reduce(function(a, p){ return a + p.eur; }, 0), falta = debe - ya;
+    pagado += ya; queda += Math.max(0, falta);
+    var f = creaAcb('div', 'pago-guia'), c = creaAcb('div', 'pago-cab'), l = creaAcb('div', 'pago-lista');
+    c.appendChild(creaAcb('b', '', n)); c.appendChild(creaAcb('span', '', T.leToca(eur(debe)))); f.appendChild(c); f.appendChild(l);
+    suyos.forEach(function(p){
+      var h = creaAcb('div', 'pago-hecho' + (p.resp === 'no' ? ' mal' : ''));
+      h.appendChild(creaAcb('span', '', (p.resp === 'no' ? '⚠ ' : '✓ ') + T.pagado(eur(p.eur), T.dia(p.f), T.formas[p.forma]) + (dentro(p) ? '' : T.otrasFechas) + ' · ' + T.resp[p.resp || 'nada']));
+      var b = botonAcb('peligro', T.anular, function(){ S_PAGOS.splice(S_PAGOS.indexOf(p), 1); repintaPagos(); toast(T.anulado); });
+      b.setAttribute('aria-label', T.anularDe(eur(p.eur), n)); h.appendChild(b); l.appendChild(h);
+    });
+    if (ya && cents(falta)) l.appendChild(creaAcb('p', 'pago-queda', falta > 0 ? T.quedan(eur(falta)) : T.deMas(eur(-falta))));
+    if (cents(falta) > 0){
+      var m = botonAcb('sec', T.marcar, function(){ var x = formularioPago(n, falta, del, al); l.replaceChild(x, m); x.elements.cuanto.focus(); });
+      m.setAttribute('aria-label', T.marcarA(n)); l.appendChild(m);
+    }
+    filas.push(f);
+  });
+  var frase = creaAcb('p', 'pago-frase'); frase.setAttribute('role', 'status');
+  frase.textContent = !filas.length ? T.nadaQuePagar : cents(queda) <= 0 ? T.todoPagado : pagado ? T.resumen(eur(pagado), eur(queda)) : T.porPagar(eur(queda));
+  caja.appendChild(frase); filas.forEach(function(f){ caja.appendChild(f); });
+  /* Con el enlace del guía abierto de primeras, su aviso se pintó antes de que hubiera pagos. */
+  if (primera && S.guiaVista) pintaGuiaDispo(S.guiaVista);
+}
+function repintaPagos(){ if (ULTIMO_LIQ) pintaPagos.apply(null, ULTIMO_LIQ); }
+function formularioPago(n, falta, del, al){
+  var T = ACB_TXT, f = creaAcb('form', 'pago-form');
+  function campo(rotulo, el, nombre){ var l = creaAcb('label'); l.appendChild(creaAcb('span', '', rotulo)); el.name = nombre; l.appendChild(el); f.appendChild(l); return el; }
+  var cuanto = campo(T.importe(MK.moneda.sim), creaAcb('input'), 'cuanto'); cuanto.inputMode = 'decimal'; cuanto.value = falta.toFixed(2).replace('.', T.coma);
+  var como = campo(T.como, creaAcb('select'), 'como');
+  Object.keys(T.formas).forEach(function(k){ var o = creaAcb('option', '', T.formasTit[k]); o.value = k; como.appendChild(o); });
+  var dia = campo(T.queDia, creaAcb('input'), 'dia'); dia.type = 'date'; dia.value = dia.max = ACB_TXT.hoy();
+  var mal = creaAcb('p', 'pago-mal'); mal.setAttribute('role', 'alert'); mal.hidden = true;
+  var acc = creaAcb('div', 'pago-acc'), si = creaAcb('button', 'btn mini', T.guardarPago);
+  acc.appendChild(botonAcb('sec', T.cancelar, repintaPagos)); acc.appendChild(si); f.appendChild(mal); f.appendChild(acc);
+  f.onsubmit = function(ev){
+    ev.preventDefault();
+    var v = +String(cuanto.value).replace(/\s/g, '').replace(',', '.');
+    if (!(v > 0)){ mal.textContent = T.faltaImporte; mal.hidden = false; cuanto.focus(); return; }
+    S_PAGOS.push({ g:n, eur:Math.round(v * 100) / 100, forma:como.value, f:dia.value || ACB_TXT.hoy(), del:del, al:al, resp:null });
+    repintaPagos(); toast(T.pagoGuardado(n));
+  };
+  return f;
+}
+/* En el móvil del guía: una pregunta por pago, y se contesta una vez. */
+function pagosGuiaDemo(nombre){
+  var T = ACB_TXT, caja = creaAcb('div');
+  (S_PAGOS || []).forEach(function(p){
+    if (p.g !== nombre || p.resp) return;
+    var c = creaAcb('div', 'pago-dicho'), acc = creaAcb('div', 'pago-acc');
+    c.appendChild(creaAcb('p', '', T.teHanPagado(eur(p.eur), T.dia(p.del), T.dia(p.al), T.formas[p.forma])));
+    [['recibido', T.meHaLlegado], ['no', T.noMeHaLlegado]].forEach(function(x){
+      acc.appendChild(botonAcb('sec', x[1], function(){
+        p.resp = x[0]; repintaPagos(); c.textContent = '';
+        var d = creaAcb('p', '', x[0] === 'no' ? T.dichoNo : T.dichoSi); d.setAttribute('role', 'status'); c.appendChild(d);
+      }));
+    });
+    c.appendChild(acc); caja.appendChild(c);
+  });
+  return caja;
+}
+
+/* ── La foto de cada tour ──
+   La que elige quien mira se queda en su navegador: la demo no sube nada. El ejemplo es un dibujo
+   nuestro, no una foto de banco. */
+var S_FOTOS = null;
+function dibujoEjemplo(i){
+  var c = [['#f7d9a8', '#e58b5b', '#fff3d6'], ['#bfe0ee', '#d9a066', '#fffbe9'], ['#2b3a5c', '#5d4a6b', '#f6e7b0']][i % 3], arcos = '';
+  for (var x = 0; x < 6; x++) arcos += '<path d="M' + (22 + x * 62) + ' 232v-52a22 22 0 0 1 44 0v52Z" fill="#3b2c28" opacity=".55"/>';
+  return 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260"><rect width="400" height="260" fill="' + c[0] + '"/>' +
+    '<circle cx="310" cy="58" r="26" fill="' + c[2] + '"/><path d="M182 130V52l16-26 16 26v78Z" fill="' + c[1] + '" opacity=".75"/><path d="M190 62h16v18h-16Z" fill="#3b2c28" opacity=".5"/>' +
+    '<rect y="128" width="400" height="104" fill="' + c[1] + '"/>' + arcos + '<rect y="122" width="400" height="8" fill="' + c[2] + '" opacity=".8"/><rect y="232" width="400" height="28" fill="#8a7a5c"/></svg>');
+}
+function fotosDemo(){
+  if (!S_FOTOS){ S_FOTOS = {}; if (!ACB_TXT.conSusDatos()) S_FOTOS[0] = { src:dibujoEjemplo(0), alt:ACB_TXT.altEjemplo }; }
+  return S_FOTOS;
+}
+function fotoWebDemo(i){ var f = fotosDemo()[i]; return f ? '<img class="foto-web" src="' + f.src + '" alt="' + String(f.alt || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;') + '">' : ''; }
+function pintaFotosDemo(){
+  var caja = document.getElementById('web-fotos'); if (!caja || !caja.appendChild) return;
+  var T = ACB_TXT, F = fotosDemo(); caja.textContent = '';
+  document.getElementById('web-fotos-n').textContent = T.fotosDe(S.tours.filter(function(t, i){ return F[i]; }).length, S.tours.length);
+  S.tours.forEach(function(t, i){
+    var fila = creaAcb('div', 'foto-tour'), v = creaAcb('span', 'foto-v'), d = creaAcb('div'), acc = creaAcb('div', 'foto-acc');
+    if (F[i]){ var im = creaAcb('img'); im.alt = ''; im.src = F[i].src; v.appendChild(im); }
+    var l = creaAcb('label', 'btn mini sec', F[i] ? T.cambiarla : T.ponerFoto), e = creaAcb('input', 'foto-fichero');
+    e.type = 'file'; e.accept = 'image/*'; e.setAttribute('aria-label', T.fotoDe(t.nombre));
+    e.onchange = function(){
+      if (!e.files[0]) return;
+      var r = new FileReader(); r.onload = function(){ confirmaFotoDemo(fila, i, r.result); }; r.readAsDataURL(e.files[0]);
+    };
+    l.appendChild(e); acc.appendChild(l);
+    acc.appendChild(F[i] ? botonAcb('peligro', T.quitarla, function(){ delete F[i]; pintaWeb(); })
+      : botonAcb('sec', T.dibujo, function(){ F[i] = { src:dibujoEjemplo(i), alt:T.altEjemplo }; pintaWeb(); }));
+    d.appendChild(creaAcb('b', '', t.nombre)); d.appendChild(acc); fila.appendChild(v); fila.appendChild(d); caja.appendChild(fila);
+  });
+}
+function confirmaFotoDemo(fila, i, src){
+  var T = ACB_TXT, antes = fila.querySelector('.foto-pon'); if (antes) antes.remove();
+  var c = creaAcb('div', 'foto-pon'), im = creaAcb('img'), l = creaAcb('label'), alt = creaAcb('input'), si = creaAcb('label', 'foto-si'), ok = creaAcb('input');
+  im.alt = ''; im.src = src; alt.maxLength = 140; alt.placeholder = T.altPista; ok.type = 'checkbox';
+  l.appendChild(creaAcb('span', '', T.queSeVe)); l.appendChild(alt); si.appendChild(ok); si.appendChild(creaAcb('span', '', T.derechos));
+  var mal = creaAcb('p', 'pago-mal'); mal.setAttribute('role', 'alert'); mal.hidden = true;
+  [im, l, si, mal, botonAcb('', T.ponerla, function(){
+    if (!ok.checked){ mal.textContent = T.faltaDerechos; mal.hidden = false; return; }
+    fotosDemo()[i] = { src:src, alt:alt.value }; pintaWeb();
+  })].forEach(function(x){ c.appendChild(x); });
+  fila.appendChild(c);
+}
+
+/* ── Hostales y sitios que te mandan gente ── */
+var S_SITIOS = null;
+function sitiosDemo(){ return S_SITIOS || (S_SITIOS = ACB_TXT.conSusDatos() ? [] : ACB_TXT.sitios.map(function(x){ return { n:x[0], res:x[1], pax:x[2] }; })); }
+function pintaSitiosDemo(){
+  var caja = document.getElementById('web-sitios'); if (!caja || !caja.appendChild) return;
+  var T = ACB_TXT, l = sitiosDemo(); caja.textContent = '';
+  l.forEach(function(s){
+    var url = 'audutor.com/w/' + document.getElementById('web-slug').value + '?g=' + gpSlug(s.n);
+    var f = creaAcb('div', 'sitio'), t = creaAcb('span'); t.appendChild(creaAcb('b', '', s.n)); t.appendChild(creaAcb('small', '', T.traido(s.res, s.pax))); f.appendChild(t);
+    f.appendChild(botonAcb('sec', T.copiarEnlace, function(){ if (navigator.clipboard) navigator.clipboard.writeText(url).catch(function(){}); toast(T.enlaceDe(url)); }));
+    var q = botonAcb('sec', T.verQr, function(){
+      var ya = f.querySelector('.sitio-qr'); q.setAttribute('aria-expanded', String(!ya)); q.textContent = ya ? T.verQr : T.ocultarQr;
+      if (ya) return ya.remove();
+      var c = creaAcb('div', 'sitio-qr'); c.innerHTML = qrSvg(url); c.firstChild.setAttribute('aria-label', T.qrPara(s.n));
+      c.appendChild(creaAcb('p', 'mini muted', T.qrNota)); f.appendChild(c);
+    }); q.setAttribute('aria-expanded', 'false'); f.appendChild(q);
+    f.appendChild(botonAcb('peligro', T.quitar, function(){ l.splice(l.indexOf(s), 1); pintaSitiosDemo(); toast(T.sitioQuitado(s.n)); }));
+    caja.appendChild(f);
+  });
+  var form = creaAcb('form', 'sitio-nuevo'), lab = creaAcb('label'), n = creaAcb('input'), mas = creaAcb('button', 'btn sec', T.anadir);
+  n.maxLength = 60; n.placeholder = T.sitioPista; n.autocomplete = 'off'; lab.appendChild(creaAcb('span', '', T.nombreSitio)); lab.appendChild(n); form.appendChild(lab); form.appendChild(mas);
+  form.onsubmit = function(ev){ ev.preventDefault(); var v = n.value.trim(); if (!v) return n.focus(); l.push({ n:v, res:0, pax:0 }); pintaSitiosDemo(); };
+  caja.appendChild(form); pintaTraidoDemo();
+}
+
+/* ── En Resultados ── */
+function barraDemo(rotulo, pct, dato, falta){
+  var b = creaAcb('div', 'barra-d' + (falta ? ' falta' : '')), p = creaAcb('i'), i = creaAcb('i');
+  i.style.width = pct + '%'; p.appendChild(i); b.appendChild(creaAcb('span', '', rotulo)); b.appendChild(p); b.appendChild(creaAcb('b', '', dato)); return b;
+}
+function pintaTraidoDemo(){
+  var caja = document.getElementById('cm-sitios'); if (!caja || !caja.appendChild) return;
+  var T = ACB_TXT, l = sitiosDemo().filter(function(s){ return s.res; }).sort(function(a, b){ return b.pax - a.pax; }); caja.textContent = '';
+  if (!l.length) return;
+  caja.appendChild(creaAcb('p', 'barras-tit', T.traidoTit));
+  l.forEach(function(s){ caja.appendChild(barraDemo(s.n, Math.round(s.pax * 100 / l[0].pax), T.traido(s.res, s.pax))); });
+}
+/* Señala un grupo solo si falta claramente más que la media, como `masfunciones.js`. */
+function pintaFaltanDemo(){
+  var caja = document.getElementById('cm-faltan'); if (!caja || !caja.appendChild) return;
+  var T = ACB_TXT, g = T.faltan, tot = g[0].filas.reduce(function(a, x){ return [a[0] + x[1], a[1] + x[2]]; }, [0, 0]), media = tot[0] / tot[1], peor = null;
+  g.forEach(function(k){ k.filas.forEach(function(x){ var r = x[1] / x[2]; if (x[2] >= 20 && r >= media * 1.5 && (!peor || r > peor.r)) peor = { r:r, t:k.dicho(x[0]) }; }); });
+  var d = creaAcb('details', 'falta-det'); d.appendChild(creaAcb('summary', '', T.faltanTit(Math.round(media * 100))));
+  d.appendChild(creaAcb('p', 'mini', T.faltanFrase(tot[0], tot[1]) + (peor ? T.faltanPeor(peor.t, Math.round(peor.r * 100)) : '')));
+  g.forEach(function(k){
+    d.appendChild(creaAcb('p', 'barras-tit', k.tit));
+    k.filas.forEach(function(x){ var p = Math.round(x[1] * 100 / x[2]); d.appendChild(barraDemo(x[0], p, T.faltanDe(p, x[1], x[2]), true)); });
+  });
+  caja.textContent = ''; caja.appendChild(d);
+}
+/* DEMO_ACABADOS_JS_FIN */
 var S = {
   ubi:false, ubiHace:null, ubiMapa:'maps.google.com/?q=55.9486,-3.1908',   // lo que comparte la guía: ESTADO, no texto de regla
   excs:6,
@@ -8160,9 +8540,9 @@ function pintaWeb(){
   var partes = [];
   if (S_WEB.pagina === '') {
     html += '<p style="margin:0 0 16px; color:#666; font-size:13px;">Guided walks — real availability, no middlemen</p>';
-    S.tours.forEach(function(t){
+    S.tours.forEach(function(t, i){
       var d = webHecho(t.kb,'visita') || webHecho(t.kb,'dur') || '';
-      partes.push('<div style="border-top:1px solid #e6e6e6; padding:10px 0;">' +
+      partes.push('<div style="border-top:1px solid #e6e6e6; padding:10px 0;">' + fotoWebDemo(i) +
         '<b>' + (t.nombre||'') + '</b>' + (d ? '<div style="color:#555; font-size:13px; margin-top:2px;">' + d + '</div>' : '') + '</div>');
     });
     var e = WEB_EMPRESA.campos.map(function(k){
@@ -8172,7 +8552,7 @@ function pintaWeb(){
     if (e) partes.push('<h3 style="margin:16px 0 4px; font-size:15px;">' + WEB_EMPRESA.t + '</h3>' + e);
   } else {
     var t = S.tours[+S_WEB.pagina];
-    html += '<p style="margin:0 0 16px; color:#666; font-size:13px;">' + (t.nombre||'') + '</p>';
+    html += '<p style="margin:0 0 16px; color:#666; font-size:13px;">' + (t.nombre||'') + '</p>' + fotoWebDemo(+S_WEB.pagina);
     WEB_BLOQUES.forEach(function(b){
       var dentro = b.campos.map(function(k){
         var v = webHecho(t.kb, k);
@@ -8189,6 +8569,7 @@ function pintaWeb(){
   html += '<p style="margin:20px 0 0; border-top:1px solid #e6e6e6; padding-top:8px; color:#5b6b64; font-size:11.5px;">' +
     (marca ? '' : 'Made with Audutor') + '</p>';
   caja.innerHTML = html;
+  pintaFotosDemo(); pintaSitiosDemo();
 
   var ch = document.getElementById('web-marca');
   if (ch) ch.textContent = marca ? 'no Audutor mark (paid plans)' : 'with "Made with Audutor" in the footer';
@@ -8299,6 +8680,7 @@ function ir(v){
   /* Al arrancar se pinta al final del todo, cuando ya está asignado lo que hace falta. */
   if (v==='operaciones' && ARRANCADA) pintaOperaciones();
   if (v==='web') pintaWeb();
+  if (v==='cuadro'){ pintaTraidoDemo(); pintaFaltanDemo(); }
   if (v==='tours') pintaTours();
   if (v==='equipo') pintaEquipo();             // refresca estados (p. ej. propina activada desde el móvil del guía)
 }
@@ -8416,6 +8798,7 @@ function pintaGuiaDispo(nombre){
     '<a class="g-volver" href="#operaciones" onclick="salirModoGuia();return false;">'+
     'Demo view — <b>see the manager’s console →</b></a>';
   box.innerHTML = h;
+  box.insertBefore(pagosGuiaDemo(nombre), box.firstChild);
   DemoPlan.pintaGuia(gi);
 }
 
@@ -8565,6 +8948,45 @@ var DIA_TXT = {
   ganadoTour:function(mio, casa){ return 'You get <b>'+mio+'</b> from this tour. The company keeps '+casa+'.'; },
   ganadoMes:function(m, mio){ return 'In '+['January','February','March','April','May','June','July','August','September','October','November','December'][m-1]+' you’ve made '+mio; },
   ganadoPie:function(n, p, casa){ return n+pluralDia(n,' tour',' tours')+' and '+p+pluralDia(p,' person',' people')+'. The company’s share is '+casa+'; the tips are yours.'; }
+};
+
+/* Los textos de los acabados y de lo nuevo del 23-dic-2026 (`compartido/acabados-demo.js`). */
+var ACB_TXT = {
+  hoy:function(){ return '2026-07-18'; }, conSusDatos:function(){ return false; },  // aquí el día es fijo y no hay «Tu demo»
+  coma:'.', dia:function(f){ return fechaCorta(f); },
+  leToca:function(x){ return 'owed '+x; }, pagado:function(x, d, f){ return 'Paid '+x+' on '+d+', '+f; },
+  otrasFechas:'. It covers other dates, so it is not taken off here',
+  resp:{ recibido:'received', no:'says it has not arrived', nada:'has not said yet if it arrived' },
+  formas:{ transferencia:'bank transfer', bizum:'instant payment', efectivo:'cash', otra:'other' },
+  formasTit:{ transferencia:'Bank transfer', bizum:'Instant payment', efectivo:'Cash', otra:'Other' },
+  anular:'Undo', anulado:'Payment undone: it shows as pending again', anularDe:function(x, g){ return 'Undo the payment of '+x+' to '+g; },
+  quedan:function(x){ return x+' left to pay.'; }, deMas:function(x){ return 'You have paid '+x+' too much.'; },
+  marcar:'Mark as paid', marcarA:function(g){ return 'Mark '+g+' as paid'; },
+  nadaQuePagar:'Nothing to pay for these dates.', todoPagado:'Everything is paid.',
+  resumen:function(p, q){ return 'You have paid '+p+'. '+q+' left.'; }, porPagar:function(q){ return q+' left to pay.'; },
+  importe:function(m){ return 'Amount ('+m+')'; }, como:'How', queDia:'Which day', cancelar:'Cancel', guardarPago:'Save the payment',
+  faltaImporte:'Enter how much you paid.', pagoGuardado:function(g){ return 'Noted. '+g+' sees it on their phone and says if it arrived'; },
+  teHanPagado:function(x, a, b, f){ return 'Your manager has noted a payment of '+x+' to you for the work from '+a+' to '+b+' ('+f+').'; },
+  meHaLlegado:'It arrived', noMeHaLlegado:'It has not arrived',
+  dichoSi:'✓ Noted: your manager sees you received it.', dichoNo:'Noted: your manager sees it has not arrived.',
+  fotosDe:function(n, m){ return n ? n+' of '+m : 'none yet'; }, ponerFoto:'Add a photo', cambiarla:'Change it', quitarla:'Remove it',
+  dibujo:'Try it with a drawing', altEjemplo:'Sample drawing: a square with arches and a tower', fotoDe:function(t){ return 'Photo of '+t; },
+  queSeVe:'What the photo shows', altPista:'The group in the square', derechos:'The photo is mine or I have permission to use it, and the people in it know.',
+  ponerla:'Use it', faltaDerechos:'Please confirm you can use this photo.',
+  sitios:[['Castle View Hostel', 9, 21], ['The Corner Café', 3, 8]],
+  traido:function(r, p){ return r ? r+(r===1 ? ' booking' : ' bookings')+' · '+p+(p===1 ? ' person' : ' people') : 'No bookings yet'; },
+  copiarEnlace:'Copy link', enlaceDe:function(u){ return 'Their link: '+u; }, verQr:'See the QR', ocultarQr:'Hide the QR', qrPara:function(n){ return 'QR for '+n; },
+  qrNota:'Sample QR: the one in the app downloads ready to print on a poster.', quitar:'Remove', sitioQuitado:function(n){ return n+' is no longer on the list'; },
+  anadir:'Add', nombreSitio:'Name of the place', sitioPista:'Old Mill Hostel', traidoTit:'What hostels and other places bring in with your link',
+  /* Las mismas 31 personas de «Booked vs actual», repartidas de otra manera: tienen que sumar lo mismo. */
+  faltan:[
+    { tit:'By time', dicho:function(k){ return 'at '+k; }, filas:[['10:00 AM', 10, 52], ['5:00 PM', 18, 41], ['6:30 PM', 3, 18]] },
+    { tit:'By where they booked', dicho:function(k){ return 'through '+k; }, filas:[['GuruWalk', 22, 70], ['Viator', 7, 35], ['FreeTour.com', 2, 6]] },
+    { tit:'By when they booked', dicho:function(k){ return 'when booking '+k.toLowerCase(); }, filas:[['The same day', 2, 24], ['1 to 3 days ahead', 8, 34], ['4 days ahead or more', 21, 53]] },
+    { tit:'By booking size', dicho:function(k){ return 'in bookings of '+k; }, filas:[['1 or 2 people', 9, 42], ['3 to 5 people', 14, 48], ['6 people or more', 8, 21]] } ],
+  faltanTit:function(p){ return 'Who books and doesn’t come · '+p+'%'; },
+  faltanFrase:function(n, m){ return n+' of the '+m+' people who booked on a platform did not come.'; },
+  faltanPeor:function(q, p){ return ' It happens most '+q+': '+p+'%.'; }, faltanDe:function(p, n, m){ return p+'% · '+n+' of '+m; }
 };
 
 function pintaOperaciones(){ pintaManifiesto(); pintaCupo(); pintaDecideDia(); }
@@ -9092,8 +9514,8 @@ function pintaManifiestoReal(){
     });
     // recuadro para escribir una observación a mano
     var addObs=document.createElement('div'); addObs.style.cssText='display:flex; gap:6px; margin-top:8px; flex-wrap:wrap; align-items:center;';
-    addObs.innerHTML='<textarea class="obs-in" rows="2" placeholder="Write a note (delay, incident, change…)" style="flex:1; min-width:180px; border:1.5px solid var(--line); border-radius:9px; padding:8px 10px; font-size:13px; font-family:inherit; resize:vertical;"></textarea>'+
-      '<select aria-label="Author of the note" class="obs-quien" style="border:1.5px solid var(--line); border-radius:8px; padding:7px 8px; font-size:13px; font-family:inherit;"><option value="admin">as manager → notify the guide</option><option value="guía">as guide → my own note</option></select>'+
+    addObs.innerHTML='<textarea class="obs-in" rows="2" placeholder="Write a note (delay, incident, change…)" style="flex:1; min-width:180px; resize:vertical;"></textarea>'+
+      '<select aria-label="Author of the note" class="obs-quien"><option value="admin">as manager → notify the guide</option><option value="guía">as guide → my own note</option></select>'+
       '<button class="btn mini obs-add">+ Add</button>';
     addObs.querySelector('.obs-add').onclick=function(){
       var v=addObs.querySelector('.obs-in').value.trim();
@@ -9803,9 +10225,9 @@ function pintaCerebro(){
         ia.innerHTML='<b style="font-size:13px;">🪄 Fill it in with AI</b>'+
           '<p class="mini muted" style="margin:4px 0 8px;">Quickest way: the <b>tour URL</b> (GuruWalk, Viator, your own site…). If you don’t have it handy, paste the profile text instead. The <b>real system returns proposals</b> for you to review and accept before saving. <b>This demo fills recognised data directly; the URL uses a sample profile.</b></p>'+
           '<div class="fila" style="gap:8px;">'+
-            '<input class="ia-url" value="https://www.guruwalk.com/walks/essential-edinburgh-old-town-free-tour" style="flex:1; min-width:220px; border:1.5px solid var(--line); border-radius:8px; padding:8px 10px; font-size:11.5px; font-family:var(--mono);">'+
+            '<input class="ia-url" value="https://www.guruwalk.com/walks/essential-edinburgh-old-town-free-tour" style="flex:1; min-width:220px; font-family:var(--mono);">'+
             '<button class="btn mini ia-go-url">🔗 Read the URL</button></div>'+
-          '<textarea class="ia-txt" placeholder="…or paste the tour profile text here" style="width:100%; min-height:60px; margin-top:8px; font-family:inherit; font-size:13px; border:1.5px solid var(--line); border-radius:8px; padding:8px;"></textarea>'+
+          '<textarea class="ia-txt" placeholder="…or paste the tour profile text here" style="width:100%; min-height:60px; margin-top:8px;"></textarea>'+
           '<div class="fila" style="gap:10px; margin-top:8px; align-items:center;">'+
             '<button class="btn mini sec ia-go">🪄 Read the pasted text</button>'+
             '<span class="mini muted">(in the demo the URL loads a sample profile; in the real system it fetches the page)</span></div>';
@@ -10683,6 +11105,7 @@ function pintaLiq(){
       celdaEur(g.rec)+celdaEur(-g.coste)+celdaEur(g.rec-g.coste)+celdaEur(g.guia,true)+celdaEur(g.emp);
     tg.appendChild(tr);
   });
+  pintaPagos(porGuia, del, al);
 
   // KPIs (contextuales al modo de coste)
   var neto=tot.rec-tot.coste;
@@ -10750,8 +11173,8 @@ function pintaCanales(){
     var h='<tr><th>Platform</th><th>How it charges</th><th>Cost per person</th><th>No-show deadline</th><th>If you miss it</th></tr>';
     S.canales.recon.forEach(function(r, i){
       h+='<tr><td><b>'+r.plat+'</b></td><td>'+r.base+'</td>'+
-        '<td>'+(r.coste?'<input aria-label="Channel cost per person" value="'+String(r.coste).replace('.',',')+'" onchange="setRecon('+i+',\'coste\',this.value)" style="width:52px; border:1.5px solid var(--line); border-radius:6px; padding:4px 6px; font-family:var(--mono); font-size:13px;"> '+MK.moneda.sim+'':'—')+'</td>'+
-        '<td>'+(r.ventanaH?'<input aria-label="Channel claim window, in hours" value="'+r.ventanaH+'" onchange="setRecon('+i+',\'ventanaH\',this.value)" style="width:44px; border:1.5px solid var(--line); border-radius:6px; padding:4px 6px; font-family:var(--mono); font-size:13px;"> h':'—')+'</td>'+
+        '<td>'+(r.coste?'<input aria-label="Channel cost per person" value="'+String(r.coste).replace('.',',')+'" onchange="setRecon('+i+',\'coste\',this.value)" style="width:52px; font-family:var(--mono);"> '+MK.moneda.sim+'':'—')+'</td>'+
+        '<td>'+(r.ventanaH?'<input aria-label="Channel claim window, in hours" value="'+r.ventanaH+'" onchange="setRecon('+i+',\'ventanaH\',this.value)" style="width:44px; font-family:var(--mono);"> h':'—')+'</td>'+
         '<td class="mini muted">'+r.nota+'</td></tr>';
     });
     rt.innerHTML=h;
