@@ -115,6 +115,15 @@ input[type=range]{width:100%;height:44px;accent-color:var(--verde);margin:0}
 .ruta button[aria-current] .pin{background:var(--sol);border-color:var(--sol);color:#182a20;scale:1.18}
 .ruta button:hover .pin{border-color:var(--sol)}
 
+/* ── De dónde entran (24-dic-2026) ── Nombrando solo tres plataformas parecía que la web propia y
+   las demás se quedaban fuera. Se dice también cómo entra cada una: no todas lo hacen solas. */
+.entradas{padding:clamp(40px,5vw,72px) var(--lado);background:var(--menta)}
+.entradas ul{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px clamp(20px,2.6vw,40px);margin-top:clamp(24px,3vw,40px)}
+.entradas li{display:flex;flex-direction:column;gap:8px;padding-top:16px;border-top:3px solid var(--verde)}
+.entradas b{font-size:20px;line-height:1.25}
+.entradas p{color:var(--texto)}
+.entradas small{margin-top:auto;padding-top:4px;font-size:15px;font-weight:700;color:var(--verde)}
+
 /* ── Lo de hoy y lo de después ── */
 .dos{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:36px clamp(40px,7vw,120px)}
 .explica{margin-top:18px;color:var(--texto);max-width:30em}
@@ -209,6 +218,7 @@ label+.tf-mas{padding-left:34px}
   .ruta{order:1}
   .ventana{order:2;margin:0 var(--lado) 34px;max-width:640px}
   .dos,.calc,.tu-web{grid-template-columns:minmax(0,1fr)}
+  .entradas ul{grid-template-columns:repeat(2,minmax(0,1fr))}
   .tu-web{padding-left:var(--lado)}
   .tu-web-foto{border-radius:10px}
   .tu-web figcaption{padding-left:0}
@@ -227,6 +237,7 @@ label+.tf-mas{padding-left:34px}
   .ruta small,.pin~b{display:none}
   .parada-cab,.parada-dice,.parada-cuerpo,.siguiente{padding-inline:18px}
   .ventana{min-height:496px}
+  .entradas ul{grid-template-columns:minmax(0,1fr);gap:22px}
   .pares li{grid-template-columns:minmax(0,1fr);gap:6px}
   .pantallas{height:470px;margin-top:30px}
   .pantalla-panel{width:150%;max-width:none;left:-6px}
