@@ -42,11 +42,11 @@
 <div class="periodo" id="factToggle" role="radiogroup" aria-label="Periodo de facturación"><button type="button" role="radio" aria-checked="true" data-modo="mensual">Pago mensual</button><button type="button" role="radio" aria-checked="false" tabindex="-1" data-modo="anual">Anual, dos meses menos</button></div>
 <div class="calc-pregunta"><label for="calc-v">Viajeros al mes</label><output id="calc-v-val" for="calc-v">1.000</output></div><input type="range" id="calc-v" min="50" max="12000" step="50" value="1000" aria-describedby="calc-aclaracion">
 <label class="casilla"><input type="checkbox" id="calc-equipo"><span>Tengo más de un tour o más de dos guías</span></label>
-<label class="tf-o casilla"><input type="checkbox" data-c="guia" data-eur="39" data-dentro="pro plus premium" onchange="tarifa()"><span class="tf-n">GuIA, el asistente<small>Contesta con los datos que has confirmado. Incluido en Pro, Plus y Premium; se suma en Esencial.</small></span><span class="tf-p">+39 €</span></label><details class="tf-mas"><summary>Qué hace, exactamente</summary><ul class="lista"><li>Contesta en el chat de tu web solo con datos confirmados por ti, en el idioma en que escribas la ficha (español o inglés).</li><li>Explica el punto de encuentro, el horario, la duración y cómo reconocer al guía.</li><li>Completas la ficha poco a poco y puedes probar sus respuestas antes de publicar.</li><li>Las preguntas sin respuesta le llegan a tu equipo: no se las inventa.</li><li>No concede excepciones que necesiten autorización de una persona, ni confirma plazas sin comprobarlas.</li></ul><a class="enlace" href="demo/#chat">Probar GuIA en la demo</a></details></div>
+<label class="tf-o casilla"><input type="checkbox" data-c="guia" data-eur="25" data-eur-plan='{"pro":15,"plus":15,"premium":15}' onchange="tarifa()"><span class="tf-n">GuIA, el asistente<small>Contesta con los datos que has confirmado. 25 €/mes con Esencial y 15 €/mes con los demás planes.</small></span><span class="tf-p">+15 €</span></label><details class="tf-mas"><summary>Qué hace, exactamente</summary><ul class="lista"><li>Contesta en el chat de tu web solo con datos confirmados por ti, en el idioma en que escribas la ficha (español o inglés).</li><li>Explica el punto de encuentro, el horario, la duración y cómo reconocer al guía.</li><li>Completas la ficha poco a poco y puedes probar sus respuestas antes de publicar.</li><li>Las preguntas sin respuesta le llegan a tu equipo: no se las inventa.</li><li>No concede excepciones que necesiten autorización de una persona, ni confirma plazas sin comprobarlas.</li></ul><a class="enlace" href="demo/#chat">Probar GuIA en la demo</a></details></div>
 <div class="cuota"><p>Te toca <b id="calc-plan">Pro</b></p><p class="cuota-numero"><b id="calc-eur">45 €</b> <span id="calc-periodo">Estimación mensual</span></p><p id="calc-anual">Estimación anual si mantienes este volumen: 450 €</p><a class="boton" id="prueba" href="entrar/?modo=alta">Empezar gratis</a><dl class="desglose"><div><dt>Plan con</dt> <dd id="calc-porque">2.500 viajeros incluidos</dd></div><div><dt>Por viajero</dt> <dd id="calc-pv">0,05 €</dd></div><div><dt>Cuota base</dt> <dd id="calc-base">45 €</dd></div><div><dt>GuIA</dt> <dd id="calc-guia">0 €</dd></div></dl></div></div>
 <div class="planes">
 <article class="plan" data-plan="esencial"><h3>Esencial</h3><div class="precio"><span class="imp" data-base="0" data-mensual="0" data-anual="0">0</span> €<small>/mes</small></div><ul data-bono="250"><li>1 tour · 2 guías</li><li>250 viajeros al mes</li><li>Reservas, lista y cuentas</li></ul><p class="fact-nota" data-nota hidden>facturado anualmente · 0 €/año</p><p class="plan-extra">Al llegar a 250 viajeros, revisas si necesitas Pro.</p></article>
-<article class="plan" data-plan="pro"><h3>Pro</h3><div class="precio"><span class="imp" data-base="45" data-mensual="45" data-anual="37.5">45</span> €<small>/mes</small></div><ul data-bono="2500"><li>Tours y guías ilimitados</li><li>GuIA, el asistente, incluido</li><li>Mensajes anti no-show a tus viajeros</li><li>2.500 viajeros al mes · historial completo</li><li>Sin la marca «con Audutor» en tu página</li></ul><p class="fact-nota" data-nota hidden>facturado anualmente · 450 €/año</p><p class="plan-extra">¿Pasas de 2.500? +10 € por cada 500 viajeros más, hasta 4.500.</p></article>
+<article class="plan" data-plan="pro"><h3>Pro</h3><div class="precio"><span class="imp" data-base="45" data-mensual="45" data-anual="37.5">45</span> €<small>/mes</small></div><ul data-bono="2500"><li>Tours y guías ilimitados</li><li>GuIA, el asistente, por 15 € más al mes</li><li>Mensajes anti no-show a tus viajeros</li><li>2.500 viajeros al mes · historial completo</li><li>Sin la marca «con Audutor» en tu página</li></ul><p class="fact-nota" data-nota hidden>facturado anualmente · 450 €/año</p><p class="plan-extra">¿Pasas de 2.500? +10 € por cada 500 viajeros más, hasta 4.500.</p></article>
 <article class="plan" data-plan="plus"><h3>Plus</h3><div class="precio"><span class="imp" data-base="89" data-mensual="89" data-anual="74.17">89</span> €<small>/mes</small></div><ul data-bono="6000"><li>Todo lo de Pro</li><li>6.000 viajeros al mes</li><li>Sin recargo por viajero</li></ul><p class="fact-nota" data-nota hidden>facturado anualmente · 890 €/año</p><p class="plan-extra">¿Pasas de 6.000? +10 € por cada 500 viajeros más, hasta 8.000.</p></article>
 <article class="plan" data-plan="premium"><h3>Premium</h3><div class="precio"><span class="imp" data-base="139" data-mensual="139" data-anual="115.83">139</span> €<small>/mes</small></div><ul data-bono="10000"><li>Todo lo de Pro</li><li>10.000 viajeros al mes</li><li>Puesta en marcha acompañada</li></ul><p class="fact-nota" data-nota hidden>facturado anualmente · 1.390 €/año</p><p class="plan-extra">¿Pasas de 10.000? +10 € por cada 1.000 viajeros más, hasta 20.000. Por encima, lo hablamos.</p></article>
 </div>
@@ -58,7 +58,7 @@
 
 <section class="seccion dos somos"><h2>También hemos estado en la plaza contando gente</h2><div><p>Somos guías. Audutor nació de muchos domingos por la mañana, con el grupo esperando y la lista a medias en el móvil.</p><p>Si quieres, montamos contigo tu primer tour en una videollamada.</p><a class="enlace" href="mailto:hola@audutor.com?subject=Puesta%20en%20marcha%20Audutor">Pedir una videollamada</a></div></section>
 
-<section class="seccion dos dudas" id="preguntas"><h2>Antes de empezar</h2><div><details class="duda" open><summary>Tengo pocos viajeros. ¿Me compensa?</summary><p>Con un tour, dos guías y hasta 250 viajeros al mes no pagas nada, ni das la tarjeta. Puedes empezar ahí y subir cuando te haga falta.</p></details><details class="duda"><summary>¿Y en temporada baja?</summary><p>Con el pago mensual puedes bajar a Esencial, que es gratis, y volver a tu plan cuando suba el trabajo. Tus tours, reservas y datos se quedan. Mientras tanto se apagan GuIA y los mensajes a tus viajeros.</p></details><details class="duda"><summary>¿Hay permanencia?</summary><p>No. Con el pago mensual lo dejas cuando quieras. El pago anual cubre el año entero.</p></details><details class="duda"><summary>¿Vale también para tours de pago?</summary><p>Sí, en todos los planes y en la misma lista que los free tours. Les pones precio, tarifas por edad y tu dirección de cobro. A los guías los liquidas por hora, por salida o por persona.</p></details><details class="duda"><summary>Ya lo llevo con una hoja y WhatsApp</summary><p>Si vendes en una sola plataforma y sales tú, puede que te baste. Se nota cuando sumas otra plataforma, otro turno u otro guía.</p></details><details class="duda"><summary>¿Tengo que dejar GuruWalk, Civitatis o FREETOUR?</summary><p>No. Sigues vendiendo igual. Audutor lee los avisos que te mandan al correo. Las plazas de cada plataforma las sigues cerrando tú en su panel.</p></details><details class="duda"><summary>¿Con qué correos funciona?</summary><p>Con Gmail, Yahoo, iCloud y los de tu propio dominio. Los de Microsoft (Outlook, Hotmail) aún no se pueden conectar: reenvía las reservas a un Gmail y conecta ese. Revisa tus próximas salidas al empezar, porque no todos los correos se reconocen solos.</p></details><details class="duda"><summary>¿Puedo montarlo yo solo?</summary><p>Sí: entras con tu correo, pegas el enlace de tu tour y conectas el buzón donde te llegan las reservas. Si prefieres hacerlo acompañado, escríbenos.</p></details><details class="duda"><summary>¿Quién ve los teléfonos de mis viajeros?</summary><p>El encargado. El guía ve nombres y cuántos son, que es lo que necesita para pasar lista.</p></details><details class="duda"><summary>¿Y si en la plaza no hay cobertura?</summary><p>El guía añade la app a la pantalla de inicio y carga la salida con conexión. Luego pasa lista sin señal, y se sincroniza al recuperarla.</p></details></div></section>
+<section class="seccion dos dudas" id="preguntas"><h2>Antes de empezar</h2><div><details class="duda" open><summary>Tengo pocos viajeros. ¿Me compensa?</summary><p>Con un tour, dos guías y hasta 250 viajeros al mes no pagas nada, ni das la tarjeta. Puedes empezar ahí y subir cuando te haga falta.</p></details><details class="duda"><summary>¿Y en temporada baja?</summary><p>Con el pago mensual puedes bajar a Esencial, que es gratis, y volver a tu plan cuando suba el trabajo. Tus tours, reservas y datos se quedan. Mientras tanto se apagan los mensajes a tus viajeros. GuIA la quitas, o la dejas por 25 € al mes.</p></details><details class="duda"><summary>¿Hay permanencia?</summary><p>No. Con el pago mensual lo dejas cuando quieras. El pago anual cubre el año entero.</p></details><details class="duda"><summary>¿Vale también para tours de pago?</summary><p>Sí, en todos los planes y en la misma lista que los free tours. Les pones precio, tarifas por edad y tu dirección de cobro. A los guías los liquidas por hora, por salida o por persona.</p></details><details class="duda"><summary>Ya lo llevo con una hoja y WhatsApp</summary><p>Si vendes en una sola plataforma y sales tú, puede que te baste. Se nota cuando sumas otra plataforma, otro turno u otro guía.</p></details><details class="duda"><summary>¿Tengo que dejar GuruWalk, Civitatis o FREETOUR?</summary><p>No. Sigues vendiendo igual. Audutor lee los avisos que te mandan al correo. Las plazas de cada plataforma las sigues cerrando tú en su panel.</p></details><details class="duda"><summary>¿Con qué correos funciona?</summary><p>Con Gmail, Yahoo, iCloud y los de tu propio dominio. Los de Microsoft (Outlook, Hotmail) aún no se pueden conectar: reenvía las reservas a un Gmail y conecta ese. Revisa tus próximas salidas al empezar, porque no todos los correos se reconocen solos.</p></details><details class="duda"><summary>¿Puedo montarlo yo solo?</summary><p>Sí: entras con tu correo, pegas el enlace de tu tour y conectas el buzón donde te llegan las reservas. Si prefieres hacerlo acompañado, escríbenos.</p></details><details class="duda"><summary>¿Quién ve los teléfonos de mis viajeros?</summary><p>El encargado. El guía ve nombres y cuántos son, que es lo que necesita para pasar lista.</p></details><details class="duda"><summary>¿Y si en la plaza no hay cobertura?</summary><p>El guía añade la app a la pantalla de inicio y carga la salida con conexión. Luego pasa lista sin señal, y se sincroniza al recuperarla.</p></details></div></section>
 
 <section class="seccion final" id="contacto"><img class="plano" src="identidad/portada-plano.svg" alt="" loading="lazy"><h2>Prueba con tu próxima salida</h2><ol class="pasos" id="comenzar"><li>Entras con tu correo</li><li>Pegas el enlace de tu tour</li><li>Conectas el buzón donde te llegan las reservas</li></ol><a class="boton boton-final" href="entrar/?modo=alta">Empezar gratis</a></section>
 </main><footer class="pie"><span>Audutor, hecho en Madrid</span><a href="mailto:hola@audutor.com">hola@audutor.com</a><a href="novedades/">Novedades</a><a href="aviso-legal/">Aviso legal y privacidad</a><a href="en/" lang="en">Read in English</a></footer>
@@ -113,17 +113,18 @@ function costeMes(v){
   };
 }
 var TF_MODO = 'mensual';
-/* GuIA va DENTRO de Pro, Plus y Premium desde el 22-nov-2026 (decisión de Carlos): su
-   casilla lleva `data-dentro` con esos planes y en ellos no se suma, igual que no la suma
-   `cuota()` en la app. Es la misma tabla que `INCLUIDOS_POR_PLAN` de clientes.js; lo
-   vigila clientes.test.js. `dentro` dice si alguna casilla marcada va en ese plan. */
+/* GuIA se paga aparte en todos los planes y NO cuesta lo mismo en todos: 25 € en Esencial y
+   15 en Pro, Plus y Premium (decisión de Carlos, 24-dic-2026; antes iba dentro de esos tres).
+   Su casilla lleva el precio de Esencial en `data-eur` y los otros en `data-eur-plan`, la
+   misma tabla que `COMPLEMENTOS.guia` de clientes.js; lo vigila clientes.test.js. */
+function tfPrecio(i,plan){
+  var otros=i.dataset.eurPlan?JSON.parse(i.dataset.eurPlan):{};
+  return Number(plan in otros?otros[plan]:i.dataset.eur);
+}
 function tfExtras(plan){
-  var total=0,dentro=false;
-  document.querySelectorAll('.tf-o input:checked:not(:disabled)').forEach(function(i){
-    if(plan&&(' '+(i.dataset.dentro||'')+' ').indexOf(' '+plan+' ')>=0){dentro=true;return;}
-    total+=Number(i.dataset.eur);
-  });
-  return {total:total,dentro:dentro};
+  var total=0;
+  document.querySelectorAll('.tf-o input:checked:not(:disabled)').forEach(function(i){total+=tfPrecio(i,plan);});
+  return total;
 }
 /* El mensual equivalente se muestra a céntimos; el cobro anual sigue siendo ×10.
    Redondear 45×10/12 a 38 cambiaba el precio visible de 37,50 en una comparación. */
@@ -138,9 +139,8 @@ function tarifa(){
      la calculadora decía «2500 viajeros» junto a una tarjeta con «2.500». */
   var fmt=function(v,importe){return Number(v).toLocaleString(en?'en-GB':'es-ES',{minimumFractionDigits:importe&&!Number.isInteger(v)?2:0,maximumFractionDigits:2,useGrouping:'always'});};
   var dinero=function(v){return en?'€'+fmt(v,true):fmt(v,true)+' €';};
-  document.querySelector('.tf-o .tf-p').textContent='+'+dinero(TF_MODO==='anual'?390:39)+(TF_MODO==='anual'?(en?'/year':'/año'):(en?'/month':'/mes'));
   document.querySelectorAll('.plan').forEach(function(p){
-    var imp=p.querySelector('.precio .imp'),base=Number(imp.dataset.base)+tfExtras(p.dataset.plan).total;
+    var imp=p.querySelector('.precio .imp'),base=Number(imp.dataset.base)+tfExtras(p.dataset.plan);
     imp.textContent=fmt(TF_MODO==='anual'?tfAnual(base):base,true);
     var nota=p.querySelector('[data-nota]');nota.hidden=TF_MODO!=='anual';
     nota.textContent=(en?'billed yearly · ':'facturado anualmente · ')+dinero(base*10)+(en?'/year':'/año');
@@ -150,8 +150,10 @@ function tarifa(){
   var v=Number(entrada.value),r=costeMes(v),equipo=document.getElementById('calc-equipo').checked;
   if(r.plan==='esencial'&&equipo){r={plan:'pro',euros:45,bono:2500};}
   /* `r.euros` y no la base del plan: con una ampliación, Pro cuesta 65 u 85 €. */
-  var base=r.euros,guia=tfExtras(r.plan),extras=guia.total;
+  var base=r.euros,extras=tfExtras(r.plan);
   var total=r.euros+extras,ver=function(n){return TF_MODO==='anual'?Math.round(n*10*100)/100:n;};
+  /* El precio de la casilla, el del plan que le toca: es el que se suma al marcarla. */
+  document.querySelector('.tf-o .tf-p').textContent='+'+dinero(ver(tfPrecio(document.querySelector('.tf-o input[data-eur]'),r.plan)))+(TF_MODO==='anual'?(en?'/year':'/año'):(en?'/month':'/mes'));
   document.getElementById('calc-v-val').textContent=fmt(v);
   document.getElementById('calc-plan').textContent={esencial:en?'Essential':'Esencial',pro:'Pro',plus:'Plus',premium:'Premium'}[r.plan];
   /* Con ampliación se dice de dónde sale el bono: «3.000 incluidos» solo, en Pro, parecía
@@ -161,7 +163,7 @@ function tarifa(){
     :fmt(r.bono)+(en?' travellers included':' viajeros incluidos'))+
     (r.hablamos?(en?' · above that, we talk it over':' · por encima, lo hablamos'):'');
   document.getElementById('calc-base').textContent=dinero(ver(base));
-  document.getElementById('calc-guia').textContent=guia.dentro&&!extras?(en?'included':'incluido'):dinero(ver(extras));
+  document.getElementById('calc-guia').textContent=dinero(ver(extras));
   document.getElementById('calc-eur').textContent=dinero(ver(total));
   document.getElementById('calc-pv').textContent=dinero(Number(porViajero(TF_MODO==='anual'?tfAnual(total):total,v)));
   document.getElementById('calc-periodo').textContent=TEXTO_CALC[TF_MODO==='anual'?'anual':'total'];

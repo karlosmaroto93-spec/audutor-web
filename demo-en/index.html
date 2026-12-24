@@ -1190,9 +1190,9 @@ h2 > .trz{ color:var(--acc2); }
       <div class="comp-sel" id="comp-sel">
         <div class="comp-gratis">🎁 The first month of every add-on is free.</div>
         <div class="comp-tit">Add-ons</div>
-        <label><input type="checkbox" id="c-guia" onchange="compTog('guia',this)"><span>GuIA, the assistant</span><b>+€39</b></label>
+        <label><input type="checkbox" id="c-guia" onchange="compTog('guia',this)"><span>GuIA, the assistant</span><b>+€25</b></label>
         <div class="comp-incl">✓ <b>Your booking page</b>, included in every plan</div>
-        <div class="comp-total">Your plan: <b id="comp-tot">€39</b><span id="comp-desglose"></span></div>
+        <div class="comp-total">Your plan: <b id="comp-tot">€0</b><span id="comp-desglose"></span></div>
       </div>
       <div style="font-size:11.5px; margin-top:8px; opacity:.85; line-height:1.5;">💶 Tips: <b>0 %</b>. Audutor does not take the tip nor a penny of it — it records it and squares it.</div>
     </div>
@@ -8254,7 +8254,7 @@ var PLANES={ esencial:{orden:0, n:'Essential', precio:'€0',   bono:250,  base:
 /* Esta demo no tiene la vista del agente, así que su complemento no abre nada aquí: se
    ofrece igual para que el precio que se ve sea el mismo que el de la web inglesa. */
 var COMPLEMENTOS = {
-  guia:     { n:'GuIA, the assistant', precio:39, abre:['chat','cerebro','datos'] },
+  guia:     { n:'GuIA, the assistant', precio:25, precioPlan:{ pro:15, plus:15, premium:15 }, abre:['chat','cerebro','datos'] },
   /* “Your website” is no longer here: since 23-Sep-2026 it comes with EVERY plan (with the
      “with Audutor” badge on Essential), as on the server, where it is `enTarifa`. The plan
      opens it —`SUPLEMENTOS.web`, plan 'todos'—, not a checkbox that adds €9. */
@@ -8273,22 +8273,19 @@ var COMPLEMENTOS = {
 S.comp = { guia:false, cuentas:false };
 function abiertoPorComplemento(v){
   for (var k in COMPLEMENTOS)
-    if ((S.comp[k] || loTraeElPlan(k)) && COMPLEMENTOS[k].abre.indexOf(v) !== -1) return true;
+    if (S.comp[k] && COMPLEMENTOS[k].abre.indexOf(v) !== -1) return true;
   return false;
 }
-/* LO QUE EL PLAN TRAE DENTRO. Se fue el 23-ago-2026 con «las cuentas» (Premium) y vuelve
-   el 22-nov-2026 con GuIA dentro de Pro, Plus y Premium (decisión de Carlos). Es la misma
-   tabla que `INCLUIDOS_POR_PLAN` de app/servidor/clientes.js y que `data-dentro` en las dos
-   webs (lo vigila clientes.test.js), con sus dos consecuencias: lo que trae el plan está
-   abierto (`abiertoPorComplemento`) y no se suma a la cesta (`totalCesta`). */
-var INCLUIDOS_POR_PLAN = { pro:['guia'], plus:['guia'], premium:['guia'] };
-function loTraeElPlan(k){ return (INCLUIDOS_POR_PLAN[S.plan] || []).indexOf(k) >= 0; }
+/* GuIA CUESTA SEGÚN EL PLAN (decisión de Carlos, 24-dic-2026): 25 € en Esencial y 15 en Pro,
+   Plus y Premium, donde del 22-nov al 24-dic fue incluida. Es la misma tabla que
+   `COMPLEMENTOS.guia` de app/servidor/clientes.js y que `data-eur-plan` en las dos webs (lo
+   vigila clientes.test.js). */
+function precioComp(k){ var C=COMPLEMENTOS[k], p=(C.precioPlan||{})[S.plan]; return p===undefined ? C.precio : p; }
 
 function totalCesta(){
   var t = PLANES[S.plan].base, piezas = [];
   for (var k in COMPLEMENTOS) if (S.comp[k]) {
-    if (loTraeElPlan(k)) { piezas.push(COMPLEMENTOS[k].n + ' (included)'); continue; }
-    t += COMPLEMENTOS[k].precio; piezas.push(COMPLEMENTOS[k].n);
+    t += precioComp(k); piezas.push(COMPLEMENTOS[k].n);
   }
   return { total:t, piezas:piezas };
 }
@@ -8313,9 +8310,7 @@ function pintaComplementos(){
     ? PLANES[S.plan].n + ' (' + bono + ' travellers) + ' + c.piezas.join(' + ')
     : PLANES[S.plan].n + ' · ' + bono + ' travellers included';
   for (var k in COMPLEMENTOS){ var el = document.getElementById('c-'+k); if (el) el.checked = !!S.comp[k];
-    /* El precio de la casilla dice «included» en los planes que la traen: «+39 €» al lado de
-       un total que no los suma era contradecirse en la misma línea. */
-    var pr = el && el.parentNode.querySelector('b'); if (pr) pr.textContent = loTraeElPlan(k) ? 'included' : '+€' + COMPLEMENTOS[k].precio; }
+    var pr = el && el.parentNode.querySelector('b'); if (pr) pr.textContent = '+€' + precioComp(k); }
 }
 /* Plan mínimo que lo incluye. `plan:'todos'` da CERO —el orden de Esencial— y es lo que
    hace real esa etiqueta: sin ella, las cuatro pantallas de las cuentas seguían pidiendo
@@ -8442,17 +8437,16 @@ function contrataDemo(k){
 function pintaGate(v){
   var i=SUPLEMENTOS[v], ck=complementoQueAbre(v);
   if (ck){
-    /* Los planes que lo traen dentro, de la misma tabla que lo abre (22-nov-2026): el
-       candado ya solo sale en Esencial, y decir «sobre cualquier plan» era falso. */
-    var C=COMPLEMENTOS[ck], conEl=Object.keys(INCLUIDOS_POR_PLAN).filter(function(p){return INCLUIDOS_POR_PLAN[p].indexOf(ck)>=0;}).map(function(p){return PLANES[p].n;});
+    /* Los planes con precio propio, de la misma tabla que lo suma (24-dic-2026). */
+    var C=COMPLEMENTOS[ck], mas=Object.keys(C.precioPlan||{}), conEl=mas.map(function(p){return PLANES[p].n;}).join(', ').replace(/, ([^,]*)$/,' and $1');
     document.getElementById('gate-body').innerHTML=
       '<div class="cerr">🔒</div>'+
       '<h2 style="margin:6px 0 2px;">'+i.n+'</h2>'+
-      '<p class="chip" style="background:rgba(201,138,45,.25); color:var(--amber); margin:6px 0; display:inline-block;">Add-on \u201c'+C.n+'\u201d \u00b7 \u20ac'+C.precio+'/month on Essential'+(conEl.length?' \u00b7 included in '+conEl.join(', ').replace(/, ([^,]*)$/,' and $1'):'')+'</p>'+
+      '<p class="chip" style="background:rgba(201,138,45,.25); color:var(--amber); margin:6px 0; display:inline-block;">Add-on \u201c'+C.n+'\u201d \u00b7 \u20ac'+C.precio+'/month on Essential'+(mas.length?' \u00b7 \u20ac'+C.precioPlan[mas[0]]+'/month on '+conEl:'')+'</p>'+
       '<p style="color:var(--ink2); max-width:40ch; margin:6px auto 0;">'+i.d+'</p>'+
-      '<p class="mini muted" style="max-width:42ch; margin:12px auto;">On Essential it <b>goes on and off whenever you like</b>; from Pro it comes with the plan.</p>'+
+      '<p class="mini muted" style="max-width:42ch; margin:12px auto;">It <b>goes on and off whenever you like</b>, on any plan.</p>'+
       '<div class="fila" style="gap:8px; justify-content:center; flex-wrap:wrap;">'+
-        '<button class="btn" onclick="contrataDemo(\''+ck+'\')">Add \u201c'+C.n+'\u201d (+\u20ac'+C.precio+'/month)</button>'+
+        '<button class="btn" onclick="contrataDemo(\''+ck+'\')">Add \u201c'+C.n+'\u201d (+\u20ac'+precioComp(ck)+'/month)</button>'+
         '<button class="btn sec" onclick="desbloquear(\''+v+'\')">🔓 Just try it (demo)</button>'+
       '</div>';
     return;
