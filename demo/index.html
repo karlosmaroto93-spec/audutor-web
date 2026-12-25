@@ -4837,6 +4837,8 @@ function sumaDelGrupo(m){
   if (!x) return null;
   var partes=(x[1].match(new RegExp('\\b'+RE_N_GENTE+'\\b(?: '+G+'\\b)?','g'))||[]).map(function(p){ var y=p.split(' '); return {n:NUM_GENTE[y[0]]||+y[0], g:y[1]||''}; });
   var suma=partes.reduce(function(a,p){ return a+p.n; },0);
+  // «3 adultos, 2 niños y 1 más» son seis, y se apuntaban cinco: quién es ese uno se pregunta (quinta ronda).
+  if (new RegExp('^,? (?:y|mas|con) '+RE_N_GENTE+' mas\\b').test(m.slice(x.index+x[0].length))) return {duda:true};
   // «Somos 3, 1 adulto y 2 niños»: el primero ya es el total. «Somos 5 con 2 niños» no se sabe si los incluye.
   // Con «más» detrás son otros: «somos 2, y 1 adulto y 1 niño más» son cuatro, y la reserva se quedaba en dos.
   if (!partes[0].g && partes.length>2 && / mas\b/.test(m.substr(x.index+x[0].length,4+1))) return {duda:true};
@@ -4861,6 +4863,14 @@ function paxCambioDe(m, t){
   }
   var de=/\b(?:somos|seremos|vamos|iremos|venimos|vendremos) (?:una? )(?:familia|grupo) de (\d{1,2}|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez)\b(?! (?:o|y|mas)\b)/.exec(m);
   if (de) return {abs:NUM_GENTE[de[1]]||+de[1]};
+  /* «No vamos a ser 6» la dejaba en seis, y «seremos 2 los que lleguemos tarde», en dos (quinta ronda, 25-dic-2026):
+     dicen un número, y no es el de cuántos van. */
+  var nk=new RegExp('\\bno '+RE_IR_GENTE.slice(2)+'('+RE_N_GENTE+')\\b').exec(m);
+  if (cambio.abs && (/ l[oa]s que (?!(?:al final )?(?:vamos|iremos|vayamos|venimos|vendremos|vengamos|asist|estaremos|quedamos|somos|seremos)\b)/.test(m) || nk && (NUM_GENTE[nk[1]]||+nk[1])===cambio.abs)) return null;
+  // «Somos 5 y se unen 2 más»: sobre los 4 de la reserva daba 6. Y los 2 que van en silla de ruedas no son todos.
+  var ya=new RegExp(RE_IR_GENTE+'('+RE_N_GENTE+')\\b(?! (?:personas? )?(?:mas|menos)\\b)').exec(m), suyaY=suyaConocida();
+  if (cambio.delta>0 && ya && suyaY && (NUM_GENTE[ya[1]]||+ya[1])!==suyaY.pax) return null;
+  if (cambio.abs && ya && / (?:en silla|en sillas|l[oa]s (?:vegan|vegetar|celiac|alergic|mayores|pequen))/.test(m.slice(ya.index))) return null;
   var suma=sumaDelGrupo(m);
   if (suma) return suma.duda || sobraGente(m, true) ? null : suma;
   return RE_GENTE_EN_DUDA.test(m) || (cambio.abs && sobraGente(m, false, cambio.abs)) || /\b(?:creo que|quizas?|a lo mejor|puede que|tal vez|no se si)\b|\bcreo\W*$/.test(m) ? null : cambio;
@@ -4926,7 +4936,7 @@ function cambioDicho(m, t){
   // «Puse 4 pero somos 5» y «pon 5 personas», igual de claras, también iban al equipo (25-dic-2026).
   if ((x=new RegExp('\\b(?:puse|pusimos|reserve|reservamos|dije|dijimos|apunte|marque) (?:para |a )?'+C+'(?: personas?| plazas?)?\\W+(?:(?:pero|y|aunque|al final|ahora|en realidad)\\W+)+'+IR+' '+C+'(?: personas?)?\\W*$').exec(m))) return {abs:N(x[2])};
   if ((x=new RegExp('^\\W*(?:(?:hola|si|ok|vale|perdon|perdona|por favor|entonces)\\W+)*(?:pon(?:me|nos|la|lo)?|dejala|dejalo) (?:a |en |para )?'+C+' personas?(?: por favor| en (?:la|mi) reserva| gracias)?\\W*$').exec(m))) return {abs:N(x[1])};
-  if ((x=new RegExp('\\bno '+IR+' '+C+'(?: personas?)?\\W+(?:(?:sino|si no|que|solo)\\W+)*(?:'+IR+' )?(?:solo )?'+C+'(?: personas?)?\\W*$').exec(m))) return {abs:N(x[2])};
+  if ((x=new RegExp('\\bno '+IR+' (?:a (?:ser|ir|venir) )?'+C+'(?: personas?)?\\W+(?:(?:sino|si no|que|solo)\\W+)*(?:'+IR+' (?:a (?:ser|ir|venir) )?)?(?:solo )?'+C+'(?: personas?)?\\W*$').exec(m))) return {abs:N(x[2])};
   if (/pone|puesto|enferm|\bmal[oa]\b|no (puede|pueden|viene|vienen|podra)\b/.test(m) &&
       (x=new RegExp('\\b'+IR+' (?:solo )?'+C+'\\W*$').exec(m))) return {abs:N(x[1])};
   if ((x=/(?:ahora somos|al final somos|seremos|vamos a ser) (\d{1,2})\b/.exec(m))) return {abs:+x[1]};
@@ -5759,11 +5769,21 @@ var RE_URGENCIA = new RegExp(
   '\\bun accidente\\b(?![^?]*(?:lleg|tarde|retras|atasco|carretera|autovia|metro|\\btren\\b|seguro))|atropell(?!ada(?:mente)?\\b)|' +
   '\\bhay (?:un |una )?(?:incendio|fuego|explosion|pelea|tiroteo|bomba)\\b|' +
   '\\b(?:han|ha) (?:pegado|peleado|agredido|atacado|golpeado|apunalado|violado)\\b|\\b(?:estan?|estoy) (?:amenazando|agrediendo|atacando|pegando|siguiendo|persiguiendo|acosando)|\\b(?:hombre|tio|tipo|chico|desconocido|alguien) (?:(?:me|nos) (?:sigue|persigue)|quiere (?:matar|pegar|robar)(?:me|nos))\\b(?! (?:en|por) (?:instagram|insta|tiktok|facebook|redes))|\\bme (?:estan )?(?:amenaza|acosa|persigue)n?\\b|' +
+  /* Quinta ronda (25-dic-2026): «no reacciona», «se le ha dormido media cara», «huele a gas» o «se ha tragado una pila»
+     tampoco recibían el 112. Las que se dicen de la web, del despertador o en broma quedan fuera. */
+  '^(?!.*\\b(?:web|app|movil|telefono|pagina|boton|pantalla|enlace)\\b).*\\bno (?:me |nos )?reacciona\\b|' +
+  '\\bno (?:se |la |lo )?(?:despierta|(?:podemos|puedo|consig\\w+|consegu\\w+|logr\\w+) despertar(?:l[oa])?)\\b(?! (?:nada|hasta|ni con))(?!.{0,20}\\b(?:interes|curiosidad|ganas)\\b)(?!.{0,30}\\b(?:tarde|pronto|temprano|hora|despertador|alarma)\\b)|' +
+  '\\b(?:cerrando|cierra|cerrado) la garganta\\b|\\bpalpitaciones\\b|\\b(?:dormid[oa]|paralizad[oa]|torcid[oa]) (?:la |media |la mitad de la )(?:cara|boca)\\b|\\b(?:media |la )(?:cara|boca) (?:dormida|paralizada|torcida)|' +
+  '\\bno (?:siento|siente|mueve|puede mover|puedo mover) (?:el |la |las |los |un |media |medio )?(?:brazos?|piernas?|lado|cuerpo|cara|mano)\\b|\\bno puede hablar bien|\\bponiendo (?:azul|morad[oa])\\b|' +
+  '\\bhuele (?:mucho |muchisimo |muy fuerte |fuerte )?a (?:gas|quemado|humo)\\b|\\bha (?:explotado|habido una explosion)\\b(?! (?:la cabeza|el movil|el telefono|la rueda|un globo|la burbuja|de (?:turistas|gente|color|sabor|alegria)))|\\bamenazad[oa] (?:con |de )(?:matar|pegar|muerte|un )|' +
+  '\\b(?:tragado (?:una? |l[oa]s? )?(?:pila|moneda|iman|canica|hueso|espina)|(?:bebido|tomado|tragado) (?:una? |l[oa]s? )?(?:lejia|veneno|detergente|matarratas))\\b|\\b(?:drogado|electrocutado|intoxicado)\\b|\\b(?:echado|puesto) algo en la (?:bebida|copa)|\\b(?:dado|dando|pegado) una paliza\\b(?! (?:de|al) (?:andar|caminar|tour|viaje|sueno|calor|padel|tenis|futbol))|\\b(?:hombre|tio|tipo|chico|persona|alguien|uno|amenaz\\w*|atac\\w*|rob\\w*)\\b.{0,20}\\bcon (?:un |una )?(?:cuchillo|navaja|pistola)\\b|' +
   'suicid|quitarme la vida|no quiero (?:seguir )?vivi(?:r|endo)\\b(?! (?:aqui|en|la|el|esa|esta|otra))|\\bme quiero morir$|^sos$|\\bsos ayuda|' +
   /* inglés */
   'ambulance|emergency|chest pain|faint(ed|ing)|passed out|heart attack|stroke\\b|' +
   'can ?n?o?t breathe|not breathing|struggling to breathe|unconscious|bleeding|seizure|' +
   '\\b(?:he|she|someone|somebody|wife|husband|son|daughter|friend|mother|mum|mom|father|dad|man|woman|guy|girl|boy)(?: has| just| has just)? collapsed\\b|\\bmy (?:son|daughter|child|kid|wife|husband|mother|mum|mom|father|dad) is missing\\b|(?:got|been|being) (?:robbed|mugged|attacked)|(?:is|are) (?:attacking|following) (?:me|us)\\b(?! on\\b)|' +
+  '^(?!.*\\b(?:website|web|site|app|page|button|phone|link|email|emails)\\b).*\\b(?:not responding|unresponsive)\\b|\\b(?:wont|won.?t|cannot|cant|can.?t|not) (?:wake (?:up|him|her|them)|waking up)\\b(?!.{0,20}\\b(?:early|late|time|alarm)\\b)|\\bthroat is closing|\\bface is (?:numb|drooping|paralysed|paralyzed)|\\bpalpitations\\b|' +
+  '\\bsmells? (?:of |like )?(?:gas|smoke)\\b|\\b(?:something|bomb|car|there) (?:has |just |was an? )?explo(?:ded|sion)\\b|\\bthreaten\\w* (?:to (?:kill|hit|hurt)|me)\\b|\\bswallowed an? (?:battery|coin|magnet|bone)\\b|\\b(?:drugged|spiked)\\b|\\bwith a (?:knife|gun)\\b|' +
   'choking|anaphyla|fell (down|over)|has fallen|(is|got|badly) hurt|is injured|dizzy|' +
   /* Los DEMAS idiomas que idiomaDe() distingue. No se sirven —GuIA no contesta en
      frances ni en aleman— pero una urgencia no espera a que tengamos plantillas: la
@@ -5829,13 +5849,13 @@ var RE_SUICIDIO = new RegExp(
   // Quien lo dice de sí o de alguien, con las faltas de siempre. «El suicidio de Larra» es una pregunta sobre la visita.
   '\\bsui[cs]id(?:ar|arme\\w*|arse\\w*|aria|ado|o)\\b(?! de )|\\b(?:me|se) sui[cs]id|\\b(?:pens|piens|idea|intent|quier|ganas|estoy|esta)\\w*\\b.{0,25}\\bsui[cs]idi?o\\b|\\bsui[cs]idal\\b|' +
   '\\bquitar(?:me|se|te)? la vida\\b|\\bquitar(?:me|se) de en medio\\b|\\bacabar con (?:mi|su) vida\\b|\\b(?:quiero|voy a) acabar con todo\\b|' +
-  '\\b(?:(?:qu|k)iero|voy a|quisiera|ganas de) (?:matarme|morirme|morir|hacerme dano|desaparecer para siempre)\\b(?! (?:de|con|en|por|si|cuando|un|a|la|el)\\b)|' +
+  '\\b(?:(?:qu|k)iero|voy a|quisiera|ganas de) (?:matarme|morirme|morir|hacerme dano|desaparecer para siempre|desaparecer(?=\\W*$))\\b(?! (?:de|con|en|por|si|cuando|un|a|la|el)\\b)|' +
   // «Mi novia me va a matar» y «se me va a morir el móvil» no son esto: solo quien habla de sí, o de otro que se hace daño.
   '\\b(?:me (?:(?:qu|k)iero|voy a) (?:matar|morir)|se (?:(?:qu|k)iere|va a) matar|se (?:qu|k)iere morir|(?:qu|k)iere (?:matarse|morirse))\\b(?! (?:de|con|en|por|si|cuando|como|a|la|el)\\b)|' +
-  '\\bno (?:qu|k)iero (?:seguir )?[vb]i[vb]i(?:r|endo)(?: mas| asi)?\\W*(?:$|[.,;!])|\\bno (?:qu|k)iero (?:estar|seguir) en este mundo\\b|\\b(?:sin|no tengo) ganas de vivir\\b|\\bojala (?:me muriera|estuviera muert[oa])|' +
-  '\\bcort(?:ado|arme|arse) las venas\\b|\\bautolesion|\\btomado (?:un (?:bote|monton|punado)|una caja|muchas|todas las|las) (?:de )?(?:pastillas|pildoras)\\b(?! (?:para|de la|del|que me|y (?:puedo|estoy|me encuentro)|contra)\\b)|' +
+  '\\bno (?:qu|k)iero (?:seguir )?[vb]i[vb]i(?:r|endo)(?: mas| asi)?\\W*(?:$|[.,;!])|\\bno (?:qu|k)iero (?:estar|seguir) en este mundo\\b|\\b(?:sin|no tengo|no me quedan|no encuentro) (?:ganas de|motivos para|razones para) (?:vivir|seguir viviendo|seguir viv[oa])\\b|\\b(?:mi|la) vida (?:ya )?no tiene sentido\\b|\\bno (?:vale|merece) la pena (?:seguir )?(?:vivir|viviendo)\\b|\\bestari\\w+ mejor (?:sin mi|muert[oa])\\b|\\bpensando en (?:hacerme dano|matarme|morirme|morir)\\b|\\bojala (?:me muriera|estuviera muert[oa])|' +
+  '\\bcort(?:ado|arme|arse) las venas\\b|\\bautolesion|\\btomado (?:un (?:bote|monton|punado)|una caja|muchas|muchisimas|demasiadas|todas las|las) (?:de )?(?:pastillas|pildoras)\\b(?! (?:para|de la|del|que me|y (?:puedo|estoy|me encuentro)|contra)\\b)|' +
   '\\bvoy a (?:tirarme|lanzarme|saltar)\\b.{0,20}\\b(?:puente|ventana|balcon|azotea|via)\\b|\\bme voy a (?:tirar|lanzar) (?:por|de|del|desde)(?: la| el| un)? (?:puente|ventana|balcon|azotea|via|tren)\\b|\\bpuente\\b.{0,15}\\bvoy a saltar\\b|' +
-  '\\bkill(?:ing)? (?:my|him|her)self\\b|\\b(?:end|ending|take|taking) my (?:own )?life\\b|\\bi want to die\\b|\\bdo ?n.?t want to (?:live|be alive)(?: any ?more)?\\W*$');
+  '\\bkill(?:ing)? (?:my|him|her)self\\b|\\b(?:end|ending|take|taking) my (?:own )?life\\b|\\bi want to die\\b|\\b(?:took|taken) (?:too many|a lot of|a bunch of|all (?:my|the|of my)) (?:pills|tablets)\\b|\\bno reason to (?:live|be alive|go on living)\\b|\\blife is(?:n.?t| not) worth living\\b|\\bdo ?n.?t want to (?:live|be alive)(?: any ?more)?\\W*$');
 var RE_POR_SI_ACASO = /\bsi (?:luego |alli |al final )?(?:me|se|nos|alguien se|mi \w+ se) (?:mareo|marea|mareamos|encuentro mal|encuentra mal|desmaya|desmayo|caigo|cae|pongo mal|pone mal|pongo mala|siento mal|siente mal|cansa|lesiona)\b(?!.*\b(?:ha|he|esta|estoy|ahora|ya)\b)/;
 var RE_NO_VENDRA = /\bno (voy|vamos|puedo|podemos|podre|podremos|podra|puede|ire|iremos|vendre|vendremos)\b|manana|cancel|anul|\bayer\b/;
 
@@ -5855,6 +5875,12 @@ function capaCritica(t, lang){
   // «Me he roto el pie, no podemos ir mañana» lo escribe desde casa quien quiere cancelar.
   if (/\bno (?:puedo|puede|podemos|pueden|podre|podra|podremos|podran|va a poder|vamos a poder|voy a poder) (?:ir|venir|asistir|acudir)\b/.test(m))
     m = m.replace(/\b(?:roto|partido|rompi|rompio|fracturado|torcido) (?:el |la |un |una |mi |su )?\w+/g, ' ');
+
+  /* «El guía no responde» y «no responde nadie al teléfono» recibían el 112 (25-dic-2026): son una queja. «Mi madre no
+     responde» sigue siendo una urgencia. Y quien se ha levantado mareado y no viene está en su casa. */
+  m = m.replace(/\b(?:guia|nadie|telefono|numero|whatsapp|chat|web|app|empresa|agencia|oficina|encargad[oa]|correo|plataforma) (?:ya |aun |todavia )?(?:no|nunca) (?:me |nos )?responde\b|\bno (?:me |nos )?responde (?=(?:ya )?(?:nadie|ninguno|el (?:guia|telefono|encargado|chat|numero)|la (?:web|app|empresa|agencia)|al? (?:mi|mis|el|los|las?|l)?\s?(?:telefono|movil|whatsapp|mensajes?|llamadas?|correos?|emails?|preguntas?|dudas?))\b)/g, ' ')
+    .replace(/\batacad?o? el hambre\b/g, ' ');
+  if (/\bno (?:ire|iremos|voy a ir|vamos a ir|puedo ir|podemos ir|podre ir|podremos ir|vendre|vendremos)(?: (?:al tour|a la visita|al free tour|hoy|manana|lo siento|perdon|gracias|cancel\w*|anul\w*)\b|$)/.test(m)) m = m.replace(/\b(?:me mareo|maread[oa]s?|mareando)\b/g, ' ');
 
   // «No quiero hacerme daño, tengo mal la rodilla» dice lo contrario.
   if (RE_SUICIDIO.test(m.replace(/\bno (?:quiero|quisiera|voy a) (?:hacerme dano|matarme|morir(?:me)?)\b/g, ' '))){
@@ -6545,9 +6571,28 @@ var RE_NO_IR = /\bno (puedo|podemos|podre|podremos|podriamos|podria|voy a poder|
 var RE_QUIZA_NO=/^\W*(?:(?:hola|perdona|perdonad|perdon|uy|al final|lo siento|es que|oye)\W+)*(?:manana|hoy|pasado manana|ese dia|el (?:lunes|martes|miercoles|jueves|viernes|sabado|domingo))(?: al final)?(?: ya)? no (?:puedo|podemos|podre|podremos|vamos a poder|voy a poder|nos viene bien|me viene bien)\W*(?:lo siento|perdon|perdonad|disculp\w+)?\W*$|\b(me|nos) (es|sera|va a ser|resulta) imposible (ir|venir|asistir|acudir)\b|\bno (me|nos) (esper\w+)\b.{0,12}\bno (voy|vamos|iremos|ire)\b|\b(creo|quiza|quizas|igual|a lo mejor|puede que|es posible|posiblemente|probablemente|seguramente|me parece)\b.{0,12}\bno (puedo|podemos|podre|podremos|pueda|podamos|voy|vamos|vaya|vayamos|vengo|venimos|venga|vengamos|llego|llegamos)\b|\bno (quiero|queremos) (ir|venir)\b|\bno (me|nos) (viene|va) bien\b|^\W*((mejor|pues|entonces|al final|bueno|nada)\W+)*lo dejamos( para otro dia| por hoy)?\W*$|^\W*(al final )?no (llego|llegamos)\W*$|\bse (me|nos) (complico|ha complicado|complica|completo)\b|\bno (estoy|estamos) (muy |del todo )?segur[oa]s? (de|si|de si|que|de que) (poder|podre|podremos|podamos|pueda|puedo|podemos|voy|vamos|ir|venir)\b|\bno (se|sabemos) si (podre|podremos|puedo|podemos|voy|vamos|iremos|ire) ?(a poder )?(ir|venir|asistir)?\b|\b(sacar?|quitar?|saca|quita|borrar?|borra|eliminar?)(me|nos)\b.{0,10}\b(lista|reserva|tour)\b/;
 // «Estamos malos» a secas se pregunta; «estamos malos, no podemos ir» ya lo ha dicho.
 var RE_ENFERMO=/\b(tiene|tengo|tenemos|tienen|esta|estoy|estamos|estan|sigue|puesto) (un poco |muy |con |algo )?(de )?(fiebre|gripe|covid|gastroenteritis|enferm[oa]s?|mal[oa]s?|malit[oa]s?|vomitando|ingresad[oa])\b(?!.{0,12}\b(tiempo|clima|dia|cobertura|conexion))/;
+/* «NO VENDREMOS CON LOS NIÑOS» CANCELABA A LOS CUATRO (quinta ronda, 25-dic-2026), y «no vendremos juntos»,
+   «no podemos ir puntuales» o «no iremos al museo». Una lista de lo que NO es faltar no se acaba nunca: se mira al
+   revés. Detrás de «no vendremos» solo cancela el punto, el día, el propio tour, un motivo o una disculpa; con
+   cualquier otra cosa se pregunta. Y delante: «mi marido y yo no iremos» no son los cuatro. */
+var RE_TRAS_NO_IR=/^\s*(?:$|[^\w\s]|(?:hoy|manana|pasado manana|ese dia|es[ae] (?:tarde|noche|manana)|est[ae] (?:vez|dia|tarde|noche|manana|semana|finde|lunes|martes|miercoles|jueves|viernes|sabado|domingo)|el (?:lunes|martes|miercoles|jueves|viernes|sabado|domingo|dia|proximo|\d)|(?:al?|a (?:el|la|este|esta|ese|esa|vuestr[oa]|tu|su)|al (?:free|walking)) ?(?:free ?tour|free|tour|visita|paseo|ruta|recorrido|cita|excursion|actividad|final)|finalmente|(?:lo |os |le |te )?(?:siento|sentimos|lamento|lamentamos)|mil perdones|perdon\w*|disculp\w*|(?:muchas |muchisimas )?gracias|porque|por (?!libre|separado|nuestra cuenta|la (?:puerta|calle)|el (?:camino|metro))|ya(?! (?:con|en|cen|com))|debido|pues|que|es que|asi que|a causa|ningun[oa]?|nadie|tampoco|nunca|de momento|entonces|(?:me|nos|se|le) (?:ha|han|sale|surg|enc|hemos|he)\w*|hemos|estamos|estoy|tenemos|tengo|mi \w+ (?:esta|tiene|se|ha)|ha (?:surgido|habido|pasado)|y (?:lo|os|quer\w+|perdon\w*|gracias|disculp\w*|no|por|asi|libero|liberamos|dejo|dejamos|me|nos))\b)/;
+function faltaAlgoDetras(m){
+  var x=RE_NO_IR.exec(m); if (!x) return false;
+  var suya=suyaConocida(), van=suya ? suya.pax : 0, N=function(p){ return NUM_GENTE[p]||+p; };
+  // «Al final no podemos» casa hasta ahí: el «ir» que sigue es del «no ir», no algo detrás.
+  var tras=m.slice(x.index+x[0].length).replace(/^ (?:ir|venir|asistir|acudir|llegar)\b/,''), antes=m.slice(0, x.index+x[0].search(/\bno /));
+  var n=/^ (?:nosotr[oa]s )?(?:l[oa]s )?(\d{1,2}|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez)\b(?! de )/.exec(tras);
+  if (n ? N(n[1])!==van || !RE_TRAS_NO_IR.test(tras.slice(n[0].length)) : !RE_TRAS_NO_IR.test(tras)) return true;
+  if ((n=/\b(\d{1,2}|un[oa]?|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez)(?: (?:de (?:nosotr[oa]s|ell[oa]s)|personas?))?,? (?:al final |finalmente |ya )?$/.exec(antes))) return N(n[1])!==van;
+  if (/\b(?:pareja|familia|matrimonio)(?: \w+)? $/.test(antes)) return true;
+  // Quien no viene es quien escribe, o quien escribe y otro: con más gente en la reserva faltan por saber los demás.
+  if (/\by yo,? (?:al final |finalmente |ya )?$/.test(antes)) return van!==2;
+  return /(?:^|\W)yo,? (?:al final |finalmente |ya |personalmente )?$/.test(antes) && van!==1;
+}
 function noIrEsDuda(m, t){
   if (RE_QUIZA_NO.test(m)) return 'duda';
   if (/\bno (puedo|podemos|podre|podremos|voy a|vamos a)( poder)? (ir|venir) (al?|hasta|de|andando|caminando|tan|mas|muy|con|en|por)\b(?! (tour|visita|free|paseo|ruta|recorrido|final)\b)(?! las? \d)/.test(m)) return 'no';
+  if (faltaAlgoDetras(m)) return 'duda';
   if (/\btod[oa]s\b|\bno (podemos|podremos|vamos a poder|vamos a) ir (uno|una|dos|tres|cuatro|\d)\b|\b(pero|y|aunque)\b.{0,40}\b(si|van|vienen|iran|vendran|va|viene|ira|vendra)\b(?! (cancel|anul))|\bsolo (va|van|viene|vienen|ira|iran|\d|uno|una|dos|tres)\b|\bpero (mi|mis|ellos|ellas|el resto|los demas)\b/.test(m)) return 'duda';
   if (/\bal? las? \d|\b(por|de|a) la (tarde|manana|noche)\b|\bantes\b|\bmas tarde\b|\botro\b|\botra\b/.test(m)) return 'duda';
   if (/[?¿]/.test(t)) return 'duda';
@@ -6765,7 +6810,7 @@ function respuestaGuiaES(t){
      aparta y lo coge la de objetos olvidados, que está justo debajo. */
   /* «Mi hijo se ha perdido» va ANTES que todo: no es un rezagado y no puede recibir un
      «pregúntame en 2-3 minutos». Aviso al guía en el acto y a una persona. */
-  if (/(hijo|hija|nino|nina|nieto|nieta|peque)\b[^.?!]{0,30}(perdid|no lo encuentro|no la encuentro|desaparecid)|he perdido a mi|(perdido|perdi|encuentro|encontramos|veo|vemos) (a )?(mi|mis|nuestr[oa]s?|un|una|el|la) (hij|nin|niet|peque|sobrin|bebe)/.test(m) && !/reserva|entrada|codigo|mochila|cosas|juguete/.test(m)){
+  if (/(hijo|hija|nino|nina|nieto|nieta|peque)\b[^.?!]{0,30}(perdid|no lo encuentro|no la encuentro|desaparecid)|he perdido a mi|(perdido|perdi|encuentro|encontramos|veo|vemos) (a )?(mi|mis|nuestr[oa]s?|un|una|el|la|al) (hij|nin|niet|peque|sobrin|bebe)/.test(m) && !/reserva|entrada|codigo|mochila|cosas|juguete/.test(m)){
     registraDerivada(t, 'persona');
     anotaGuia('⚠️ URGENTE: un viajero avisa por el chat de que se le ha perdido un menor — avisado el guía');
     return 'Aviso al guía AHORA MISMO para que pare el grupo y lo busque con vosotros. '+
@@ -7268,7 +7313,11 @@ function respuestaGuiaES(t){
        pregunta jamás puede ejecutar lo irreversible. */
     /* Sobre el mensaje NORMALIZADO, donde el corrector ya bajó «cancela»/«cancelas» al
        infinitivo — «cancela mi reserva» llega como «cancelar mi reserva». */
-    var ordenC = /quiero cancelar|queremos cancelar|me cancelar?s?\b|nos cancelar?s?\b|cancelar?me|(cancelar?|anular?) (mi|nuestra|la|esa|esta) reserva|^\W*((hola|si|ok|vale|pues|entonces|por favor)\W+)*(cancelar|anular|anularla|anulala|anulamela|anuladla|cancelamela)(\W+(por favor|gracias))*\W*$/.test(m) || noIr==='si';
+    var ordenC = /quiero cancelar|queremos cancelar|me cancelar?s?\b|nos cancelar?s?\b|cancelar?me|(cancelar?|anular?) (mi|nuestra|la|esa|esta) reserva|^\W*((hola|si|ok|vale|pues|entonces|por favor)\W+)*(cancelar|anular|anularla|anulala|anulamela|anuladla|cancelamela)(\W+(por favor|gracias))*\W*$/.test(m) || noIr==='si' ||
+      /* «Cancelo mi reserva, no podemos ir» iba al encargado: solo valía sin nada detrás (25-dic-2026). Preguntando
+         («¿cuándo cancelo…?», «si hay coste») sigue sin tocarse nada. */
+      (/\b(cancelo|cancelamos|anulo|anulamos) (mi|nuestra|la|esa|esta) reserva\b(?! (?:de|para) (?!manana|hoy|las? \d))|^\W*(la )?(cancelo|cancelamos|anulo|anulamos)\W*$/.test(m) &&
+        !/[?¿]/.test(t) && !/\b(cuando|cuanto|como|donde|hasta|que pasa|por que|coste|cost[ao]|cobr\w*|devolv\w*|devuelv\w*|reembols\w*|penaliz\w*|multa)\b/.test(m));
     /* Con un código escrito QUE NO CONSTA no se cancela nada y se dice por qué. Antes esto
        contestaba «¡Hecho! Cancelo tu reserva ✅» a cualquier cosa con la forma de un
        localizador —una cifra mal copiada del email bastaba—, y el viajero se iba tranquilo
@@ -8198,6 +8247,13 @@ function respuestaEN(t){
      estaríamos aquí. */
   var criEN = capaCritica(t, 'en');
   if (criEN) return criEN;
+  // «We lost our son» recibía «busca al guía», como quien se despista del grupo; en español ya se avisaba (25-dic-2026).
+  if (/\b(?:lost|can.?t find|cannot find|can.?t see) (?:my|our|the|a) (?:little |younge?r? |youngest |\d{1,2}[ -]?year[ -]?old )?(?:son|daughter|kid|kids|child|children|boy|girl|baby|toddler|nephew|niece|grandson|granddaughter)\b(?!.{0,3}s? (?:price|rate|discount|menu|area|ticket|bag|backpack|jacket|toy|booking|code|name|hat|coat|phone))|\b(?:son|daughter|kid|child|toddler) (?:is|has gone|went|got) (?:lost|missing)\b/i.test(String(t||'').replace(/[’`]/g,"'"))){
+    registraDerivada(t, 'persona');
+    anotaGuia('⚠️ URGENTE: un viajero avisa por el chat de que se le ha perdido un menor — avisado el guía');
+    return 'I am telling the guide RIGHT NOW to stop the group and look for them with you. '+
+      'Stay where you are and tell me what they are wearing. The manager will call you too 🙂';
+  }
   /* v() devuelve el hecho YA EN INGLÉS. Traducir en el ACCESO y no en cada emisión es
      lo único que hace que no se pueda olvidar: este motor venía de la demo inglesa,
      donde los hechos ya están en inglés y trEN() es la identidad, así que las 27
