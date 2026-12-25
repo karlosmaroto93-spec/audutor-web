@@ -4800,7 +4800,47 @@ function sizeDelMensaje(m){
    personas más» NO es «somos 2» — leerlo como absoluto encogería el grupo que crecía.
    El inglés se mira sobre el texto original: «fewer» llega mapeado a «pocas». */
 var RE_CANCELA_N=/\b(?:cancelar?|cancel[eo]s?|cancelas|anular?|quitar?|quitas|borrar?)(?:me|nos)? (?:a |las? |los |solo |a solo )*(\d{1,2}|una|un|uno|dos|tres|cuatro|cinco|seis)(?: (?:de l[oa]s|de nosotr[oa]s|personas?|plazas?|sitios?|entradas?)\b|\W*$)/;
+/* «AL FINAL SOMOS 2 ADULTOS Y 3 NIÑOS» SON CINCO (25-dic-2026). Se quedaba con el primer número, encogía la
+   reserva a dos y decía «¡Hecho!»: el guía esperaba a menos gente de la que llegaba. Se suman los grupos; con
+   todos con su nombre se guarda además quién es niño, que en el dinero no cuenta. */
+var NUM_GENTE={una:1,un:1,uno:1,mi:1,dos:2,tres:3,cuatro:4,cinco:5,seis:6,siete:7,ocho:8,nueve:9,diez:10};
+var RE_N_GENTE='(?:\\d{1,2}|una?|uno|mi|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez)';
+var RE_IR_GENTE='\\b(?:somos|seremos|vamos|iremos|venimos|vendremos) (?:a (?:ser|ir|venir) )?(?:solo )?(?:l[oa]s )?';
+function sumaDelGrupo(m){
+  var N='(?:(?:mis|los|las|nuestr[oa]s) )?'+RE_N_GENTE, G='(?:adult[oa]s?|mayores|nin[oa]s?|peques?|bebes?|menores|hij[oa]s?|adolescentes?)';
+  var x=new RegExp(RE_IR_GENTE+'((?:'+N+'(?: '+G+')?(?:,? y |, ?| mas | con ))+'+N+' '+G+')\\b').exec(m);
+  if (!x) return null;
+  var partes=(x[1].match(new RegExp('\\b'+RE_N_GENTE+'\\b(?: '+G+'\\b)?','g'))||[]).map(function(p){ var y=p.split(' '); return {n:NUM_GENTE[y[0]]||+y[0], g:y[1]||''}; });
+  var suma=partes.reduce(function(a,p){ return a+p.n; },0);
+  // «Somos 3, 1 adulto y 2 niños»: el primero ya es el total. «Somos 5 con 2 niños» no se sabe si los incluye.
+  if (!partes[0].g && partes.length>2 && partes[0].n*2===suma){ suma=partes[0].n; partes.shift(); }
+  else if (!partes[0].g && !new RegExp('^'+RE_N_GENTE+' (?:y|mas) ').test(x[1])) return {duda:true};
+  var de={adultos:0,ninos:0,bebes:0}, claro=partes.every(function(p){
+    var k=/^(adult|mayor)/.test(p.g)?'adultos':/^bebe/.test(p.g)?'bebes':/^(nin|peque|menor)/.test(p.g)?'ninos':'';   // un hijo puede ser adulto
+    if (k) de[k]+=p.n;
+    return !!k;
+  });
+  return {abs:suma, de:claro && de.ninos+de.bebes ? de : null};
+}
+/* Parejas, «3 o 4», «4 más el perro» y «2 y mi marido» no dicen cuántas personas son: se pregunta, no se adivina. */
+var RE_GENTE_EN_DUDA=new RegExp(RE_IR_GENTE+RE_N_GENTE+' (?:(?:parejas?|matrimonios?|familias?|grupos?)\\b|o '+RE_N_GENTE+'\\b|mas (?:el|la|los|las|mi|mis|un|una)\\b|(?:(?:adult[oa]s?|mayores|personas?|nin[oa]s?) )?(?:y|con|mas) (?:mis?|una?|el|la|l[oa]s|otr[oa]s?|'+RE_N_GENTE+') (?!poco|rato|minut|hora|dia|carrito|silla|cochecito|maleta|mochila|perr|mascota|gato)\\w+)');
 function paxCambioDe(m, t){
+  var cambio=cambioDicho(m, t);
+  if (!cambio){
+    // «Somos 2 adultos y 3 niños», sin «al final»: es un cambio si no sois los de la reserva.
+    var dicha=sumaDelGrupo(m), suyaD=suyaConocida();
+    return dicha && dicha.abs && suyaD && dicha.abs!==suyaD.pax && !/[?¿]/.test(t) &&
+      (/\b(cambi|modific|corrig|corregir|actualiz)/.test(m) || new RegExp('^\\W*(?:(?:hola|si|ok|vale|perdon|perdona|buenas|pues|que)\\W+)*'+RE_IR_GENTE.slice(2)+'[^.;]*$').test(m) && m.split(' ').length<=12) ? dicha : null;
+  }
+  var de=/\b(?:somos|seremos|vamos|iremos|venimos|vendremos) (?:una? )(?:familia|grupo) de (\d{1,2}|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez)\b(?! (?:o|y|mas)\b)/.exec(m);
+  if (de) return {abs:NUM_GENTE[de[1]]||+de[1]};
+  var suma=sumaDelGrupo(m);
+  if (suma) return suma.duda ? null : suma;
+  return RE_GENTE_EN_DUDA.test(m) ? null : cambio;
+}
+/** Dice que cambian de número, y el número no está claro. */
+function genteEnDuda(m, t){ return !!cambioDicho(m, t) && !paxCambioDe(m, t); }
+function cambioDicho(m, t){
   var pal={una:1,un:1,uno:1,dos:2,tres:3,cuatro:4,cinco:5,seis:6,siete:7,ocho:8,nueve:9,diez:10,one:1,two:2,three:3,four:4};
   var N=function(x){ return pal[x]||parseInt(x,10); };
   var x;
@@ -4961,6 +5001,22 @@ function fechaObjetivo(m, t){
    cae más allá del calendario, o {horas, idx, iso}. Si este tour no tiene NINGUNA salida en
    todo el calendario no se sabe nada, y no se afirma que ese día no haya. */
 var DIAS_SEM_TXT=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+// «¿Tenéis en francés?» → «El tour es en español»: hay que decirle que en francés no.
+// Sobre lo escrito: el corrector cambia «catalán» por otra palabra.
+function idiomaQueNoHay(t){
+  var m=sinTildes(String(t||'')).toLowerCase(), pide=/\b(ingles|frances|aleman|italiano|portugues|espanol|castellano|catalan)\b/.exec(m), id=kb('idiomas'), hay=sinTildes(id||'').toLowerCase();
+  if (!pide || !id || hay.indexOf(pide[1])>=0 || (/espanol|castellano/.test(pide[1]) && /espanol|castellano/.test(hay))) return null;
+  return 'En '+{ingles:'inglés',frances:'francés',aleman:'alemán',italiano:'italiano',portugues:'portugués',espanol:'español',castellano:'castellano',catalan:'catalán'}[pide[1]]+' no me consta: lo que tengo es que el tour es en '+sinPuntoFinal(id)+'.';
+}
+// «El 31 de junio» no está en ningún calendario, y el 29 de febrero, solo en los bisiestos (25-dic-2026).
+function diaQueNoExiste(m){
+  var x=/\b(\d{1,2}) de (enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre)\b/.exec(m);
+  if (!x) return null;
+  var hoy=S.agendaBase || new Date().toISOString().slice(0,10), mes=MESES[x[2]];
+  var anio=+hoy.slice(0,4) + (mes<+hoy.slice(5,7) ? 1 : 0);
+  if (+x[1]>=1 && +x[1]<=new Date(Date.UTC(anio, mes, 0)).getUTCDate()) return null;
+  return 'El '+x[0]+(+x[1]===29 ? ' de '+anio : '')+' no existe en el calendario. ¿Qué día querías decir? 🙂';
+}
 function horarioDelDia(m, t){
   var tl=String(t||'').toLowerCase();
   var f = (/\bhoy\b|esta (tarde|noche)/.test(m) || /\b(today|tonight)\b/.test(tl)) ? {idx:0} : fechaObjetivo(m, t);
@@ -5628,8 +5684,9 @@ var RE_URGENCIA = new RegExp(
      cualquiera— no casaba. Un adverbio en medio no puede decidir si alguien recibe el
      numero de emergencias. */
   // «Me caí» es como lo dice media América; solo estaba «se ha caído» (22-dic-2026).
-  '^(?:hola )?(?:por favor )?(?:necesit(?:o|amos) )?ayuda urgente(?: por favor)?$|\\bme (?:he )?cai(?:do)?\\b(?! de la (?:lista|cama|reserva))|\\bse (?:me |nos )?cayo (?:mi|un|una|en|al|por)\\b(?! (?:movil|telefono|celular|pantalla|web|app))|' +
-  'ambulancia|urgencia medica|desmay|infarto|duele[^.]{0,15}pecho|se ha caido\\b(?! (?:del plan|de la (?:lista|reserva))\\b)|herid[oa]\\b|' +
+  // Y quien se acaba de caer no escribe bien: «me e caido», «m e caido», «sa caido» (25-dic-2026).
+  '^(?:hola )?(?:por favor )?(?:necesit(?:o|amos) )?ayuda urgente(?: por favor)?$|\\bme? ?(?:h?e )?cai(?:do)?\\b(?! de la (?:lista|cama|reserva))|\\bse (?:me |nos )?cayo (?:mi|un|una|en|al|por)\\b(?! (?:movil|telefono|celular|pantalla|web|app))|' +
+  'ambulancia|urgencia medica|desmay|infarto|duele[^.]{0,15}pecho|\\bs(?:e )?h?a caido\\b(?! (?:(?:del plan|de la (?:lista|reserva))|(?:(?:la|el|mi|vuestra|tu) )?(?:pagina|web|app|aplicacion|reserva|movil|telefono|celular|internet|wifi|conexion|sistema|pantalla|enlace))\\b)|herid[oa]\\b|' +
   'torcido el tobillo|no puede respirar|no respira|convulsion|me mareo|marea(d[oa]|ndo)|lipotimia|' +
   /* La mitad espanola se habia quedado CORTA frente a la inglesa, y eso es peor que un
      hueco: «Creo que a mi padre le esta dando un ataque al corazon» no casaba aqui, caia
@@ -5718,6 +5775,9 @@ var RE_SERVICIO_ASEO = /\bservicios?\b(?!\s+(?:de|para)\b)/;
 /* «Me encuentro mal, tengo que irme» recibía cómo marcharse antes (22-dic-2026). Quien lo dice para
    avisar de que no irá está en su casa: eso es una cancelación, no una urgencia en la calle. */
 var RE_MALESTAR = /\b(me|se) (encuentr[oa]|sient[oe]) (muy |bastante |un poco |algo |fatal|mal)|\b(me|le) duele (mucho|muchisimo|un monton|horrores)\b(?!.*\b(puedo|podre|hay|es)\b)|\b(estoy|esta) vomitando\b/;
+/* «Quiero suicidarme» recibía «avisa al guía, está a tu lado», como un tobillo torcido (25-dic-2026). El 024 se
+   nombra como de España, sin mirar dónde está la empresa: el viajero puede escribir desde cualquier sitio. */
+var RE_SUICIDIO = /suicid|quitarme la vida|\b(?:quiero|voy a) matarme\b|no quiero (?:seguir )?vivi(?:r|endo)\b(?! (?:aqui|en|la|el|esa|esta|otra))|\bme quiero morir$/;
 var RE_POR_SI_ACASO = /\bsi (?:luego |alli |al final )?(?:me|se|nos|alguien se|mi \w+ se) (?:mareo|marea|mareamos|encuentro mal|encuentra mal|desmaya|desmayo|caigo|cae|pongo mal|pone mal|pongo mala|siento mal|siente mal|cansa|lesiona)\b(?!.*\b(?:ha|he|esta|estoy|ahora|ya)\b)/;
 var RE_NO_VENDRA = /\bno (voy|vamos|puedo|podemos|podre|podremos|podra|puede|ire|iremos|vendre|vendremos)\b|manana|cancel|anul|\bayer\b/;
 
@@ -5737,6 +5797,16 @@ function capaCritica(t, lang){
   // «Me he roto el pie, no podemos ir mañana» lo escribe desde casa quien quiere cancelar.
   if (/\bno (?:puedo|puede|podemos|pueden|podre|podra|podremos|podran|va a poder|vamos a poder|voy a poder) (?:ir|venir|asistir|acudir)\b/.test(m))
     m = m.replace(/\b(?:roto|partido|rompi|rompio|fracturado|torcido) (?:el |la |un |una |mi |su )?\w+/g, ' ');
+
+  if (RE_SUICIDIO.test(m)){
+    registraDerivada(t, 'urgencia');
+    anotaGuia('⚠️ URGENTE: posible emergencia avisada por el chat');   // sin decir cuál: la nota la ve también el guía
+    var sES = 'Siento mucho que estés pasando por esto. Habla ahora con alguien, por favor: si hay peligro, llama YA al '+emer+'. '+
+              'En España también está el 024, gratis y a cualquier hora. Acabo de avisar al equipo para que lo lea una persona.';
+    var sEN = 'I am so sorry you are going through this. Please talk to someone now: if there is any danger, call '+emer+' right away. '+
+              'In Spain you can also call 024, free and at any time. I have just alerted the team so a person reads this.';
+    return xx ? sEN+'\n\n'+sES : (es ? sES : sEN);
+  }
 
   if (RE_URGENCIA.test(m) || (RE_MALESTAR.test(m) && !RE_NO_VENDRA.test(m))){
     registraDerivada(t, 'urgencia');
@@ -6297,11 +6367,13 @@ function respuestaDeSuReserva(t, m){
   var cuantos=/\b(cuant[oa]s|para cuant[oa]s) (personas )?(somos|eramos|estamos|vamos|hay|tengo|es|era|puse|reserva)\b.{0,16}\b(reserva|apuntad\w+|apuntar|lista)\b/.test(m);
   cuantos=cuantos || /^\W*(y |entonces |ahora )*cuant[oa]s (somos|estamos|eramos|vamos)( (ahora|al final|en total|apuntad[oa]s|entonces))*\W*$/.test(m) || /\b(para|por) cuant[oa]s( personas)? (esta|es|era|tengo|tenemos|hice|hicimos|puse|reserve)\b|\bcuantas (plazas|personas) (tengo|tenemos|reserve|puse|reservamos)\b/.test(m);
   dia=dia || /\b(cuando|que dia|a que hora) (es|era) lo (que|mio|nuestro)\b/.test(m);
+  // «Mi reserva, ¿a qué hora es?» y «¿a qué hora tengo la reserva?» recibían el horario entero (25-dic-2026).
+  dia=dia || (!!sus && /\b(mi|nuestra|tengo|tenemos) (una |la )?reserva\b.{0,24}\b(a (que|q) hora|(que|q) (dia|hora)|cuando) (es|era|sera|empieza|empezamos|tengo|tenemos|quedamos|salimos|sale|toca)\b|\ba (que|q) hora (tengo|tenemos) (la reserva|el tour|la visita)\b/.test(m) && !/acab|termin|cancel|cambi/.test(m));
   // «Mañana ¿a qué hora hay que estar?» decía «llega 10 minutos antes», sin decir de qué hora.
   dia=dia || (!!sus && /\ba que hora (hay que|tengo que|tenemos que|debo|debemos|me toca|nos toca) ?(estar|ir|llegar|presentar\w*)?\b/.test(m));
   // «¿A qué hora era?», sin decir de qué: de la suya, no el horario de siempre (24-dic-2026).
   dia=dia || (!!sus && /^\W*((y|hola|buenas|perdona|oye|entonces)\W+)*(a que hora|cuando|que dia)( y (a que hora|que dia))? (es|era|quedamos|empieza|empezamos)( (el tour|la visita))?\W*$/.test(m));
-  tiene=tiene || /\b(ha|han) (llegado|entrado|quedado)\b.{0,12}\b(reserva|plaza)\b/.test(m) || /\b(no se|quiero saber|queria saber|quisiera saber) si\b.{0,20}\b(esta|quedo|ha quedado|se ha|la tengo|lo tengo)\b.{0,12}\b(hech[oa]|confirmad[oa]|guardad[oa]|bien|apuntad[oa]|registrad[oa]|reservad[oa])\b/.test(m) || /\b(misma hora|mismo (sitio|lugar|punto))\b/.test(m) && !!sus && !/cambi|otra|acab|termin/.test(m);
+  tiene=tiene || /\b(ha|han) (llegado|entrado|quedado)\b.{0,12}\b(reserva|plaza)\b/.test(m) || /\b(no se|quiero saber|queria saber|quisiera saber) si\b.{0,20}\b(esta|quedo|ha quedado|se ha|la tengo|lo tengo)\b.{0,12}\b(hech[oa]|confirmad[oa]|guardad[oa]|bien|apuntad[oa]|registrad[oa]|reservad[oa])\b/.test(m) || /\b(misma hora|mismo (sitio|lugar|punto))\b/.test(m) && !!sus && !/cambi|otra|acab|termin|\bpas(ar|a|o|amos|emos|adme|ame)|\bmov|\bmuev/.test(m);
   tiene=tiene && !/\bcuanto\b/.test(m);
   /* No le ha llegado el correo, pero la reserva está hecha: enseñársela es la respuesta. */
   tiene=tiene || (!!sus && /\bno (me|nos) (ha |han )?(llego|llegado|llega|mandado|enviado|mandaron|enviaron)\b(?! a )|\bno (he|hemos) recibido\b/.test(m) && /\b(nada|correo|correos|email|mail|confirmacion|mensaje|reserva|codigo)\b/.test(m) && !/factura|devol|dinero|reembols|enlace|link/.test(m));
@@ -6444,6 +6516,9 @@ function cancelaConPega(m, t){
   /* «Si no llegamos, cancelad la reserva» la cancelaba en el acto (24-dic-2026): es para luego. «Sí,
      cancélala» no: lleva tilde o coma. */
   if (/(^|[^a-záéíóúñ])si (?!(puedes|podeis|pueden|es posible|no es (mucha )?molestia|no te importa|no os importa)\b)(al final |ves que |veis que |no |me |nos |se |el |la |yo )*[a-zñáéíóú]{3,}/.test(tl.replace(/^\W*(si|sí)\s*[,.!]/,'')) && !/^\W*si (por favor |porfa )?(cancel|anul|quier|quer|eso|gracias)/.test(m)) return 'duda';
+  /* QUIEN SE DESDICE EN LA MISMA FRASE NO HA PEDIDO NADA (25-dic-2026). «¿Quiero cancelar? No, para nada» y
+     «quiero cancelar, bueno no, déjalo» cancelaban la reserva. «Cancela, no podemos ir» sigue cancelando. */
+  if (/\b(cancel|anul)\w*[\s\S]*(\bni (loc[oa]|hablar|de broma|en broma)\b|\bbroma\b|\bd[eé]j[ae]l[oa]\b|\bolv[ií]d[ae](l[oa])?\b|\bno[,.!]* (perd[oóona]+n?|para nada|mejor|mejor no|hombre|mujer|solo|s[oó]lo|voy segur\w*)(?![a-záéíóúñ])|\b(bueno|espera|ah|uy|ay|digo|perd[oó]n|mejor|pensándolo),? (que )?no\b(?! (puedo|podemos|podr|voy|vamos|llego|llegamos))|[?.,!…]\s*no+\s*([,.!]|$|no\b)|\b(never ?mind|just kidding|no way|forget it|actually no)\b)/.test(tl)) return 'duda';
   var suya=suyaConocida(), x;
   if (/\b(cancel\w*|anul\w*|quit\w*)( \w+){0,3} (a|para|de) (mi|mis|un|una|uno|otro|otra|\d|dos|tres|cuatro|solo) ?(?!reserva)/.test(m) ||
       /\b(quiere|quieren) (cancel|anul)/.test(m) || /\b(solo si|pero si|salvo que|a no ser que|si llueve)\b/.test(m) ||
@@ -6696,9 +6771,13 @@ function respuestaGuiaES(t){
      ✅ en el manifiesto y avisaba al guia de que esa persona viene — justo lo contrario
      de lo que acababa de decir. No deja un hueco: deja un dato FALSO, y encima uno que
      el operador no tiene forma de sospechar hasta que cuenta cabezas en la plaza. */
+  if (suyaConocida() && canalConIdentidad() && !/[?¿]/.test(t) && genteEnDuda(m, t))
+    return '¿Cuántos sois en total? Dímelo con un número y lo cambio aquí 🙂';
   if ((/\bconfirmo\b|(?:^|[,.;:¡!]\s*)si voy(?=\s|[,.;:]|$)|alli estare|ahi estare|cuenta conmigo|contad conmigo/.test(m) ||
        ((RE_VIENE.test(m) || diceQueSi(m)) && !paxCambioDe(m,t)))
       && !/no se si|no estoy segur|creo que no|puede que no|a lo mejor|quiza|todavia no|aun no|depende/.test(m)
+      // «Seguramente vamos, te confirmo luego» quedaba confirmado, y todavía no lo sabía (25-dic-2026).
+      && !/\b(te|os) (lo )?confirmo (luego|manana|mas tarde|despues|en un rato|esta (tarde|noche)|cuando|si)\b|\b(luego|manana|despues|mas tarde|en un rato|esta (tarde|noche)) (te|os) (lo )?confirmo\b/.test(m)
       && m.indexOf('?')===-1 && m.indexOf('¿')===-1){
     var partes=[], suC=suyaConocida();
     // A quien tiene reserva se le dice la suya: «te esperamos: todos los días a las 10:00» no confirma nada (22-dic-2026).
@@ -6726,7 +6805,7 @@ function respuestaGuiaES(t){
   if (/\bhoy\b/.test(m) && /\b(sale|salis|salimos|se hace|haceis|hay (tour|tours|salida|salidas|visita|free tour)|funciona|opera|operais)\b/.test(m)
       && !/lluv|llue[vb]|llov|diluv|tiempo|tormenta|calor|plaza|sitio|hueco|llen|complet|cancel|anul|\btarde\b|retras|donde|punto|precio|cuanto|cuesta|acaba|termina|que hora/.test(m)
       && !hablaDeOtroDia(m)){
-    var rHoy=respuestaDeHoy('es');
+    var rHoy=idiomaQueNoHay(t) || respuestaDeHoy('es');
     if (rHoy) return rHoy;
   }
   // Próximo tour: se CALCULA de la agenda de verdad (hoy = S.agenda[S.agDia]).
@@ -7276,11 +7355,13 @@ function respuestaGuiaES(t){
     if (S.canalIdentificado === false && !preguntaB) return gestionSinIdentificar(t,'es',kb('cambios'));
     var codB = (S.canalIdentificado === false || preguntaB) ? null
       : (codEscrito(t) || S.codConocido);
+    // «Quiero cambiar al 31 de abril» recibía «¿qué cambiamos?» una y otra vez.
+    if (codB && diaQueNoExiste(m)) return diaQueNoExiste(m);
     if (codB){
       var cp=paxCambioDe(m, t);
       if (cp){
         anotaGuia('«'+codB+'» cambia su reserva por el chat: '+
-          (cp.abs ? 'ahora son '+cp.abs+' personas' :
+          (cp.abs ? 'ahora son '+cp.abs+' personas'+(cp.de ? ' (adultos '+cp.de.adultos+', niños '+cp.de.ninos+', bebés '+cp.de.bebes+')' : '') :
            (cp.delta>0 ? cp.delta+(cp.delta===1?' persona más':' personas más')
                        : (-cp.delta)+((-cp.delta)===1?' persona menos':' personas menos')))+
           ' — anotado para el guía');
@@ -7480,6 +7561,9 @@ function respuestaGuiaES(t){
       && !/\b(cierra|cierran|abre|abren)\b|\b(alguno|alguna|algun (otro )?tour|otro tour)\b[^.?!]{0,12}\b(noche|nocturn)|acaba|termina|terminamos|acabamos|finaliza|volvemos|regresamos|de vuelta|hasta que hora|hasta cuando/.test(m)){
     /* Un día concreto se contesta con el calendario, no con la frase general: el día de
        cierre no hay salida aunque la ficha diga «todos los días» (29-sep-2026). */
+    // «¿Hay tour en francés los domingos?» recibía el horario, que se lee como un sí; y «¿el 31 de junio?», también.
+    var noH=idiomaQueNoHay(t) || diaQueNoExiste(m);
+    if (noH) return noH;
     var vaH=respuestaVariosDias(m, t, false);
     if (vaH) return vaH;
     var ddH=horarioDelDia(m, t);
@@ -7523,10 +7607,7 @@ function respuestaGuiaES(t){
   }
   if (/idioma|ingles|english|language|frances|aleman|italiano|portugues|espanol|castellano|catalan/.test(m)){
     var id=kb('idiomas'); if(!id) return derivaPorHueco('idiomas', t);
-    // «¿Tenéis en francés?» → «El tour es en Español»: hay que decirle que en francés no.
-    var pidI=/\b(ingles|frances|aleman|italiano|portugues|espanol|castellano|catalan)\b/.exec(m), hayI=sinTildes(id).toLowerCase();
-    if (pidI && !/idioma/.test(m) && hayI.indexOf(pidI[1])<0 && !(/espanol|castellano/.test(pidI[1]) && /espanol|castellano/.test(hayI)))
-      return 'En '+{ingles:'inglés',frances:'francés',aleman:'alemán',italiano:'italiano',portugues:'portugués',espanol:'español',castellano:'castellano',catalan:'catalán'}[pidI[1]]+' no me consta: lo que tengo es que el tour es en '+sinPuntoFinal(id)+'.';
+    var noI=!/idioma/.test(m) && idiomaQueNoHay(t); if (noI) return noI;
     // Sin «dímelo y lo consulto con el encargado»: decírselo a GuIA no llega a nadie.
     return 'El tour es en '+sinPuntoFinal(id)+'.';
   }
