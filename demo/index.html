@@ -1154,6 +1154,13 @@ body.modo-guia #ag-tours > .movil{ width:auto; max-width:none; margin-bottom:14p
 [hidden].dia-abajo, .movil [hidden], .dia-lista[hidden]{ display:none; }
 .movil .obs-in{ min-height:76px; }
 body.modo-guia .dia-izq{ padding:0; }
+.att.no-sale{ display:none !important; }
+.lista-mandos{ display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:10px 0 6px; }
+.lista-mandos .lista-busca{ flex:1 1 150px; width:auto; min-width:0; min-height:44px; margin:0; padding:8px 12px; font-family:inherit; font-size:17px; }
+.lista-faltan{ min-height:44px; padding:0 13px; border:1.5px solid var(--line); border-radius:10px; background:transparent; color:var(--ink); font:inherit; font-size:13px; font-weight:650; cursor:pointer; }
+.lista-faltan[aria-pressed="true"]{ background:var(--acc); border-color:var(--acc); color:#fff; }
+.lista-nada{ flex:1 1 100%; margin:0; font-size:13px; color:var(--muted); }
+.lista-nada:empty{ display:none; }
 /* En el teléfono el nombre va en su línea: al lado de los botones se quedaba en «Sofía Cabre…». */
 @media (max-width:759px){
   body #ag-tours .att{ flex-wrap:wrap; }
@@ -1312,7 +1319,7 @@ html:not(.sin-plano)::before{ inset:0 0 auto; height:100vh; background:linear-gr
     <details class="demo-ajustes"><summary>Plan y mercado</summary>
     <div class="leyenda-planes">
       <b>Tu plan (demo):</b> cámbialo y mira qué se desbloquea. Esencial trae
-      <b>1 tour y 2 guías</b>; desde Pro, ilimitados y con los mensajes anti no-show. El plan es un <b>bono de viajeros</b>: tu web va en todos y GuIA, desde Pro.
+      <b>1 tour y 2 guías</b>; desde Pro, ilimitados y con los mensajes anti no-show. El plan es un <b>bono de viajeros</b>: tu web va en todos y GuIA se añade a cualquiera.
       <div class="mk-sel">
         <b>Mercado (demo):</b> el mismo producto, en el mismo idioma, adaptado a la moneda, el modelo de negocio y las costumbres de cada país.
         <div class="fila" id="mk-btns" style="gap:4px; margin-top:6px; flex-wrap:wrap;"></div>
@@ -1329,8 +1336,8 @@ html:not(.sin-plano)::before{ inset:0 0 auto; height:100vh; background:linear-gr
       <div class="plan-sel" id="plan-sel">
         <button data-plan="esencial" onclick="cambiarPlan('esencial')"><b>Esencial</b>0 €</button>
         <button data-plan="pro" onclick="cambiarPlan('pro')"><b>Pro</b>45 €</button>
-        <button data-plan="plus" onclick="cambiarPlan('plus')"><b>Plus</b>89 €</button>
-        <button data-plan="premium" onclick="cambiarPlan('premium')"><b>Premium</b>139 €</button>
+        <button data-plan="plus" onclick="cambiarPlan('plus')"><b>Plus</b>59 €</button>
+        <button data-plan="premium" onclick="cambiarPlan('premium')"><b>Premium</b>109 €</button>
       </div>
       <!-- LOS COMPLEMENTOS. El plan es un BONO de viajeros; esto es lo que le sumas encima.
            Van aquí, pegados al selector, porque la pregunta «¿cuánto me cuesta?» no se
@@ -1668,7 +1675,7 @@ html:not(.sin-plano)::before{ inset:0 0 auto; height:100vh; background:linear-gr
     </div>
   </div>
   <div class="card"><h2>Qué hace cada vía</h2>
-    <p><b>Correo:</b> apunta las reservas, los cambios y las cancelaciones de las plataformas que conocemos. Lo que no se entiende espera a que lo mires. No cambia las plazas que enseña cada plataforma.</p>
+    <p><b>Correo:</b> apunta las reservas, los cambios y las cancelaciones de GuruWalk, Civitatis y FREETOUR. De las demás, como Viator o GetYourGuide, la primera la confirmas tú y las siguientes entran solas. Lo que no se entiende espera a que lo mires. No cambia las plazas que enseña cada plataforma.</p>
     <p><b>Tu página de reservas:</b> la que publicas con Audutor enseña las plazas que quedan. Si ya tienes otra web, hay que conectarla, y en el panel ves si está consultando las plazas.</p>
     <p><b>WhatsApp y SMS:</b> te dejamos los recordatorios escritos y los mandas tú desde tu móvil.</p>
   </div>
@@ -2506,6 +2513,35 @@ function claveDia(t){
   return (d.iso || d.fecha || '') + '|' + t.hora + '|' + t.tit;
 }
 function relojDia(min){ return ('0' + Math.floor(min/60)).slice(-2) + ':' + ('0' + min%60).slice(-2); }
+/* Por nombre y, al final, quien vino sin reserva: como `app/guia/lista-guia.js` (Carlos, 25-dic-2026). No toca la lista. */
+function ordenaDia(res){
+  return (res||[]).filter(function(r){ return !r.walkin; }).sort(function(a, b){
+    return String(a.n||'').localeCompare(String(b.n||''), 'es', { sensitivity:'base', numeric:true });
+  }).concat((res||[]).filter(function(r){ return r.walkin; }));
+}
+/* Con más de seis, el buscador y «Solo los que faltan» de la app. Esconden filas, no repintan: no se pierde el teclado. */
+var DIA_LISTA = {};
+function llanoDia(s){ return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim(); }
+function marcadaDia(t, a){ var e = DIA_LISTA[claveDia(t)]; if (e){ e.ultima = a; e.busca = ''; } }
+function mandosDia(mov, t){
+  var res = ordenaDia(t.res), filas = [].slice.call(mov.querySelectorAll('.att')), T = DIA_TXT;
+  if (res.filter(function(r){ return !r.walkin; }).length <= 6) return;
+  var k = claveDia(t), e = DIA_LISTA[k] || (DIA_LISTA[k] = { busca:'', faltan:false, ultima:null });
+  var caja = creaDia('div', 'lista-mandos'), busca = creaDia('input', 'lista-busca'), solo = creaDia('button', 'lista-faltan', T.soloFaltan), nada = creaDia('p', 'lista-nada');
+  busca.type = 'search'; busca.placeholder = T.buscaNombre; busca.setAttribute('aria-label', T.buscaEnLista); busca.autocomplete = 'off'; busca.value = e.busca;
+  solo.type = 'button'; nada.setAttribute('role', 'status');
+  function aplica(){
+    var q = llanoDia(e.busca), vistas = 0;
+    filas.forEach(function(f, i){
+      var r = res[i], si = q ? llanoDia(r.n+' '+(r.loc||'')).indexOf(q) >= 0 : !e.faltan || (!r.ok && !r.walkin) || r === e.ultima;
+      f.classList.toggle('no-sale', !si); if (si) vistas++;
+    });
+    solo.setAttribute('aria-pressed', String(e.faltan)); nada.textContent = vistas ? '' : q ? T.nadieAsi : T.noFaltaNadie;
+  }
+  busca.oninput = function(){ e.busca = busca.value; aplica(); };
+  solo.onclick = function(){ e.faltan = !e.faltan; e.ultima = null; aplica(); };
+  caja.append(busca, solo, nada); filas[0].before(caja); aplica();
+}
 /* Los que faltan, con la misma regla que la app: ni han llegado, ni han avisado de que tardan o no vienen. */
 function faltanDia(t){
   return (t.res||[]).filter(function(r){ return !r.walkin && !r.ok && !r.tarde && !r.noPuede && !r.nsAuto; });
@@ -9086,11 +9122,11 @@ var SUPLEMENTOS={
    Premium sin más argumento que un tope que a casi nadie le aprieta. */
 var PLANES={ esencial:{orden:0, n:'Esencial', precio:'0 €',   bono:250,  base:0},
              pro:     {orden:1, n:'Pro',      precio:'45 €',  bono:2500, base:45},
-             /* El plan de 89 € hasta 6.000 (17-nov-2026), entre Pro y Premium como en
+             /* Plus, 59 € hasta 3.000 desde el 25-dic-2026, entre Pro y Premium como en
                 `clientes.PLANES`: la web dejó de prometer tramos que no se cobraban. */
-             plus:    {orden:2, n:'Plus',     precio:'89 €',  bono:6000, base:89},
-             /* Premium a 139 € desde el 23-nov-2026 (tarifa A). */
-             premium: {orden:3, n:'Premium',  precio:'139 €', bono:10000, base:139} };
+             plus:    {orden:2, n:'Plus',     precio:'59 €',  bono:3000, base:59},
+             /* Premium, 109 € hasta 7.500 desde el 25-dic-2026. */
+             premium: {orden:3, n:'Premium',  precio:'109 €', bono:7500, base:109} };
 /* Qué cuesta cada complemento y qué desbloquea. Una clave por complemento, y la lista de
    vistas que abre — así añadir uno nuevo es una línea y no hay que tocar el gating. */
 var COMPLEMENTOS = {
@@ -10214,6 +10250,7 @@ var DIA_TXT = {
     noAntes:function(c){ return 'Avisamos ahora a la empresa para que no te espere.'+(/web/i.test(c) ? '' : ' Tu reserva se cancela en '+c+', donde la hiciste.'); },
     noHecho:function(c){ return 'Avisado: no te esperamos.'+(/web/i.test(c) ? '' : ' Si aún no la has cancelado en '+c+', hazlo también allí.'); },
     legal:function(e){ return 'Tus datos los trata '+e+' para gestionar tu reserva, con Audutor como plataforma por su encargo.'; } },
+  buscaNombre:'Buscar nombre', buscaEnLista:'Buscar en la lista por nombre o código', soloFaltan:'Solo los que faltan', nadieAsi:'Nadie con ese nombre o código en esta lista.', noFaltaNadie:'No falta nadie.',
   momentoDe:'Momento del tour', momentos:['Antes','En la plaza','Al acabar'],
   antesCuantos:function(p, r){ return p+plural(p,' persona',' personas')+' en '+r+plural(r,' reserva',' reservas'); },
   sinReservas:'Todavía no hay reservas', puntoEs:'Punto de encuentro: ',
@@ -10679,7 +10716,7 @@ function pintaManifiestoReal(){
       mov.appendChild(av);
     }
     // lista de reservas con check-in + ajuste de nº de personas por el guía
-    t.res.forEach(function(a){
+    ordenaDia(t.res).forEach(function(a){
       var parcial=a.ok&&!a.walkin&&a.p<a.res0;
       var dif=a.p-a.res0;
       var d=document.createElement('div');
@@ -10706,7 +10743,7 @@ function pintaManifiestoReal(){
               (i >= (Math.min(a.p,4)||1) ? ' style="visibility:hidden"' : '')+'>🧍</span>'; }).join('')+
           '</button>'+
         '</div>';
-      d.querySelector('.chk').onclick=function(){ var fila=this.parentNode, marca=function(){ var an=ancla(fila); a.ok=!a.ok; if(dia.pasado){ a.nsAuto=!a.ok&&!a.walkin; (t.obs||(t.obs=[])).push({a:'sistema',rec:true,t:'Asistencia rectificada en la demo: '+a.n+' · '+(a.ok?'presente':'ausente')+'. No cambia ningún trámite en la plataforma.'}); } RECIEN_ATT=a; if (navigator.vibrate) { try { navigator.vibrate(8); } catch(e){} } pintaManifiesto(); RECIEN_ATT=null; anclaRestaura(an);
+      d.querySelector('.chk').onclick=function(){ marcadaDia(t, a); var fila=this.parentNode, marca=function(){ var an=ancla(fila); a.ok=!a.ok; if(dia.pasado){ a.nsAuto=!a.ok&&!a.walkin; (t.obs||(t.obs=[])).push({a:'sistema',rec:true,t:'Asistencia rectificada en la demo: '+a.n+' · '+(a.ok?'presente':'ausente')+'. No cambia ningún trámite en la plataforma.'}); } RECIEN_ATT=a; if (navigator.vibrate) { try { navigator.vibrate(8); } catch(e){} } pintaManifiesto(); RECIEN_ATT=null; anclaRestaura(an);
         if(a.ok) toast(a.n+' marcado en el punto ✓ — el encargado lo ve al instante');  }; if(dia.pasado) preguntaDemo('¿Rectificar la asistencia de esta salida cerrada? Puede cambiar las cuentas. Revisa cualquier reclamación ya presentada.', marca); else marca(); };
       d.querySelectorAll('.pax-b').forEach(function(b){ b.onclick=function(){ var an=ancla(b.parentNode); ajustarPax(t, a, +b.dataset.d); anclaRestaura(an); }; });
       if (dePago){ var eur=d.querySelector('.eur'); eur.onclick=function(){ pulsaPagoAg(t, a, dia, eur); }; franjaPagoAg(d, t, a, dia); }
@@ -10883,6 +10920,7 @@ function pintaManifiestoReal(){
       nota.innerHTML='Si alguien se pierde y escribe al chat, GuIA le pasará el mapa con esta posición — tu número nunca se comparte.';
       mov.appendChild(nota);
     }
+    mandosDia(mov, t);
     cont.appendChild(S.guiaVista ? momentosDia(mov, t, dia) : paradaDia(mov, t, ti, dia));
   });
 }
