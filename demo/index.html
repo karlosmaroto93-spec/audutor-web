@@ -1167,6 +1167,20 @@ body.modo-guia .dia-izq{ padding:0; }
   body #ag-tours .att .info{ flex:1 0 100%; white-space:normal; overflow-wrap:anywhere; }
   body #ag-tours .att .info small{ white-space:normal; }
 }
+/* Varios guías en un tour y el móvil sin cobertura (27-dic-2026). */
+.dia-grupos{ grid-column:3 / -1; display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; margin:4px 0 0; padding:9px 12px; border-radius:10px; background:var(--acc-soft); font-size:13px; }
+.dia-grupos > span{ flex:1 1 170px; }
+.dia-grupos .btn, .dia-red .btn{ min-height:44px; }
+.reparto-suma{ display:flex; flex-wrap:wrap; gap:8px; margin:10px 0; }
+.reparto-grupo{ flex:1 1 140px; margin:0; padding:10px 12px; border-radius:10px; background:var(--acc-soft); font-size:15px; }
+.reparto-grupo > b{ display:block; }
+.reparto-grupo > span{ font-size:13px; color:var(--ink2); }
+.reparto-grupo.pasa{ background:var(--rojo-soft); }
+.reparto-n{ min-width:44px; min-height:44px; padding:0; border:1.5px solid var(--line); border-radius:10px; background:transparent; color:var(--ink); font:inherit; font-size:15px; font-weight:700; cursor:pointer; }
+.reparto-n[aria-pressed="true"]{ background:var(--acc); border-color:var(--acc); color:#fff; }
+.dia-red{ display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; margin:10px 0 14px; padding:10px 12px; border:1.5px dashed var(--line); border-radius:12px; font-size:13px; }
+.dia-red > p{ flex:1 1 180px; margin:0; }
+.dia-red.sin{ border-style:solid; border-color:var(--amber); background:var(--rojo-soft); }
 /* DEMO_DIA_CSS_FIN */
 /* DEMO_ACABADOS_CSS_INICIO */
 /* ── Los acabados de la app, en la demo (23-dic-2026) ──
@@ -2510,7 +2524,7 @@ function indiceHoyDia(){
 function hoyDia(){ return (S.agenda||[])[indiceHoyDia()] || { tours:[] }; }
 function claveDia(t){
   var d = (S.agenda||[]).filter(function(x){ return (x.tours||[]).indexOf(t) >= 0; })[0] || {};
-  return (d.iso || d.fecha || '') + '|' + t.hora + '|' + t.tit;
+  return (d.iso || d.fecha || '') + '|' + t.hora + '|' + t.tit + (t.grupo ? '|' + t.grupo : '');
 }
 function relojDia(min){ return ('0' + Math.floor(min/60)).slice(-2) + ':' + ('0' + min%60).slice(-2); }
 /* Por nombre y, al final, quien vino sin reserva: como `app/guia/lista-guia.js` (Carlos, 25-dic-2026). No toca la lista. */
@@ -2562,6 +2576,103 @@ function siembraDia(){
     else if (!t.live && !t.cerrada && !t.sinGuia && t.guia) ultima = t;
   });
   if (ultima) ultima.guiaPend = true;
+  /* Mañana, una salida con más gente de la que lleva un guía: sin ella, dividir en dos grupos no se veía nunca (27-dic-2026). */
+  var man = (S.agenda||[])[indiceHoyDia() + 1];
+  var grande = man && (man.tours||[]).filter(function(t){ return !t.privado && !t.precio && !t.sinGuia && t.guia && (t.res||[]).length; })[0];
+  if (grande){
+    grande.aforo = 40;
+    DIA_TXT.grupoGrande.forEach(function(x){ if (paxDe(grande.res) <= TOPE_GUIA) grande.res.push({ n:x[0], p:x[1], canal:x[2] }); });
+  }
+}
+
+/* ── VARIOS GUÍAS EN UN TOUR (27-dic-2026), como `app/guia/grupos.js`: se propone, y lo acepta una persona. ── */
+var TOPE_GUIA = 30;
+function hermanosDia(t, dia){ return t.grupo ? dia.tours.filter(function(x){ return x.grupo && x.tit === t.tit && x.hora === t.hora; }) : [t]; }
+/* Los del mismo apellido, juntos («Fam. Klein» y «M. Klein»); los demás, al grupo con menos gente. */
+function reparteDia(res){
+  var clanes = {}, suma = [0, 0], van = [];
+  res.forEach(function(r){ var k = llanoDia(r.n).replace(/\b(fam|familia|family|grupo|group|party)\b\.?/g,'').trim().split(' ').pop(); (clanes[k] || (clanes[k] = [])).push(r); });
+  Object.keys(clanes).map(function(k){ return clanes[k]; }).sort(function(a, b){ return paxDe(b) - paxDe(a); }).forEach(function(c){
+    var g = suma[1] < suma[0] ? 1 : 0; suma[g] += paxDe(c); c.forEach(function(r){ van[res.indexOf(r)] = g; });
+  });
+  return van;
+}
+function divideDia(t, dia){
+  var T = DIA_TXT, otro = sustitutoDia(t, dia), guias = [t.guia, otro ? otro.n : ''], van = reparteDia(t.res);
+  var d = creaDia('dialog', 'mv-dlg reparto'), tit = creaDia('h3', '', T.repartoTit), suma = creaDia('div', 'reparto-suma'), filas = creaDia('div', 'escribir-filas');
+  tit.id = 'reparto-tit'; d.setAttribute('aria-labelledby', 'reparto-tit'); suma.setAttribute('role', 'status');
+  function cuenta(){
+    suma.textContent = '';
+    guias.forEach(function(g, i){
+      var n = t.res.reduce(function(s, r, j){ return s + (van[j] === i ? r.p : 0); }, 0), p = creaDia('p', 'reparto-grupo' + (n > TOPE_GUIA ? ' pasa' : ''));
+      p.appendChild(creaDia('b', '', T.grupoCon(i + 1, g))); p.appendChild(creaDia('span', '', n + ' ' + T.resumen.personas(n))); suma.appendChild(p);
+    });
+  }
+  t.res.forEach(function(r, j){
+    var f = creaDia('div', 'escribir-fila'), q = creaDia('div', 'escribir-quien'), h = creaDia('div', 'escribir-hace');
+    q.appendChild(creaDia('b', '', r.n + ' · ' + r.p + 'p')); q.appendChild(creaDia('small', '', r.canal));
+    h.setAttribute('role', 'group'); h.setAttribute('aria-label', T.grupoDe(r.n));
+    guias.forEach(function(g, i){
+      var b = creaDia('button', 'reparto-n', String(i + 1)); b.type = 'button';
+      b.setAttribute('aria-label', T.grupoCon(i + 1, g)); b.setAttribute('aria-pressed', String(van[j] === i));
+      b.onclick = function(){ van[j] = i; [].forEach.call(h.children, function(x, k){ x.setAttribute('aria-pressed', String(k === i)); }); cuenta(); };
+      h.appendChild(b);
+    });
+    f.appendChild(q); f.appendChild(h); filas.appendChild(f);
+  });
+  var acc = creaDia('div', 'fila mv-acc'), si = creaDia('button', 'btn', T.guardarReparto), no = creaDia('button', 'btn sec', T.cancelar);
+  si.type = no.type = 'button'; no.onclick = function(){ d.close(); };
+  si.onclick = function(){
+    var dos = {}, res = t.res; for (var k in t) dos[k] = t[k];
+    dos.res = res.filter(function(r, j){ return van[j] === 1; }); t.res = res.filter(function(r, j){ return van[j] !== 1; });
+    dos.obs = []; dos.guia = guias[1] || t.guia; if (guias[1]) dos.guiaPend = true; else dos.sinGuia = true;
+    /* Las plazas de la salida no cambian por dividirla: se parten. */
+    t.aforo = dos.aforo = Math.max(1, Math.round(aforoMover(t) / 2));
+    t.grupo = 1; dos.grupo = 2; dia.tours.splice(dia.tours.indexOf(t) + 1, 0, dos);
+    d.close(); pintaManifiesto(); toast(T.repartido(guias[1]));
+  };
+  acc.appendChild(si); acc.appendChild(no);
+  [tit, creaDia('p', 'mini muted', T.repartoPie), suma, filas, acc].forEach(function(x){ d.appendChild(x); });
+  d.addEventListener('close', function(){ d.remove(); }); cuenta(); document.body.appendChild(d); d.showModal();
+}
+function juntaDia(t, dia){
+  var l = hermanosDia(t, dia), uno = l[0];
+  l.slice(1).forEach(function(x){ uno.res = uno.res.concat(x.res); uno.obs = (uno.obs||[]).concat(x.obs||[]); uno.aforo += x.aforo; dia.tours.splice(dia.tours.indexOf(x), 1); });
+  delete uno.grupo; pintaManifiesto(); toast(DIA_TXT.juntado);
+}
+/* La línea de debajo de la salida: propone dividir, o ya dividida, volver a juntar. */
+function gruposDia(t, dia){
+  var T = DIA_TXT, pax = paxDe(t.res||[]), pasa = !t.grupo && pax > TOPE_GUIA && t.guia && !t.sinGuia;
+  if (S.guiaVista || dia.pasado || t.cerrada || t.live || t.suspendida || !(pasa || t.grupo === 2)) return null;
+  var p = creaDia('div', 'dia-grupos'), b = creaDia('button', 'btn sec mini', pasa ? T.dividir : T.juntar);
+  if (pasa) p.appendChild(creaDia('span', '', T.muchos(pax, TOPE_GUIA)));
+  b.type = 'button'; b.onclick = function(){ pasa ? divideDia(t, dia) : juntaDia(t, dia); }; p.appendChild(b); return p;
+}
+
+/* ── SIN COBERTURA (27-dic-2026). En un casco viejo se pierde la red, y contarlo con una línea no convence: aquí se
+   apaga, se pasa lista y se ve cómo sale todo al volver. Los pendientes se cuentan comparando con lo último enviado. ── */
+var DIA_RED = null;
+function fotoRed(){
+  var f = [];
+  (S.agenda||[]).forEach(function(d){ (d.tours||[]).forEach(function(t){ if (t.guia === S.guiaVista) (t.res||[]).forEach(function(r){ f.push([r, !!r.ok, r.p]); }); }); });
+  return f;
+}
+function porEnviarRed(){
+  return fotoRed().filter(function(x){ var a = DIA_RED.filter(function(y){ return y[0] === x[0]; })[0]; return !a || a[1] !== x[1] || a[2] !== x[2]; }).length;
+}
+function redDia(){
+  var r = document.getElementById('ag-resumen-dia'), c = document.getElementById('dia-red'), T = DIA_TXT; if (!r) return;
+  if (!S.guiaVista){ DIA_RED = null; if (c) c.remove(); return; }
+  if (!c){
+    c = creaDia('div'); c.id = 'dia-red'; r.parentNode.insertBefore(c, r.nextSibling);
+    var p = creaDia('p'), b = creaDia('button', 'btn sec mini'); p.setAttribute('role', 'status'); b.type = 'button'; c.appendChild(p); c.appendChild(b);
+    b.onclick = function(){
+      if (DIA_RED){ var n = porEnviarRed(); DIA_RED = null; redDia(); c.firstChild.textContent = T.enviado(n); }
+      else { DIA_RED = fotoRed(); redDia(); }
+    };
+  }
+  c.className = 'dia-red' + (DIA_RED ? ' sin' : '');
+  c.firstChild.innerHTML = DIA_RED ? T.sinRed(porEnviarRed()) : T.conRed; c.lastChild.textContent = DIA_RED ? T.vuelveRed : T.quitaRed;
 }
 /* Quién puede cubrir una salida sin guía: alguien activo que a esa hora no lleve otra, y antes quien ya hace ese tour. */
 function sustitutoDia(t, dia){
@@ -2576,7 +2687,7 @@ function sustitutoDia(t, dia){
 
 /* ── La fila de una salida ── */
 function estadoDia(t, dia){
-  var T = DIA_TXT, res = t.res||[], pax = paxDe(res), aforo = aforoMover(t), guia = t.sinGuia ? '' : (t.guia||'');
+  var T = DIA_TXT, res = t.res||[], pax = paxDe(res), aforo = aforoMover(t), guia = t.sinGuia || !t.guia ? '' : t.guia;
   var vinieron = res.reduce(function(n, r){ return n + (r.ok ? r.p : 0); }, 0);
   var sinReserva = res.reduce(function(n, r){ return n + (r.walkin ? r.p : 0); }, 0);
   var e = { cls:'lista', texto:'', grave:false, boton:T.abrir, clase:'gris', hace:'abre',
@@ -2615,7 +2726,7 @@ function filaDia(parada){
   var f = creaDia('div', 'dia-fila'), hora = creaDia('span', 'dia-hora');
   hora.innerHTML = DIA_TXT.hora(t.hora);
   var punto = creaDia('span', 'dia-punto'); punto.setAttribute('aria-hidden', 'true');
-  var que = creaDia('div', 'dia-que'), tit = creaDia('button', 'dia-tit se-abre', t.tit);
+  var que = creaDia('div', 'dia-que'), tit = creaDia('button', 'dia-tit se-abre', t.tit + (t.grupo ? ' · ' + DIA_TXT.grupoN(t.grupo, hermanosDia(t, dia).length) : ''));
   tit.type = 'button'; tit.setAttribute('aria-expanded', String(abierta)); tit.setAttribute('aria-controls', 'dia-lista-' + ti);
   tit.onclick = function(){ abreParada(ti); };
   que.appendChild(tit);
@@ -2635,6 +2746,7 @@ function filaDia(parada){
   hace.appendChild(b);
   [hora, punto, que, ocupa, hace].forEach(function(x){ f.appendChild(x); });
   if (e.quien) f.appendChild(creaDia('p', 'nota-salida', DIA_TXT.puedeIr(e.quien.n, e.quien.motivo)));
+  var gr = gruposDia(t, dia); if (gr) f.appendChild(gr);
   /* Con la lista abierta la observación ya se lee dentro. */
   var porLeer = (t.obs||[]).filter(function(o){ return !dia.pasado && !observacionLeida(t, o); })[0];
   if (porLeer && !abierta) f.appendChild(creaDia('p', 'nota-salida', '💬 ' + porLeer.t));
@@ -2679,7 +2791,7 @@ function decideSuspendeDia(texto){
 
 /* ── La cabecera y «además, te toca decidir» ── */
 function cabezaDia(dia, tours){
-  var hoy = indiceHoyDia(), f = document.getElementById('cd-fecha'); if (!f) return;
+  var hoy = indiceHoyDia(), f = document.getElementById('cd-fecha'); if (!f) return; redDia();
   f.textContent = DIA_TXT.fecha(dia, S.agDia - hoy);
   var b = document.getElementById('ag-hoy'); b.setAttribute('aria-pressed', String(!!dia.hoy));
   var marcha = tours.filter(function(t){ return t.live; }).length;
@@ -4761,6 +4873,21 @@ function precioFijo(){
   var mo = kb('modelo') || '';
   if (!mo || /free ?tour|precio libre/i.test(mo)) return false;
   return RE_FIJO.test(mo);
+}
+
+/* «¿Los niños pagan?» recibía lo de si pueden venir —«Sí, vienen muchas familias»—, y eso se lee como que
+   pagan (visto por WhatsApp, 26-dic-2026). Manda lo escrito de los niños si habla de dinero; si no, el precio
+   del tour cuando es libre. Con precio fijo no se sabe si el niño paga menos: lo dice una persona. */
+var DE_DINERO = /\b(pag(a|an|ar|as|ais|amos|aria|arian|ariamos|uen?)|gratis|gratuit[oa]s?|cuestan?|costaria|costarian|precios?|tarifas?|cobr(a|an|ais|ar)|aport(a|an|ar|amos))\b/;
+function preguntaSiPagan(m){ return DE_DINERO.test(m); }
+function ninosYPago(t, m){
+  var ni = kb('ninos') || '', mo = kb('modelo') || '';
+  if (/tarjeta|efectivo|bizum|\bcash\b/.test(m) && kb('pago')) return kb('pago');
+  if (ni && (DE_DINERO.test(sinTildes(ni).toLowerCase()) || /[€£$]|descuento/i.test(ni))) return ni;
+  if (!mo) return derivaPorHueco('modelo', t);
+  if (!precioLibre()) return derivaSiempre(t);
+  return (esFrase(mo) ? sinPuntoFinal(mo) : 'Funciona así: '+sinPuntoFinal(enMedio(mo)))+' 💛'+
+    (ni ? ' ¿Y venir con niños? '+sinPuntoFinal(ni)+'.' : '');
 }
 
 function hayDescuadre(salidas){
@@ -7211,11 +7338,12 @@ function respuestaGuiaES(t){
      pregunta que «¿pueden venir niños?». Campo OPCIONAL: vacío NO deriva por hueco —
      cae a la regla de niños de siempre, porque «no hay límite» sería inventarle la
      política a quien no la escribió. */
+  if (/\bedad|a partir de (que|cuantos) anos/.test(m) && preguntaSiPagan(m)) return ninosYPago(t, m);
   if (/edad minima|edad requerida|limite de edad|solo (para )?(mayores|adultos)|mayores de \d+|a partir de (que|cuantos) anos/.test(m) && kb('edadmin'))
     return kb('edadmin')+' 🙂';
   // «\bedad»: «¿dónde es la quedada?» —qu-EDAD-a— recibía lo de los niños (2-nov-2026).
   if (/\bedad|adolescente|anos (tiene|puede)/.test(m))
-    return kb('ninos') ? kb('ninos')+' Si me dices la edad concreta, te lo confirmo.' : derivaPorHueco('ninos', t);
+    return kb('ninos') ? sinPuntoFinal(kb('ninos'))+'. Si me dices la edad concreta, te lo confirmo.' : derivaPorHueco('ninos', t);
 
   /* «somos 2 y queremos cancelar PYC-8842» caía aquí y recibía la política de grupos —
      la reserva seguía viva y el viajero contaba luego como no presentado. Un mensaje con
@@ -7838,6 +7966,7 @@ function respuestaGuiaES(t){
   }
   // «mi hijo de 5 años»: «hijos» no casaba en singular (2-nov-2026).
   if (/\bnino|\bbebes?\b|\bhij[oa]s?\b|familia con|pueden venir/.test(m) && !/\b(fiebre|gripe|covid|gastroenteritis|enferm\w+|malit[oa]s?|vomit\w+|esta mal[oa]|puesto mal[oa]|ingresad[oa])\b/.test(m)){
+    if (preguntaSiPagan(m)) return ninosYPago(t, m);
     var ni=kb('ninos'); if(!ni) return derivaPorHueco('ninos', t);
     return ni;
   }
@@ -10402,6 +10531,7 @@ function aforoDeTour(t){
   /* Una reserva privada ocupa la salida entera: no le quedan plazas, y «Mover a otra salida»
      no la ofrece como destino. */
   if (t.privado) return Math.max(paxDe(t.res||[]), 1);
+  if (+t.aforo) return +t.aforo;   // el de esa salida, si se cambió
   var f = (S.franjas||[]).filter(function(x){ return x.tour===t.tit && x.hora===t.hora; })[0];
   if (f && +f.aforo) return +f.aforo;
   var ficha = fichaDeTit(t.tit);
@@ -10460,6 +10590,15 @@ var DIA_TXT = {
     noHecho:function(c){ return 'Avisado: no te esperamos.'+(/web/i.test(c) ? '' : ' Si aún no la has cancelado en '+c+', hazlo también allí.'); },
     legal:function(e){ return 'Tus datos los trata '+e+' para gestionar tu reserva, con Audutor como plataforma por su encargo.'; } },
   buscaNombre:'Buscar nombre', buscaEnLista:'Buscar en la lista por nombre o código', soloFaltan:'Solo los que faltan', nadieAsi:'Nadie con ese nombre o código en esta lista.', noFaltaNadie:'No falta nadie.',
+  grupoGrande:[['Escuela de Danza Ruiz',12,'Web propia'],['Grupo Oliveira',6,'GuruWalk'],['Fam. Lindgren',5,'Civitatis'],['Fam. Walsh',5,'Web propia']],
+  muchos:function(n, m){ return n+' personas: más de '+m+' por guía.'; }, dividir:'Dividir en dos grupos', juntar:'Volver a un solo grupo', juntado:'Vuelve a ser un solo grupo',
+  grupoN:function(n, m){ return 'Grupo '+n+' de '+m; }, grupoCon:function(n, g){ return 'Grupo '+n+' · '+(g || 'sin guía'); }, grupoDe:function(n){ return 'Grupo de '+n; },
+  repartoTit:'Repartir el tour en grupos', repartoPie:'Las familias empiezan juntas. Al tocar un número cambia solo esa reserva. A los viajeros no se les escribe.',
+  guardarReparto:'Guardar el reparto', cancelar:'Cancelar',
+  repartido:function(g){ return 'Dos grupos: cada guía ve su lista'+(g ? '. A '+g+' se le ha pedido que confirme' : '. Falta poner guía al segundo'); },
+  conRed:'¿Y si en la plaza no hay cobertura? <b>Quítala y pasa lista.</b>', quitaRed:'Quitar la cobertura', vuelveRed:'Volver a tener cobertura',
+  sinRed:function(n){ return '<b>Sin cobertura.</b> '+(n ? n+plural(n,' cambio guardado',' cambios guardados')+' en el móvil: se '+plural(n,'envía solo','envían solos')+' al volver la red.' : 'Marca a quien llegue: se guarda en el móvil.'); },
+  enviado:function(n){ return n ? 'Enviado: '+n+plural(n,' cambio',' cambios')+'. El encargado ya lo ve.' : 'Con cobertura otra vez. No había nada por enviar.'; },
   momentoDe:'Momento del tour', momentos:['Antes','En la plaza','Al acabar'],
   antesCuantos:function(p, r){ return p+plural(p,' persona',' personas')+' en '+r+plural(r,' reserva',' reservas'); },
   sinReservas:'Todavía no hay reservas', puntoEs:'Punto de encuentro: ',
@@ -10595,6 +10734,7 @@ function pintaManifiesto(){
    el móvil del guía no mueve reservas. Aquí el calendario son los días de la semana de la demo
    que aún no han pasado, y mover cambia de verdad la reserva de salida en la demo. */
 function aforoMover(t){
+  if (+t.aforo) return +t.aforo;   // el de esa salida, si se cambió
   if (typeof aforoDeTour === 'function') return aforoDeTour(t);
   var ficha = (S.tours||[]).filter(function(tr){ return tr.nombre === t.tit; })[0];
   var a = ficha && ficha.kb && parseInt(ficha.kb.aforo, 10);
@@ -10953,7 +11093,7 @@ function pintaManifiestoReal(){
           '</button>'+
         '</div>';
       d.querySelector('.chk').onclick=function(){ marcadaDia(t, a); var fila=this.parentNode, marca=function(){ var an=ancla(fila); a.ok=!a.ok; if(dia.pasado){ a.nsAuto=!a.ok&&!a.walkin; (t.obs||(t.obs=[])).push({a:'sistema',rec:true,t:'Asistencia rectificada en la demo: '+a.n+' · '+(a.ok?'presente':'ausente')+'. No cambia ningún trámite en la plataforma.'}); } RECIEN_ATT=a; if (navigator.vibrate) { try { navigator.vibrate(8); } catch(e){} } pintaManifiesto(); RECIEN_ATT=null; anclaRestaura(an);
-        if(a.ok) toast(a.n+' marcado en el punto ✓ — el encargado lo ve al instante');  }; if(dia.pasado) preguntaDemo('¿Rectificar la asistencia de esta salida cerrada? Puede cambiar las cuentas. Revisa cualquier reclamación ya presentada.', marca); else marca(); };
+        if(a.ok) toast(a.n+' marcado en el punto ✓'+(DIA_RED ? ' — guardado en el móvil' : ' — el encargado lo ve al instante'));  }; if(dia.pasado) preguntaDemo('¿Rectificar la asistencia de esta salida cerrada? Puede cambiar las cuentas. Revisa cualquier reclamación ya presentada.', marca); else marca(); };
       d.querySelectorAll('.pax-b').forEach(function(b){ b.onclick=function(){ var an=ancla(b.parentNode); ajustarPax(t, a, +b.dataset.d); anclaRestaura(an); }; });
       if (dePago){ var eur=d.querySelector('.eur'); eur.onclick=function(){ pulsaPagoAg(t, a, dia, eur); }; franjaPagoAg(d, t, a, dia); }
       /* El privado no se mueve a otra salida: lo que cambia es la hora de la suya. */

@@ -179,10 +179,20 @@ label+.tf-mas{padding-left:34px}
 .letra{margin-top:18px;font-size:15px;color:var(--texto);max-width:62em}
 
 /* ── La web a medida ── */
-.tu-web{background:var(--menta);display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(36px,6vw,100px);align-items:center;padding-left:0}
-.tu-web-foto{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;object-position:top;border-radius:0 12px 12px 0}
-.tu-web figcaption{padding:12px 0 0 var(--lado)}
-.tu-web-texto{margin:18px 0 24px;max-width:32em}
+/* Dos muestras y no una (27-dic-2026): con una sola parecía que todas las webs salen iguales.
+   Van de borde a borde, y la de Sevilla más ancha porque el dibujo pide sitio. */
+.tu-web{background:var(--menta);padding-inline:0}
+.tu-web-cab{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px clamp(36px,6vw,100px);align-items:start;padding-inline:var(--lado)}
+.tu-web-texto{margin:6px 0 24px;max-width:32em}
+.muestras{display:grid;grid-template-columns:minmax(0,1.28fr) minmax(0,1fr);gap:clamp(20px,2.6vw,40px);margin-top:clamp(36px,4.4vw,64px)}
+.muestra-foto{width:100%;height:clamp(300px,33vw,640px);object-fit:cover;object-position:left top}
+.muestras figure:first-child .muestra-foto{border-radius:0 12px 12px 0}
+.muestras figure:last-child .muestra-foto{border-radius:12px 0 0 12px}
+.muestras figcaption{padding-top:14px;max-width:34em}
+.muestras figure:first-child figcaption{padding-left:var(--lado)}
+.muestras figure:last-child figcaption{padding-right:var(--lado)}
+.muestras figcaption a{display:flex;width:fit-content;align-items:center;min-height:44px;font-weight:700;text-underline-offset:5px}
+.muestras-nota{padding:10px var(--lado) 0}
 .incluye{margin-top:14px}
 
 /* ── Quiénes somos, dudas y cierre ── */
@@ -217,17 +227,17 @@ label+.tf-mas{padding-left:34px}
   .hero-texto{padding:14px var(--lado) 26px}
   .ruta{order:1}
   .ventana{order:2;margin:0 var(--lado) 34px;max-width:640px}
-  .dos,.calc,.tu-web{grid-template-columns:minmax(0,1fr)}
+  .dos,.calc,.tu-web-cab{grid-template-columns:minmax(0,1fr)}
   .entradas ul{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .tu-web{padding-left:var(--lado)}
-  .tu-web-foto{border-radius:10px}
-  .tu-web figcaption{padding-left:0}
 }
 @media(max-width:700px){
   .cabecera{padding-block:12px;gap:14px}
   .alta{display:none}
   .hero{padding-top:68px}
   .hero-texto .boton{flex:1}
+  .muestras{grid-template-columns:minmax(0,1fr);gap:30px;padding-inline:var(--lado)}
+  .muestras figure:nth-child(n) .muestra-foto{height:auto;aspect-ratio:16/10;border-radius:10px}
+  .muestras figure:nth-child(n) figcaption{padding-inline:0}
   .lead{margin:16px 0 20px}
   .ruta{height:74px;margin-inline:12px}
   .ruta>svg{height:44px}
