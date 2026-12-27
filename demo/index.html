@@ -765,12 +765,16 @@
   .vista-opciones{ display:flex; flex-wrap:wrap; gap:8px; margin:0 0 14px; }
   .vista-opciones > button[aria-current="page"]{ background:var(--acc); color:#fff; border-color:var(--acc); }
 
-  /* chat: bandeja de preguntas derivadas a ti, arriba del todo */
-  .der-chat{ background:var(--gold-soft); border:1px solid var(--gold); border-radius:14px;
-    padding:13px 16px; margin:0 0 14px; max-width:640px; }
-  .der-item{ display:flex; justify-content:space-between; gap:10px; align-items:center;
-    flex-wrap:wrap; padding:8px 0; border-top:1px dashed var(--gold); }
-  .der-item:first-child{ border-top:0; }
+  /* «Mensajes»: quien espera respuesta, y su conversación al abrirla (27-dic-2026). */
+  .dm-fila{ border-top:1px solid var(--line); }
+  .dm-fila > summary{ padding:12px 0; min-height:44px; box-sizing:border-box; cursor:pointer; font-size:15px; font-weight:700; }
+  .dm-fila > summary small{ display:block; margin-top:3px; font-size:13px; font-weight:400; color:var(--muted); }
+  .dm-hilo{ display:flex; flex-direction:column; gap:8px; max-width:640px; padding-bottom:14px; }
+  .dm-hilo > p{ margin:0; }
+  .dm-hilo > .dm-msg{ align-self:flex-start; max-width:86%; padding:9px 12px; border-radius:12px; background:var(--paper);
+    border:1px solid var(--line); font-size:15px; line-height:1.45; white-space:pre-line; overflow-wrap:anywhere; }
+  .dm-hilo > .dm-tuya{ align-self:flex-end; background:var(--acc-soft); border-color:transparent; }
+  .dm-hilo textarea{ width:100%; min-height:84px; box-sizing:border-box; font:inherit; font-size:15px; }
 
   /* ---------- vista previa del viajero: propina + reseña en una pantalla ---------- */
   /* ---- la ficha de un guía ---- */
@@ -880,7 +884,8 @@
   .vj-nota ul{ padding-left:17px; margin:0; }
   .vj-nota .mini{ color:#8fb0a6; }
   @media (max-width:980px){ .vj-nota{ display:none; } }
-  @media (max-width:760px){ .app{ grid-template-columns:1fr; } aside.demo-sidebar{ position:static; height:auto; }
+  /* La fila del menú, a su alto: en una pantalla corta se repartía el sobrante y salía media pantalla verde (27-dic-2026). */
+  @media (max-width:760px){ .app{ grid-template-columns:1fr; grid-template-rows:auto 1fr; } aside.demo-sidebar{ position:static; height:auto; }
     /* min-width:0 — sin esto «main» es un elemento de rejilla que NO puede encogerse por
        debajo de su contenido: las tablas anchas (equipo, liquidación, canales) estiraban
        la columna a 694 px y el overflow-x:hidden de la página las recortaba. */
@@ -1473,8 +1478,8 @@ html:not(.sin-plano)::before{ inset:0 0 auto; height:100vh; background:linear-gr
 
   <div class="card">
     <div class="fila" style="justify-content:space-between; flex-wrap:wrap; gap:10px;">
-      <span><b>📥 3 clientes esperando respuesta</b> <span class="mini muted">en la bandeja de GuIA (2 min de espera media)</span></span>
-      <button class="btn mini sec" onclick="ir('chat')">Ver la bandeja</button>
+      <span><b id="dia-esperan">📥 2 viajeros esperan tu respuesta</b> <span class="mini muted">lo que GuIA no supo contestar</span></span>
+      <button class="btn mini sec" onclick="ir('noshow')">Contestar</button>
     </div>
     <div class="fila" style="justify-content:space-between; flex-wrap:wrap; gap:10px; margin-top:8px; padding-top:8px; border-top:1px dashed var(--line);">
       <span><b>👎 1 respuesta de GuIA marcada poco útil</b> <span class="mini muted">enséñale la buena y no volverá a fallar</span></span>
@@ -1495,14 +1500,6 @@ html:not(.sin-plano)::before{ inset:0 0 auto; height:100vh; background:linear-gr
       <button id="sw-wa" class="on" aria-pressed="true" onclick="cambiaCanalChat('wa')">WhatsApp</button>
       <button id="sw-web" aria-pressed="false" onclick="cambiaCanalChat('web')">🌐 Web de la empresa</button>
     </span>
-  </div>
-
-  <div class="der-chat" id="der-chat">
-    <div class="fila" style="justify-content:space-between; flex-wrap:wrap; gap:8px;">
-      <b style="font-size:13px;">⚑ Preguntas derivadas a ti</b>
-      <span class="mini muted">Revisa lo que pasa al equipo, confirma los datos y prueba después la respuesta.</span>
-    </div>
-    <div id="der-chat-lista"></div>
   </div>
 
   <div class="chat" id="chat-wa-wrap">
@@ -1553,7 +1550,7 @@ html:not(.sin-plano)::before{ inset:0 0 auto; height:100vh; background:linear-gr
 
   <div class="card exc" id="card-derivadas" style="display:none;">
     <h2>🙋 Preguntas que GuIA no supo responder</h2>
-    <p class="mini muted" style="margin:0 0 8px;">Revisa la pregunta, confirma el dato en el Cerebro y prueba después la respuesta.</p>
+    <p class="mini muted" style="margin:0 0 8px;">Enséñale la respuesta o completa el dato y la próxima vez contestará sola. A quien espera se le contesta en «Mensajes». <b id="derivadas-marcador"></b></p>
     <div id="lista-derivadas"></div>
   </div>
 
@@ -1594,14 +1591,12 @@ html:not(.sin-plano)::before{ inset:0 0 auto; height:100vh; background:linear-gr
 
 <!-- ================= ANTI NO-SHOW ================= -->
 <section class="vista" id="v-noshow">
-  <div class="cab"><h1>Mensajes</h1><span class="sub">mañana 10:00 · la confirmación va a quien todavía no ha confirmado</span></div>
-  <div class="card">
-    <h2>⚖️ A quién se le puede escribir</h2>
-    <p class="mini muted" style="margin:0;">A quien tiene una reserva se le puede escribir sobre <b>su reserva</b>, venga de donde venga: es un servicio, no publicidad. <details class="mas"><summary>ⓘ más</summary><span class="mas-p">El <b>enlace de reseñas</b> sí es publicidad:
-      solo a quien dijo que sí, al reservar o de palabra (lo apuntas tú).<br><br>Si alguien te pide que <b>no le escribas más</b>,
-      lo marcas en la misma pantalla desde la que mandas y no vuelve a salir, tampoco en su próxima reserva.</span></details></p>
-  </div>
-
+  <div class="cab"><h1>Mensajes</h1><span class="sub">quien te espera y lo que toca mandar · mañana 10:00</span></div>
+  <!-- UNA SOLA PANTALLA (27-dic-2026), como en la app: primero quien ha preguntado y espera, debajo
+       lo que toca mandar, y las reglas detrás de «Cuándo y a quién». -->
+  <div class="card" id="dm-esperan"></div>
+  <div class="card" id="dm-mandar"></div>
+  <div id="dm-reglas" hidden>
   <div class="card" id="ns-franja" style="box-shadow:inset 4px 0 0 var(--acc);">
     🌙 <b>Los recordatorios se preparan de 8:00 a 21:00.</b>
     Los de fuera de esa franja pasan a las 8:00 de la mañana siguiente.
@@ -1613,7 +1608,7 @@ html:not(.sin-plano)::before{ inset:0 0 auto; height:100vh; background:linear-gr
       <tr><th>Reserva</th><th>Canal</th><th>Qué recibe</th></tr>
     </table>
     <div class="fila" style="justify-content:space-between; gap:10px; margin:12px 0 0;"><span class="mini">🔗 Cada mensaje lleva el enlace de su reserva: cómo llegar y los botones para avisarte.</span><button type="button" class="btn mini sec" onclick="abreReservaMuestra()">Ver lo que abre el enlace</button></div>
-    <div class="mini muted" style="margin:10px 0 0;">Cuando te contesta que viene y lo marcas, le toca el recordatorio. Las respuestas te llegan a tu WhatsApp: Audutor no las lee.</div>
+    <div class="mini muted" style="margin:10px 0 0;">El recordatorio va a todos menos a quien te ha dicho que no viene. Las respuestas te llegan a tu WhatsApp: Audutor no las lee.</div>
   </div>
 
   <div class="card" id="card-posttour">
@@ -1649,6 +1644,14 @@ html:not(.sin-plano)::before{ inset:0 0 auto; height:100vh; background:linear-gr
         <table id="tabla-riesgo"><tr><th>Reserva</th><th>Riesgo de no-show</th></tr></table>
       </div>
     </details>
+  </div>
+
+  <div class="card">
+    <h2>⚖️ A quién se le puede escribir</h2>
+    <p class="mini muted" style="margin:0;">A quien tiene una reserva se le puede escribir sobre <b>su reserva</b>, venga de donde venga: es un servicio, no publicidad. <details class="mas"><summary>ⓘ más</summary><span class="mas-p">El <b>enlace de reseñas</b> sí es publicidad:
+      solo a quien dijo que sí, al reservar o de palabra (lo apuntas tú).<br><br>Si alguien te pide que <b>no le escribas más</b>,
+      lo marcas en la misma pantalla desde la que mandas y no vuelve a salir, tampoco en su próxima reserva.</span></details></p>
+  </div>
   </div>
 </section>
 
@@ -9357,7 +9360,7 @@ function tdAplica(datos){
     titulo: datos.titulo || '', visita: datos.visita || '',
     horas: datos.horas || '', punto: datos.punto || '', dur: datos.dur || '' });
   S.tours = [t]; S.tourChat = 0; S.tourKb = 0;
-  S.derivadas = []; S.aprendidas = [];
+  S.derivadas = []; S.aprendidas = []; S.contestadas = [];
   pintaTenant();
   try { location.replace('#' + (location.hash.slice(1).split('&')[0] || 'operaciones') +
     '&tu=' + tdCodifica(datos)); } catch(e){}
@@ -9442,10 +9445,10 @@ function tdArranca(){
 var SUPLEMENTOS={
   chat:      { n:'GuIA · Probar GuIA', plan:'Pro', d:'El asistente que atiende a tus clientes en el chat de tu web: consulta los hechos de cada tour y pasa al equipo lo que no puede resolver. Prueba sus respuestas antes de abrirlo a viajeros.' },
   datos:     { n:'GuIA · Cerebro', plan:'Pro', d:'Los datos de cada tour, que son lo único que dice GuIA. Sin GuIA los rellenas en «Tours», para tu página de reservas.' },
-  cerebro:   { n:'GuIA · Preguntas y respuestas', plan:'Pro', d:'Lo que GuIA ya contesta, lo que no supo contestar y las respuestas que le enseñas tú.' },
+  cerebro:   { n:'GuIA · Lo que no supo', plan:'Pro', d:'Lo que GuIA ya contesta, lo que no supo contestar y las respuestas que le enseñas tú.' },
   /* No es un complemento: va con el plan, desde Pro. La demo los enseñaba abiertos en Esencial
      cuando la app ya los cerraba desde el 8-dic-2026. */
-  noshow:    { n:'Mensajes', plan:'Pro', d:'La confirmación de la víspera, el recordatorio del día y el aviso a quien no llega, ya escritos para cada viajero. Tú los envías desde tu móvil.' },
+  noshow:    { n:'Mensajes', plan:'Pro', d:'Lo que toca mandar a cada viajero: la confirmación de la víspera, el recordatorio del día y el aviso a quien no llega, ya escritos para cada viajero. Tú los envías desde tu móvil.' },
   web:       { n:'Tu página de reservas', plan:'todos', d:'Tu página pública, sacada de lo que ya escribiste en el Cerebro: un bloque por tipo de pregunta y un campo vacío no sale. EL TOUR SE RESERVA AQUÍ, contra el aforo de verdad; los que llevan precio necesitan tu dirección de cobro. También abre la página de cada guía con su QR. Va en todos los planes: en Esencial con la marca «con Audutor», en los planes de pago con la tuya.' },
   cuadro:    { n:'Resultados', plan:'todos', d:'La analítica del negocio: ocupación, canales, propina por guía y por franja, no-shows. Para decidir con datos, no a ojo.' },
   liquidacion:{ n:'Liquidación a guías', plan:'todos', d:'La cuenta de cada tour siempre cuadrada: reparto por % o tarifa fija, coste de canal, CSV e imprimir. El guía nunca paga.' },
@@ -9925,7 +9928,9 @@ function ir(v){
   history.replaceState(null,'','#'+v);
   cierraMenuMovil();
   var ov=document.getElementById('gate-overlay');
-  if (bloqueado(v)){ sec.classList.add('borroso'); pintaGate(v); ov.style.display='block'; window.scrollTo(0,0); }
+  if (v==='noshow' && ARRANCADA) pintaMensajes();
+  /* En Esencial con GuIA se contesta igual: el candado va solo en lo de mandar, como en la app. */
+  if (bloqueado(v) && !(v==='noshow' && !bloqueado('chat'))){ sec.classList.add('borroso'); pintaGate(v); ov.style.display='block'; window.scrollTo(0,0); }
   else { ov.style.display='none'; }
   pintaGatesInline();   // gates inline de la vista (noshow / conciliación), según el plan activo
   /* Al arrancar se pinta al final del todo, cuando ya está asignado lo que hace falta. */
@@ -9942,7 +9947,7 @@ document.querySelectorAll('aside nav a').forEach(function(a){
    entrada para GuIA y otra para las cuentas, como en el panel (`SECCIONES` de mando.js), y
    sin esta barra el Probar GuIA, la Conciliación y el Cuadro quedaban sin camino. Cada vista
    sigue siendo la suya: los enlaces de toda la demo a #chat o #cuadro llevan a donde iban. */
-var VISTAS_JUNTAS = [ [['canales','Correo'],['web','Página de reservas']], [['datos','Cerebro'],['cerebro','Preguntas y respuestas'],['chat','Probar GuIA']], [['liquidacion','Liquidación a guías'],['ahorro','Conciliación y ahorro'],['cuadro','Resultados']] ];
+var VISTAS_JUNTAS = [ [['canales','Correo'],['web','Página de reservas']], [['datos','Cerebro'],['cerebro','Lo que no supo'],['chat','Probar GuIA']], [['liquidacion','Liquidación a guías'],['ahorro','Conciliación y ahorro'],['cuadro','Resultados']] ];
 VISTAS_JUNTAS.forEach(function(grupo){
   grupo.forEach(function(op){
     var sec = document.getElementById('v-'+op[0]); if (!sec) return;
@@ -11568,45 +11573,101 @@ function trEN(txt){ return HECHOS_EN[(txt||'').trim()] || null; }
 
 
 
-function pintaDerivadasChat(){
-  var lista=document.getElementById('der-chat-lista'); if(!lista) return;
-  lista.innerHTML='';
-  var mk=marcadorGuia();
-  if (mk.total){
-    var pz=[mk.sola+' de '+mk.total+' resueltos sin que tocaras el móvil'];
-    if (mk.huecos) pz.push(mk.porHuecos+' se apagan rellenando '+mk.huecos+' hueco'+(mk.huecos>1?'s':''));
-    if (mk.aproposito) pz.push(mk.aproposito+' van a ti a propósito');
-    lista.innerHTML='<p class="mini" style="margin:0 0 8px;"><b>'+pz.join(' · ')+'</b></p>';
-  }
-  if(!S.derivadas.length){
-    lista.innerHTML+='<p class="mini muted" style="margin:6px 0 0;">✅ No hay preguntas pendientes registradas en esta demo. Prueba las respuestas de GuIA y revisa las consultas que pasen al equipo.</p>';
+/* ── «MENSAJES»: quien espera respuesta y lo que toca mandar (27-dic-2026) ──
+   Quien espera sale de `S.derivadas`, lo mismo que alimenta «Lo que no supo»: si pruebas a GuIA y no
+   sabe algo, aparece aquí. Contestar no le enseña nada; eso se ofrece después, y solo si sirve. */
+S.contestadas = [];
+function pintaMensajes(){ pintaEsperan(); pintaPorMandar(); }
+function esperanDemo(){ return S.derivadas.filter(function(d){ return !d.contestada; }); }
+function pintaEsperan(){
+  var c=document.getElementById('dm-esperan'), l=esperanDemo(), dia=document.getElementById('dia-esperan'); if (!c) return;
+  if (dia){ dia.textContent='📥 '+l.length+plural(l.length,' viajero espera',' viajeros esperan')+' tu respuesta'; dia.closest('.fila').style.display=l.length?'':'none'; }
+  c.textContent='';
+  if (bloqueado('chat')){
+    c.appendChild(creaDia('h2','','Te esperan'));
+    c.appendChild(creaDia('p','mini muted','Con GuIA, lo que un viajero pregunte y ella no sepa contestar aparece aquí, con su conversación, y le contestas sin cambiar de pantalla.'));
+    var ver=creaDia('button','btn mini sec','Probar con GuIA'); ver.type='button'; ver.onclick=function(){ contrataDemo('guia'); }; c.appendChild(ver);
     return;
   }
-  S.derivadas.slice().sort(function(a,b){ return (b.veces||1)-(a.veces||1) }).forEach(function(dv){
-    var nombreTour=(S.tours.filter(function(t){return t.id===dv.tourId})[0]||{}).nombre||'';
-    var mo=motivoDerivada(dv);
-    var d=document.createElement('div'); d.className='der-item';
-    d.innerHTML='<span style="flex:1; min-width:200px;">«'+dv.q.replace(/</g,'&lt;')+'» '+
-      ((dv.veces||1)>1?'<span class="chip ambar">×'+dv.veces+'</span>':'')+
-      '<span class="chip '+mo.clase+'">'+mo.chip+'</span><br>'+
-      '<span class="mini muted">'+(dv.hace||'recién llegada')+' · '+(dv.canal||'WhatsApp')+' · '+nombreTour+'</span></span>';
-    var b=document.createElement('button'); b.className='btn mini';
-    b.textContent = (dv.tipo==='cortafuegos'||dv.tipo==='persona') ? 'Contestar tú' : 'Responder y enseñar a GuIA';
-    b.onclick=function(){ responderDerivada(dv.q); };
-    d.appendChild(b); lista.appendChild(d);
-  });
+  c.appendChild(creaDia('h2','','Te esperan'+(l.length?' · '+l.length:'')));
+  if (!l.length) c.appendChild(creaDia('p','mini muted','Nadie espera respuesta. Cuando GuIA no sabe contestar a un viajero, su pregunta aparece aquí.'));
+  l.forEach(function(d){ c.appendChild(filaEspera(d)); });
+  if (S.contestadas.length){
+    var ya=creaDia('details','dm-fila'); ya.appendChild(creaDia('summary','','Ya contestadas · '+S.contestadas.length));
+    S.contestadas.forEach(function(x){ var h=creaDia('div','dm-hilo'); h.appendChild(creaDia('p','dm-msg',x.q)); h.appendChild(creaDia('p','dm-msg dm-tuya',x.a)); ya.appendChild(h); });
+    c.appendChild(ya);
+  }
 }
-/* Lleva la pregunta derivada al flujo de enseñanza del Cerebro (mismo que el botón
-   «🎓 Enséñale la respuesta» de la tarjeta de derivadas): rellena la pregunta y
-   lleva el foco a la respuesta. */
-function responderDerivada(q){
-  ir('cerebro');
-  document.getElementById('ens-q').value=q;
-  setTimeout(function(){
-    var ea=document.getElementById('ens-a');
-    ea.scrollIntoView({behavior:'smooth', block:'center'});
-    ea.focus();
-  }, 80);
+function filaEspera(d){
+  var web=/web/i.test(d.canal||''), f=creaDia('details','dm-fila'), s=creaDia('summary','',d.q), h=creaDia('div','dm-hilo');
+  s.appendChild(creaDia('small','',(web?'Tu web':d.canal||'WhatsApp')+' · '+(d.hace||'ahora mismo'))); f.appendChild(s); f.appendChild(h);
+  h.appendChild(creaDia('p','mini muted',web?'Lo lee en el chat de tu web cuando vuelva.':'Le llega por WhatsApp.'));
+  var t=creaDia('textarea'); t.setAttribute('aria-label','Tu respuesta'); t.placeholder='Tu respuesta'; h.appendChild(t);
+  function boton(txt,clase,fn,en){ var b=creaDia('button','btn mini '+clase,txt); b.type='button'; b.onclick=fn; en.appendChild(b); return b; }
+  var acc=creaDia('div','fila'); h.appendChild(acc);
+  boton('Enviar','',function(){
+    var a=t.value.trim(); if (!a){ t.focus(); return; }
+    d.contestada=true; S.contestadas.unshift({ q:d.q, a:a });
+    h.textContent=''; h.appendChild(creaDia('p','dm-msg dm-tuya',a));
+    var e=creaDia('p','mini muted','En la app le llega así. Esta demo no envía nada.'); e.setAttribute('role','status'); h.appendChild(e);
+    /* Enseñarle sirve cuando no conocía la pregunta. Lo que va a una persona a propósito —un
+       descuento, una urgencia— seguiría viniendo a ti aunque se lo enseñaras. */
+    if (d.tipo==='sin-regla'){
+      var o=creaDia('div','fila'); o.appendChild(creaDia('b','mini','¿Que GuIA lo conteste sola la próxima vez?')); h.appendChild(o);
+      boton('Enseñárselo','',function(){
+        document.getElementById('ens-ambito').value='empresa'; document.getElementById('ens-q').value=d.q; document.getElementById('ens-a').value=a; ensenar(); },o);
+      boton('Ahora no','sec',function(){ o.remove(); },o);
+    }
+    var n=esperanDemo().length; f.parentNode.querySelector('h2').textContent='Te esperan'+(n?' · '+n:'');
+  },acc);
+  return f;
+}
+/* La confirmación de mañana, con el mismo texto que la app (`canal.compone`). */
+function mensajeVispera(t,a){
+  var ficha=fichaDeTit(t.tit), punto=ficha && ficha.kb.punto;
+  return '¡Hola, '+a.n+'! Mañana tienes «'+t.tit+'» a las '+t.hora+'.'+(punto?' Nos vemos en '+punto+'.':'')+
+    ' ¿Nos confirmas que venís '+a.p+plural(a.p,' persona',' personas')+'? Con un «sí» me vale. '+
+    'Si al final no podéis venir, dínoslo y así no os esperamos 🙂'+DIA_TXT.enlace(a);
+}
+function pintaPorMandar(){
+  var c=document.getElementById('dm-mandar'), reglas=document.getElementById('dm-reglas'); if (!c) return; c.textContent='';
+  function boton(txt,clase,fn,en,quien){ var b=creaDia('button','btn mini '+clase,txt); b.type='button'; b.onclick=fn; if (quien) b.setAttribute('aria-label',txt+': '+quien); en.appendChild(b); return b; }
+  var cab=creaDia('div','fila'), tit=creaDia('h2','','Por mandar'); cab.style.justifyContent='space-between'; tit.style.margin='0'; cab.appendChild(tit); c.appendChild(cab);
+  if (bloqueado('noshow')){
+    reglas.hidden=true; tit.textContent='🔒 Por mandar';
+    c.appendChild(creaDia('p','mini muted','Los mensajes anti no-show van desde Pro: la víspera piden confirmación, el día del tour recuerdan dónde y a qué hora, y avisan a quien no llega.'));
+    boton('Ver con Pro','',function(){ cambiarPlan('pro'); },c); return;
+  }
+  var rb=boton('Cuándo y a quién','sec',function(){ reglas.hidden=!reglas.hidden; rb.setAttribute('aria-expanded',String(!reglas.hidden)); if (!reglas.hidden) reglas.scrollIntoView({block:'start'}); },cab);
+  rb.setAttribute('aria-expanded',String(!reglas.hidden)); rb.setAttribute('aria-controls','dm-reglas');
+  var s=salidaDeManana(), res=s?(s.t.res||[]).filter(function(a){ return !a.walkin && !a.conf && !a.tarde && !a.noPuede; }):[];
+  var l=res.filter(function(a){ return !a.escrito; }), faltan=res.filter(function(a){ return a.escrito; });
+  if (l.length){
+    tit.textContent='Por mandar · '+l.length;
+    c.appendChild(creaDia('p','mini muted','No salen solos: cada uno se abre en tu WhatsApp ya escrito, lo mandas y lo marcas. Mañana a las '+s.t.hora+' · '+s.t.tit+'.'));
+    /* Seguidos, o la lista plegada desde cuatro, como en la app: nueve filas eran dos pantallas del móvil. */
+    if (l.length<2) S.seguidos=false;
+    else boton(S.seguidos?'Ver la lista':'Mandar los '+l.length+' seguidos',S.seguidos?'sec':'',function(){ S.seguidos=!S.seguidos; pintaPorMandar(); },c);
+    var texto=creaDia('p','escribir-texto',mensajeVispera(s.t,l[0])), filas=creaDia('div','escribir-filas'), pl=l.length>3 && !S.seguidos; c.appendChild(texto);
+    if (pl){ var det=creaDia('details','dm-fila'); det.open=!!S.listaAbierta; det.ontoggle=function(){ S.listaAbierta=det.open; };
+      det.appendChild(creaDia('summary','','Ver a los '+l.length+', uno a uno')); det.appendChild(filas); c.appendChild(det); } else c.appendChild(filas);
+    (S.seguidos?l.slice(0,1):l).forEach(function(a){
+      var f=creaDia('div','escribir-fila'), q=creaDia('div','escribir-quien'), h=creaDia('div','escribir-hace');
+      q.appendChild(creaDia('b','',a.n+' · '+a.p+'p')); q.appendChild(creaDia('small','',a.canal==='Civitatis'?DIA_TXT.sinTelefono(a.canal):a.canal));
+      f.appendChild(q); f.appendChild(h); filas.appendChild(f);
+      boton('Abrir WhatsApp','sec',function(){ texto.textContent=mensajeVispera(s.t,a); toast('En la app se abre tu WhatsApp con este mensaje; lo envías tú'); },h,a.n);
+      boton('✓ Mandado',S.seguidos||l.length===1?'':'sec',function(){ a.escrito=relojDia(HORA_DEMO); pintaPorMandar(); },h,a.n);
+    });
+  } else c.appendChild(creaDia('p','mini muted',s?'Nada por mandar para mañana.':'Mañana no hay ninguna salida: nada que mandar.'));
+  if (!faltan.length) return;
+  c.appendChild(creaDia('h3','','Falta que te digan si vienen · '+faltan.length));
+  c.appendChild(creaDia('p','mini muted','Ya se lo has preguntado. Cuando te contesten, márcalo aquí.'));
+  faltan.forEach(function(a){
+    var f=creaDia('div','escribir-fila'), q=creaDia('div','escribir-quien'), h=creaDia('div','escribir-hace');
+    q.appendChild(creaDia('b','',a.n+' · '+a.p+'p')); q.appendChild(creaDia('small','',DIA_TXT.escritoA(a.escrito))); f.appendChild(q); f.appendChild(h); c.appendChild(f);
+    function marca(k){ return function(){ a[k]=true; if (k==='conf') a.dijoSi=true; pintaPorMandar(); pintaNoshow(); }; }
+    boton('✓ '+DIA_TXT.viene,'',marca('conf'),h,a.n); boton(DIA_TXT.llegaTarde,'sec',marca('tarde'),h,a.n); boton(DIA_TXT.noPuede,'sec',marca('noPuede'),h,a.n);
+  });
 }
 /* Conmutador WhatsApp / web: el estado vive en S.chatCanal, así que se conserva
    al navegar entre vistas (ir() no reconstruye el DOM del chat). */
@@ -11886,6 +11947,10 @@ function pintaCerebro(){
   // derivadas pendientes (con su tour)
   var card=document.getElementById('card-derivadas');
   var ld=document.getElementById('lista-derivadas'); ld.innerHTML='';
+  var mk=marcadorGuia(), pz=[mk.sola+' de '+mk.total+' contestados sin ti'];
+  if (mk.huecos) pz.push(mk.porHuecos+' se apagan rellenando '+mk.huecos+plural(mk.huecos,' dato',' datos'));
+  if (mk.aproposito) pz.push(mk.aproposito+' van a ti a propósito');
+  document.getElementById('derivadas-marcador').textContent=mk.total?pz.join(' · '):'';
   if (S.derivadas.length){
     card.style.display='block';
     /* Por frecuencia, no por llegada: lo que más se repite es lo que más trabajo te
@@ -11912,7 +11977,7 @@ function pintaCerebro(){
           else toast('Búscalo en el Cerebro: '+mo.chip); };
       } else if (dv.tipo==='cortafuegos' || dv.tipo==='persona'){
         b.textContent='✍️ Contestar tú';
-        b.onclick=function(){ toast('Esta va a ti a propósito — contéstala por el canal del viajero'); };
+        b.onclick=function(){ ir('noshow'); };
       } else {
         b.textContent='🎓 Enséñale la respuesta';
         b.onclick=function(){ document.getElementById('ens-q').value=dv.q;
@@ -11925,7 +11990,7 @@ function pintaCerebro(){
   pintaSelectorChat();
   pintaEnsAmbito();
   pintaRespuestas();
-  pintaDerivadasChat();   // la bandeja de derivadas arriba del chat comparte la misma fuente
+  pintaEsperan();   // «Te esperan», en Mensajes, sale de las mismas derivadas
 }
 function ensenar(){
   var q=document.getElementById('ens-q').value.trim();
@@ -12244,7 +12309,8 @@ function reservasNoshow(){
            aquí hacía que un jueves la pantalla diera por tranquilas a personas que no
            habían contestado nada. */
         confirmo:   r.conf ? 1 : 0,
-      }
+      },
+      no: r.noPuede,
     };
   });
 }
@@ -12267,13 +12333,14 @@ function razonesDe(r){
     .map(function(x){ return x.corto }).join(' + ') || 'sin señales';
 }
 /* La cadencia de fábrica del panel (mensajes.js): la confirmación, 20 h antes, a quien no ha
-   confirmado; el recordatorio, 3 h antes, a quien sí. Si las 3 h antes caen antes de las 8:00,
+   confirmado; el recordatorio, 3 h antes, a todos menos a quien dijo que no viene. Si las 3 h antes caen antes de las 8:00,
    se proponen para las 8:00 (horas de silencio). Hasta el 14-nov-2026 dependía de un «Modo
    inteligente» por riesgo, con avisos a 72 h y a 45 min que el producto no tiene. */
 function cadencia(r, hora){
   var temprano = (parseInt(hora,10)||10) - 3 < 8 ? ' ⏰→8:00' : '';
+  if (r.no) return 'Nada más: ha dicho que no viene';
   if (r.f.confirmo) return '3 h antes, recordatorio por WhatsApp'+temprano;
-  return '20 h antes, confirmación por WhatsApp · 3 h antes, recordatorio si confirma'+temprano;
+  return '20 h antes, confirmación por WhatsApp · 3 h antes, recordatorio'+temprano;
 }
 function pintaNoshow(){
   var alto=+document.getElementById('ns-alto').value, medio=+document.getElementById('ns-medio').value;
@@ -12311,8 +12378,7 @@ function pintaNoshow(){
      acertaba de casualidad —todos los días del ciclo abren a las 10:00—; el día que un
      guion empiece a otra hora, mentiría. */
   var sub = document.querySelector('#v-noshow .sub');
-  if (sub) sub.textContent = 'mañana ' + s.t.hora + ' · ' + s.t.tit +
-    ' · la confirmación va a quien todavía no ha confirmado';
+  if (sub) sub.textContent = 'quien te espera y lo que toca mandar · mañana ' + s.t.hora + ', ' + s.t.tit;
 }
 
 
@@ -13260,7 +13326,7 @@ CAMPOS_EMPRESA.forEach(function(c){ if ((S.kbEmpresa[c.k]||'').trim())
 S.tours.forEach(function(t){ CAMPOS_KB.forEach(function(c){ if ((t.kb[c.k]||'').trim())
   S.recientes.push({ tipo:'kb', tourId:t.id, k:c.k, seed:true }); }); });
 seedDispo(); seedCobertura();
-siembraDia(); pintaNoshowCfg(); pintaNoshow(); pintaLiq(); pintaCerebro(); pintaPost(); pintaCuadroCanales(); pintaCuadroFranjas(); pintaEquipo(); pintaCanales(); pintaOperaciones();
+siembraDia(); pintaNoshowCfg(); pintaNoshow(); pintaMensajes(); pintaLiq(); pintaCerebro(); pintaPost(); pintaCuadroCanales(); pintaCuadroFranjas(); pintaEquipo(); pintaCanales(); pintaOperaciones();
 ARRANCADA = true;
 /* La pantalla de la dirección se abre AQUÍ, con todo ya asignado: más arriba, recargar en «Página de
    reservas» o en «Cuadro» daba un error que dejaba la demo a medio cargar (24-dic-2026). */
