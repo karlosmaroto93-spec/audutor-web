@@ -934,7 +934,8 @@
   .kpi .v, .num, .plan-sel button b{ font-variant-numeric:tabular-nums; }
   .btn{ transition:background .15s ease, transform .15s ease, box-shadow .15s ease; }
   .btn:hover{ transform:translateY(-1px); box-shadow:0 6px 16px rgba(12,107,86,.20); }
-  .btn.sec:hover{ background:var(--acc-soft); box-shadow:none; }
+  /* La pestaña elegida no cambia al pasar por encima: su letra es blanca y con este fondo no se leía (27-dic-2026). */
+  .btn.sec:where(:not([aria-current="page"], [aria-pressed="true"])):hover{ background:var(--acc-soft); box-shadow:none; }
   .btn:active{ transform:translateY(0); box-shadow:none; }
   a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible{
     outline:2.5px solid var(--acc); outline-offset:2px; border-radius:6px; }

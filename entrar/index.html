@@ -112,6 +112,7 @@ button:disabled{ background:var(--line); color:var(--muted); cursor:default; }
 }
 /* La elegida se distingue por RELIEVE y no solo por color: sobre el carril hundido, la
    activa es la única que parece una tecla levantada. */
+.modo:hover{ background:rgba(255,255,255,.6); color:var(--ink); }  /* sin esto heredaba el verde oscuro de `button:hover` y no se leía (27-dic-2026) */
 .modo[aria-selected="true"]{
   background:var(--paper); color:var(--ink);
   box-shadow:0 1px 2px rgba(74,61,32,.10), 0 2px 6px -2px rgba(74,61,32,.16);
