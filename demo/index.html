@@ -5041,6 +5041,18 @@ function sobraGente(m, conSuma, dicho){
   var ult=/^[\s\S]*?\b(?:de (?:\d{1,2}|un|una|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez)[^y]{0,20}(?:anos?|mes(?:es)?))\b([\s\S]*)$/.exec(m.slice(x.index));
   return !!ult && (ult[1].match(otra)||[]).length>0;
 }
+/* «CÁMBIAME A 4 PERSONAS Y AL SÁBADO» movía el día, se olvidaba de las personas y decía «¡Hecho!» (28-dic-2026). Se hace un
+   cambio por mensaje; el otro se dice que no está hecho, igual que cuando cambia la gente y nombra un día. */
+function genteSinTocar(m){
+  var suya=suyaConocida();
+  var r=m.replace(/\b(?:a )?las? \d{1,2}(?::\d\d)?\b|\d{1,2}:\d\d|\b(?:al?|el|dia|del|lunes|martes|miercoles|jueves|viernes|sabado|domingo) (?:dia )?\d{1,2}\b(?! (?:personas?|adult|nin|plazas?))(?: de [a-z]+)?/g,' ');
+  var x=new RegExp('\\b(?:somos|seremos|vamos|iremos|venimos|vendremos|ser|sean|seamos|para|pon\\w*|a|con) (?:l[oa]s )?('+RE_N_GENTE+')\\b(?! (?:mas|menos|personas? (?:mas|menos))\\b)|\\b('+RE_N_GENTE+') (?:personas?|adult[oa]s?|plazas?)\\b(?! (?:mas|menos)\\b)').exec(r);
+  var dicho=x && x[1]!=='mi' && x[2]!=='mi' ? NUM_GENTE[x[1]||x[2]]||+(x[1]||x[2]) : 0;
+  if (!(dicho && !(suya && dicho===suya.pax)) &&
+      !new RegExp('\\b'+RE_N_GENTE+' (?:personas? )?(?:mas|menos)\\b|\\b(?:anad|agreg|sum|quit|borr|elimin|apunt)\\w*|\\b(?:vienen?|vendran?|traigo|llevo|con) (?:tambien )?(?:mis?|un[oa]?s?|otr[oa]s?) |\\b(?:nin|beb)\\w+').test(r)) return '';
+  if (!suya) return ' El número de personas no lo he cambiado: si ahora sois otros, dímelo aparte.';
+  return ' La reserva sigue siendo para '+suya.pax+(suya.pax===1?' persona':' personas')+': si ahora sois otros, dime cuántos vais en total (por ejemplo, «al final somos '+(dicho && dicho!==suya.pax ? dicho : suya.pax+1)+'») y lo cambio aquí.';
+}
 /** Dice que cambian de número, y el número no está claro. */
 function genteEnDuda(m, t){ return !!cambioDicho(m, t) && !paxCambioDe(m, t); }
 function cambioDicho(m, t){
@@ -5884,6 +5896,28 @@ var RE_PERSONA = new RegExp(
 /* La respuesta a «me duele el pecho» no es ninguna regla: es el número de emergencias y
    el guía, que está al lado. En la bandeja tampoco puede salir como «no la entendió»,
    porque ese chip invita a ENSEÑAR una respuesta — y una emergencia no se automatiza. */
+/* TRES FAMILIAS QUE NO RECIBÍAN EL 112 (auditoría del 28-dic-2026). «Mi abuelo no se levanta» recibía el ritmo del paseo;
+   «me siguen por la calle» y «un hombre me ha tocado», «se lo paso al encargado». Arriba se apuntaron frases sueltas («un
+   hombre nos sigue» sí, «nos sigue un hombre» no); aquí va la forma: quién, y qué le pasa. Lo que se le parece sale por lo
+   que lleva detrás: «no se levanta hasta las 10», «me siguen por Instagram», «el guía que nos ha tocado es genial». */
+var U_ALGUIEN='(?:senor(?:a|es|as)?|hombres?|mujer(?:es)?|personas?|alguien|chic[oa]s?|nin[oa]s?|(?:bis)?abuel(?:it)?[oa]s?|padres?|madre|papa|mama|papi|mami|hij[oa]s?|herman[oa]|espos[oa]|marido|novi[oa]|pareja|amig[oa]s?|suegr[oa]|cunad[oa]|ti[oa]s?|prim[oa]|niet[oa]|sobrin[oa]|companer[oa]|viajer[oa]s?|turistas?|bebe|guia|yerno|nuera|compadre|comadre|colega|vecin[oa]|ancian[oa]|jovenc?i?t?[oa]?)';
+var U_EXTRANO='(?:hombres?|tios?|tipos?|chic[oa]s?|chav[oa]s?|chaval(?:es)?|senor(?:es)?|viejos?|viajeros?|turistas?|desconocid[oa]s?|borrachos?|alguien|sujetos?|individuos?|pibes?|personas?|muchachos?|guey|wey|vato)';
+var U_NO_SE_LEVANTA='no (?:se (?:(?:puede|logra|consigue) )?(?:levanta(?:r(?:se)?)?|incorpora(?:r(?:se)?)?|mueve|mover)|(?:puede|logra|consigue) (?:levantarse|incorporarse|moverse|pararse|ponerse (?:de|en) pie)|se (?:(?:puede|logra) )?para(?:r(?:se)?)?(?= (?:del|en el) (?:suelo|piso)| y | le | ayuda|$))';
+var U_ES_OTRA_COSA='\\b(?! (?:mucho|muy|bien|y sentar\\w*|tan|tanto|rapido|sol[oa]|sin|con|de la (?:cama|silla|siesta|mesa)|del (?:sofa|sillon|asiento|movil))\\b)(?! si no\\b)(?!.{0,40}\\b(?:temprano|pronto|tarde|antes|hasta|hora|horas|despertador|siesta|dormi\\w+|sueno|quieto|quieta)\\b)';
+var RE_URGENCIA_28 = new RegExp(
+  '\\b'+U_ALGUIEN+'\\b.{0,25}\\b(?:'+U_NO_SE_LEVANTA+U_ES_OTRA_COSA+'|no abre los ojos\\b|no l[oea] (?:podemos|puedo|conseguimos|logramos) (?:levantar|despertar|mover)\\b)|\\b(?:mi|nuestr[oa]) \\w+ no se levanta\\b'+U_ES_OTRA_COSA+'|' +
+  '\\b(?:cayo|caid[oa]|suelo|piso|golpe|golpeo)\\b.{0,30}\\b'+U_NO_SE_LEVANTA+U_ES_OTRA_COSA+'|\\b'+U_NO_SE_LEVANTA+'.{0,30}\\b(?:se (?:ha )?(?:cayo|caido)|golpe)\\b|\\bno (?:se |me )?(?:puede |puedo |logra )?levanta(?:r(?:se|me)?)? del (?:suelo|piso)\\b|' +
+  '\\bno (?:podemos|puedo|conseguimos|logramos) levantar(?:l[oea])?(?: a (?:mi |la |el |un |una )?\\w+| al \\w+)? del (?:suelo|piso)\\b|' +
+  /* Le siguen. En presente hace falta lo que va detrás: «me sigue sin llegar» y «nos siguen gustando» no son nadie. */
+  '\\b(?:(?:me|nos) (?:estan?|vienen?|van?|llevan?)\\b.{0,15} (?:siguiendo|persiguiendo)|(?:siguiendo|persiguiendo)(?:me|nos))\\b(?! (?:en|por) (?:instagram|insta|tiktok|facebook|twitter|redes|la web))|' +
+  '\\b(?:me|nos) (?:siguen?|persiguen?|(?:ha|han) seguido|siguio|siguieron)(?=$| por (?:la calle|el (?:centro|barrio|camino|parque)|todas partes|tod[oa])\\b| (?:desde|hasta) (?:hace|que|el|la|mi|nuestro|aqui|casa)\\b| de cerca\\b| y (?:tengo|tenemos|estoy|estamos|no nos|no me|no se|no sabemos)\\b| (?:un[oa]?s?|dos|tres|varios|el mismo) (?:'+U_EXTRANO+'|coche|carro|moto)\\b| alguien\\b)|' +
+  '\\b(?:estoy|estamos) en peligro\\b|\\b(?:mi \\w+|ella) (?:corre|esta en) peligro\\b|\\bcorro peligro\\b|' +
+  /* Le tocan. «Nos ha tocado un guía majo» y «me ha tocado la lotería» son suerte: quien toca va delante, o se dice dónde o sin permiso. */
+  '\\b'+U_EXTRANO+' (?!que )(?:\\w+ )?(?:me|nos|la|le) (?:(?:ha|han|esta|estan|estaba) )?(?:toc(?:ad?)?o|tocando|toca|tocaron|agarr(?:ad?)?o)(?=$| (?:sin (?:mi )?permiso|a mi (?:hija|hijo|amiga|mujer|novia|hermana)|en (?:el tour|la calle|el metro|el bus|el grupo)|otra vez|varias veces|y (?:no|me|nos|tengo|estoy))\\b)|' +
+  '\\b'+U_EXTRANO+' (?:\\w+ )?(?:esta|estaba|estan|ha) (?:tocando|tocado) a (?:mi|una|la|mis)\\b|' +
+  '\\b(?:me|nos|la|le) (?:(?:ha|han|esta|estan) )?(?:toc(?:ad?)?o|tocando|tocaron|toca)\\b.{0,20}\\bsin (?:mi |su |nuestro )?(?:permiso|consentimiento)\\b|' +
+  '\\b(?:toc(?:ad?)?o|tocando|tocaron|toca|agarr(?:ad?)?o|agarraron|agarrando|pellizc(?:ad?)?o|pellizcaron) (?:el |la |las |los |mis |una )?(?:culo|nalgas?|trasero|pechos?|tetas?|senos?|entrepierna|genitales)\\b|\\b(?:agarr(?:ad?)?o|agarraron|pellizc(?:ad?)?o|pellizcaron) la cola\\b|' +
+  '\\b'+U_EXTRANO+' (?:\\w+ )?(?:me|nos|la|le) (?:(?:ha|han|esta|estaba) )?(?:toc(?:ad?)?o|tocando|tocaron) (?:el|la|las|los) (?:piernas?|muslos?|cintura|cara|pelo|cuello|espalda|boca)\\b|\\b(?:estan?|estaban?) tocando a (?:mi|mis|una|la) (?:hij|nin|herman|amig|novi|mujer|madre|espos)\\w*|\\b(?:me|nos|la) (?:quiso|quiere|intento) (?:tocar|besar|agarrar)\\b|\\b(?:intent\\w+|quiso|quiere|trat\\w+ de) (?:tocar|besar|agarrar)(?:me|nos|la)\\b|\\b(?:manose|toquete)\\w+|\\bno (?:para|paran|deja|dejan) de .{0,20}\\b(?:seguir|perseguir|tocar)(?:me|nos)\\b|\\b'+U_EXTRANO+' (?:que )?no (?:me|nos) dejan? (?:ir|irme|irnos|marchar\\w*|en paz)\\b|\\bmet(?:ido|io|en|iendo|ieron) mano\\b|\\bmetiendo(?:me|nos|le) mano\\b|\\btocamientos\\b');
 var RE_URGENCIA = new RegExp(
   /* español */
   // Una agresión, un incendio y un ictus dichos como se dicen: contestaban «se lo paso al encargado» (sexta ronda, 26-dic-2026).
@@ -6054,7 +6088,7 @@ function capaCritica(t, lang){
     return xx ? sEN+'\n\n'+sES : (es ? sES : sEN);
   }
 
-  if (RE_URGENCIA.test(m) || (RE_MALESTAR.test(m) && !RE_NO_VENDRA.test(m))){
+  if (RE_URGENCIA.test(m) || RE_URGENCIA_28.test(/\bsilla de ruedas\b/.test(m) && !/\b(?:cayo|caido|caida|golpe|suelo|piso)\b/.test(m) ? m.replace(/\bno (?:se )?(?:puede )?(?:levanta|mueve|para)\w*/g,' ') : m) || (RE_MALESTAR.test(m) && !RE_NO_VENDRA.test(m))){
     registraDerivada(t, 'urgencia');
     anotaGuia('⚠️ URGENTE: posible emergencia avisada por el chat');
     var uES = 'Si es una emergencia, llama YA al '+emer+' y avisa al guía en el momento — está a tu lado. '+
@@ -6720,6 +6754,12 @@ function respuestaDeCharla(t, m){
   return null;
 }
 
+/* Un cobro que ya ha pasado: a alguien, repetido o que aparece en su tarjeta. En presente y en futuro («¿me cobráis si no
+   voy?», «¿cobráis en efectivo?») es una pregunta y tiene su regla. Sobre lo escrito, que el corrector junta los tiempos. */
+var RE_YA_COBRADO=new RegExp('\\b(?:ha|han|habeis|hais|habian) (?:vuelto a )?(?:cobrar|cobrad?o|descontado|debitado)\\b|\\b(?:me|nos|le|les) (?:cobro|cobraron|cobraste|cobrasteis|desconto|descontaron|debito|debitaron)\\b|'+
+  '\\b(?:cobrad?o|cobros?|cobraron|cobrasteis|pague|pagamos|pagado|cargos?|cargaron|cargado|descontado|descontaron|debitado|debitaron|quitado|quitaron)\\b.{0,30}\\b(?:(?:dos|2|tres|3) veces|doble|duplicad[oa]s?|por duplicado|de mas|demas)\\b|'+
+  '\\b(?:dos|2|tres|3|doble) (?:cargos?|cobros?)\\b|\\b(?:tengo|sale|salen|aparece|aparecen|veo|hecho|hicieron|hicisteis|llegado|llego) (?:un|el|otro|este) (?:cargo|cobro)\\b|\\bpor que (?:me|nos) cobra\\w*|\\b(?:cargo|cobro|pago)\\b.{0,20}\\bno (?:reconozco|entiendo|conozco|es mio)\\b');
+
 /* ── «NO PUEDO IR» NO SIEMPRE ES CANCELAR ────────────────────────────────────────────
    «No puedo ir el jueves, ¿puedo ir el viernes?», «yo no puedo ir pero mi mujer sí», «no podremos
    ir todos», «no puedo ir al baño antes?»: las cuatro CANCELABAN la reserva entera de quien
@@ -6763,10 +6803,19 @@ function faltaAlgoDetras(m){
   if (/\by yo,? (?:al final |finalmente |ya )?$/.test(antes)) return van!==2;
   return /(?:^|\W)yo,? (?:al final |finalmente |ya |personalmente )?$/.test(antes) && van!==1;
 }
+/* «NO PODRÉ IR, IRÁ MI HERMANO CON MI MUJER» CANCELABA LA RESERVA (28-dic-2026): solo se miraba quién iba detrás de un
+   «pero» o un «y», y con una coma se leía «no vienen». Si alguien va, se le regala la plaza o va «en mi lugar», no es que no
+   vaya nadie. «Me viene mal», «va a llover» y «mi madre no va» no son nadie que vaya. */
+function vaOtro(m){
+  var r=m.replace(/\bno (?:(?:me|nos|se|le|les|te|lo|la) )?\w+(?: a)?(?: poder)?(?: (?:ir|venir|asistir|acudir)\b)?|\b(?:me|nos|te|le|les) (?:ha |han )?(?:va|van|viene|vienen|venido|vendra|vendria)\b|\b(?:tren|bus|autobus|metro|avion|vuelo|taxi|coche|carro) (?:va|viene)\b/g,' ');
+  return /\b(?:va|van|ira|iran|vaya|vayan|viene|vienen|vendra|vendran|venga|vengan|asistira|asistiran|acudira|acudiran)\b(?! a (?!(?:ir|venir|asistir|acudir)\b))|\ben (?:mi|nuestro|su) lugar\b|\bpor (?:mi|nosotr[oa]s)\b(?= *$)/.test(r) ||
+    /\b(?:mando|mandamos|mandar\w*|envio|enviare\w*|regal\w+|ced\w+|traspas\w+|dejo|dejamos|paso|pasamos|doy|damos)\b.{0,24}\b(?:a (?:mi|mis|un|una|unos|unas|otr[oa]s?|nuestr[oa]s?|alguien)|al? \w+ (?:amig|prim|herman)\w+)\b|\bse queda\b.{0,20}\bcon (?:la|mi|el|nuestra) (?:reserva|plaza|sitio|entrada)/.test(r);
+}
 function noIrEsDuda(m, t){
   if (RE_QUIZA_NO.test(m)) return 'duda';
   if (/\bno (puedo|podemos|podre|podremos|voy a|vamos a)( poder)? (ir|venir) (al?|hasta|de|andando|caminando|tan|mas|muy|con|en|por(?! (?:enfermedad|motivos?|trabajo|temas?|causas?|una?|problemas?|salud|fiebre|falta|gripe|covid|lesion|compromisos?|obligaciones|(?:la )?(?:huelga|salud|fiebre|gripe)|el (?:covid|trabajo|vuelo|tren)|asuntos?|circunstancias?|imprevistos?)\b))\b(?! (tour|visita|free|paseo|ruta|recorrido|final)\b)(?! las? \d)/.test(m)) return 'no';
   if (faltaAlgoDetras(m)) return 'duda';
+  if (vaOtro(m)) return 'duda';
   if (/\btod[oa]s\b|\bno (podemos|podremos|vamos a poder|vamos a) ir (uno|una|dos|tres|cuatro|\d)\b|\b(pero|y|aunque)\b.{0,40}\b(si|van|vienen|iran|vendran|va|viene|ira|vendra)\b(?! (cancel|anul))|\bsolo (va|van|viene|vienen|ira|iran|\d|uno|una|dos|tres)\b|\bpero (mi|mis|ellos|ellas|el resto|los demas)\b/.test(m)) return 'duda';
   if (/\bal? las? \d|\b(por|de|a) la (tarde|manana|noche)\b|\bantes\b|\bmas tarde\b|\botro\b|\botra\b/.test(m)) return 'duda';
   if (/[?¿]/.test(t)) return 'duda';
@@ -6912,6 +6961,12 @@ function respuestaGuiaES(t){
   if (/\b(me|nos) (han robado|acaba de robar)\b|\b(me|nos) robaron\b/.test(m)){
     registraDerivada(t, 'persona');
     return 'Lo siento mucho. Se lo paso ahora mismo al equipo. Si estás con el grupo, díselo al guía, y si corres peligro llama al '+((typeof PG!=='undefined' && PG.emer)||'112')+'.';
+  }
+  /* «ME HABÉIS COBRADO DOS VECES» recibía «No, pero avísanos y damos tu sitio a otra persona» y no se enteraba nadie
+     (auditoría del 28-dic-2026). Un cobro ya hecho no es una pregunta sobre precios: lo mira una persona. */
+  if (RE_YA_COBRADO.test(sinTildes(String(t)).toLowerCase())){
+    registraDerivada(t, 'persona');
+    return 'Siento el lío con ese cobro. Se lo paso ahora mismo al equipo para que lo mire, y te contesta por aquí una persona 🙂';
   }
   /* Una dieta solo la contesta un dato que hable de ella: «soy vegana» recibía cómo llegar en metro. */
   if (/vegan|vegetarian|halal|kosher/.test(m)){
@@ -7479,7 +7534,10 @@ function respuestaGuiaES(t){
   }
   var hipotesis=/\b(y )?si (al final |yo |nosotros )?no (puedo|podemos|podre|podremos|voy|vamos|vengo|venimos)\b|\bque pasa\b|\bcobr/.test(m);
   /* Con «si no voy, ¿me cobráis?» manda lo de no presentarse, si está escrito. */
-  if (!nombraC && hipotesis && /\bcobr|penaliz|multa/.test(m) && !/me cobran|cobran si|si no voy/.test(m) && kb('noshow')) return kb('noshow');
+  /* Y solo si se habla de no ir (28-dic-2026): «¿cobráis en efectivo?» también recibía lo de no presentarse, porque
+     cualquier «cobr…» contaba como suponer que no van. */
+  var siNoVa=noIr || /\bsi (\w+ ){0,3}no (me |nos |se )?(puedo|podemos|podre|podremos|puede|voy|vamos|va|ire|iremos|vengo|venimos|viene|present\w+|aparec\w+|aparez\w+|asist\w+|acud\w+|lleg\w+)\b|\bsi (\w+ ){0,2}falt\w+/.test(m);
+  if (!nombraC && siNoVa && /\bcobr|penaliz|multa/.test(m) && !/me cobran|cobran si|si no voy/.test(m) && kb('noshow')) return kb('noshow');
   if (((noIr==='duda' && !hipotesis) || (!nombraC && !cambiaN && !noIr && (RE_FALTA_ALGUIEN.test(m) || RE_QUIZA_NO.test(m) || RE_ENFERMO.test(m)) && !/[?¿]/.test(t))) && S.codConocido && canalConIdentidad())
     return preguntaSiCancela();
   if (RE_PIDE_SITIO.test(m) && suyaConocida() && !/nino|nina|hij|bebe|perr|mascota|\banos\b|carrito|silla|maleta/.test(m))
@@ -7664,7 +7722,7 @@ function respuestaGuiaES(t){
            (cp.delta>0 ? 'Apunto '+cp.delta+' más' : 'Apunto '+(-cp.delta)+' menos'))+
           (cp.abs===1 ? ' — el guía ya lo sabe.' : ' — el guía os esperará bien contados.')+
           // «Somos 5 y vamos el sábado»: con «¡Hecho!» a secas entendía que el sábado también estaba hecho.
-          (suyaConocida() && /\b(?:lunes|martes|miercoles|jueves|viernes|sabado|domingo|manana)\b|\ba las \d/.test(m) ? ' El día y la hora no han cambiado: '+cuandoEs(suyaConocida())+'. Si querías cambiarlos, dímelo aparte.' : '')+'\n\n<i>— El cambio se aplica a la reserva de verdad (lo reservado original se conserva para la conciliación con la plataforma) y queda anotado en el manifiesto del guía.</i>';
+          (suyaConocida() && /\b(?:lunes|martes|miercoles|jueves|viernes|sabado|domingo|manana)\b|\ba las \d|\b(?:al|dia) (?:dia )?\d{1,2}\b/.test(m) ? ' El día y la hora no han cambiado: '+cuandoEs(suyaConocida())+'. Si querías cambiarlos, dímelo aparte.' : '')+'\n\n<i>— El cambio se aplica a la reserva de verdad (lo reservado original se conserva para la conciliación con la plataforma) y queda anotado en el manifiesto del guía.</i>';
       }
       /* Mover de DÍA — decisión del dueño (9-ago tarde): también se automatiza. El
          motor resuelve la fecha contra su parte y valida que haya salida y hueco a la
@@ -7700,7 +7758,7 @@ function respuestaGuiaES(t){
           return 'La salida de ese día está completa 😔 Dime otro día, o escríbenos y el encargado mira qué se puede hacer.';
         var isoObj=isoMas(S.agendaBase, fx.idx);
         anotaGuia('«'+codB+'» cambia su reserva por el chat: pasa al '+isoObj+' · '+sel.hora+' — anotado para el guía');
-        return '¡Hecho! Te paso al '+DIAS_SEM[dowDe(isoObj)].replace('miercoles','miércoles').replace('sabado','sábado')+' '+(+isoObj.slice(8,10))+' a las '+sel.hora+' ✅ El guía de ese día os esperará.\n\n<i>— La reserva se mueve de verdad a esa salida (si el aforo no cuadrara con vuestro grupo, el encargado recibe aviso) y queda anotado en el manifiesto.</i>';
+        return '¡Hecho! Te paso al '+DIAS_SEM[dowDe(isoObj)].replace('miercoles','miércoles').replace('sabado','sábado')+' '+(+isoObj.slice(8,10))+' a las '+sel.hora+' ✅ El guía de ese día os esperará.'+genteSinTocar(m)+'\n\n<i>— La reserva se mueve de verdad a esa salida (si el aforo no cuadrara con vuestro grupo, el encargado recibe aviso) y queda anotado en el manifiesto.</i>';
       }
       /* «Mejor otro día» y «quiero cambiar la reserva» no dicen a cuál: se pregunta, en vez de mandarle
          a un enlace y decirle que el guía «os espera bien». La hora sí la tiene que mirar una persona. */

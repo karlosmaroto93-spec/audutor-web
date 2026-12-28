@@ -51,6 +51,13 @@
   bote.addEventListener('input',reparte);
   suma();reparte();
 
+  /* Los cuatro mensajes: el texto es el que escribe la app (lo compara `web-mensajes-de-verdad.test.js`). */
+  var cuando=Array.from(document.querySelectorAll('[data-mensaje]'));
+  cuando.forEach(function(b){b.addEventListener('click',function(){
+    cuando.forEach(function(x){x.setAttribute('aria-pressed',String(x===b));});
+    document.getElementById('mensaje').textContent=b.dataset.mensaje;document.getElementById('mensaje-para').textContent=b.dataset.para;
+  });});
+
   /* Los enlaces de antes a una parte de la web siguen llegando: #asistente ahora es una parada. */
   function porEnlace(){
     var n=paradas.findIndex(function(p){return '#'+p.id===location.hash;});
