@@ -5777,6 +5777,9 @@ function idiomaDe(t){
   if (!/[a-z]/i.test(sinTildes(String(t||'')))) return /\p{L}/u.test(String(t||'')) ? 'xx' : NATIVO;
   // «Ola buenas» es «hola» con prisa, no portugués.
   var x=(' '+sinTildes(String(t).toLowerCase()).replace(/[^a-zñ\s]/g,' ').replace(/\s+/g,' ')+' ').replace(/^ +ola (?=(buenas|buenos|q|k|una|tengo|quiero|queria|hay|teneis|tienen|a que|donde|cuanto)\b)/,' hola ');
+  /* «Menuda tomadura de pelo» recibía «ainda não respondo em português» (28-dic-2026). En portugués «pelo» es «por el» y va
+     suelto («passamos pelo centro»); detrás de «de», «el» o «mi» es pelo, y no dice nada del idioma. */
+  x=x.replace(/ (el|del|de|al|mi|tu|su|un|con|sin) pelo(?= )/g,' $1');
   var mejor=null, max=0;
   for (var k in MARCADORES_IDIOMA){
     var p=0;
@@ -5892,7 +5895,23 @@ var RE_URGENCIA_28 = new RegExp(
   '\\b'+U_EXTRANO+' (?:\\w+ )?(?:esta|estaba|estan|ha) (?:tocando|tocado) a (?:mi|una|la|mis)\\b|' +
   '\\b(?:me|nos|la|le) (?:(?:ha|han|esta|estan) )?(?:toc(?:ad?)?o|tocando|tocaron|toca)\\b.{0,20}\\bsin (?:mi |su |nuestro )?(?:permiso|consentimiento)\\b|' +
   '\\b(?:toc(?:ad?)?o|tocando|tocaron|toca|agarr(?:ad?)?o|agarraron|agarrando|pellizc(?:ad?)?o|pellizcaron) (?:el |la |las |los |mis |una )?(?:culo|nalgas?|trasero|pechos?|tetas?|senos?|entrepierna|genitales)\\b|\\b(?:agarr(?:ad?)?o|agarraron|pellizc(?:ad?)?o|pellizcaron) la cola\\b|' +
-  '\\b'+U_EXTRANO+' (?:\\w+ )?(?:me|nos|la|le) (?:(?:ha|han|esta|estaba) )?(?:toc(?:ad?)?o|tocando|tocaron) (?:el|la|las|los) (?:piernas?|muslos?|cintura|cara|pelo|cuello|espalda|boca)\\b|\\b(?:estan?|estaban?) tocando a (?:mi|mis|una|la) (?:hij|nin|herman|amig|novi|mujer|madre|espos)\\w*|\\b(?:me|nos|la) (?:quiso|quiere|intento) (?:tocar|besar|agarrar)\\b|\\b(?:intent\\w+|quiso|quiere|trat\\w+ de) (?:tocar|besar|agarrar)(?:me|nos|la)\\b|\\b(?:manose|toquete)\\w+|\\bno (?:para|paran|deja|dejan) de .{0,20}\\b(?:seguir|perseguir|tocar)(?:me|nos)\\b|\\b'+U_EXTRANO+' (?:que )?no (?:me|nos) dejan? (?:ir|irme|irnos|marchar\\w*|en paz)\\b|\\bmet(?:ido|io|en|iendo|ieron) mano\\b|\\bmetiendo(?:me|nos|le) mano\\b|\\btocamientos\\b');
+  '\\b'+U_EXTRANO+' (?:\\w+ )?(?:me|nos|la|le) (?:(?:ha|han|esta|estaba) )?(?:toc(?:ad?)?o|tocando|tocaron) (?:el|la|las|los) (?:piernas?|muslos?|cintura|cara|pelo|cuello|espalda|boca)\\b|\\b(?:estan?|estaban?) tocando a (?:mi|mis|una|la) (?:hij|nin|herman|amig|novi|mujer|madre|espos)\\w*|\\b(?:me|nos|la) (?:quiso|quiere|intento) (?:tocar|besar|agarrar)\\b|\\b(?:intent\\w+|quiso|quiere|trat\\w+ de) (?:tocar|besar|agarrar)(?:me|nos|la)\\b|\\b(?:manose|toquete)\\w+|\\bno (?:para|paran|deja|dejan) de .{0,20}\\b(?:seguir|perseguir|tocar)(?:me|nos)\\b|\\bmet(?:ido|io|en|iendo|ieron) mano\\b|\\bmetiendo(?:me|nos|le) mano\\b|\\btocamientos\\b');
+/* «UN DESCONOCIDO ME AGARRÓ DEL BRAZO Y NO ME SUELTA» y «nos ha tocado un borracho y no nos deja en paz» iban al encargado sin
+   el 112 (28-dic-2026): solo se conocía a quien no deja ir dicho pegado («un hombre no me deja ir»). Son dos piezas en cualquier
+   orden: alguien de fuera, y que sujeta, encierra, empuja o no deja en paz. «Mi tío», «mi hija» y el portero no son ese alguien;
+   «mi tío no me deja ir» recibía el 112. La pareja, solo si agarra o empuja, que «me lleva cogida del brazo» es cariño. */
+var RE_ALGUIEN_DE_FUERA = new RegExp('\\b(?:'+U_EXTRANO+'|(?:una|otra|la|esta|esa|unas|dos|tres|varias) (?:mujer(?:es)?|senoras?))\\b');
+var RE_PAREJA = /\b(?:mi|su) (?:ex )?(?:novi[oa]|marido|mujer|espos[oa]|pareja|ex)\b/;
+var U_DEL_CUERPO = '.{0,14}\\b(?:brazos?|munecas?|manos?|cuello|pelo|cintura|piernas?|hombros?|ropa|camiseta|chaqueta)\\b';
+var RE_NO_SUELTA = /\bno (?:me|nos|la|lo|le) (?:quieren? )?(?:sueltan?|soltar)\b/, RE_AGARRA = /\b(?:agarr|sujet|cogid|cogio|jal[oa]|tirando)/;
+var RE_SUJETA = new RegExp('\\b(?:me|nos|la|lo|le) (?:(?:ha|han|tienen?|estan?|estaban?) )?(?:(?:agarr|sujet|jal[oae]|retuv|reten|retien|acorral|arrincon|zarande|inmoviliz)\\w*|(?:cog|tir)\\w+'+U_DEL_CUERPO+'|rode(?:ado|aron|an)\\b(?! (?:el|la|los|las|con|en) )|encerr(?:ado|aron|o)\\b|empuj\\w+(?! a ))');
+var RE_NO_DEJA = /\bno (?:me|nos|la) (?:quieren? )?(?:dejan?|dejar) (?:en paz|tranquil[oa]s?|ir|irme|irnos|irse|marchar\w*|salir|pasar|seguir|avanzar)\b|\bno (?:para|paran|deja|dejan) de (?:molestar|acosar|agobiar|incordiar|intimidar|insultar|gritar)(?:me|nos|la)\b|\b(?:me|nos) (?:estan?|llevan?)\b.{0,16} (?:molestando|acosando|agobiando|intimidando)\b|\b(?:molestando|acosando|agobiando|intimidando)(?:me|nos)\b|\b(?:cort|bloque|cerr)\w+ (?:el paso|la salida)\b/;
+function noLeSueltan(m){
+  var x=m.replace(/\b(?:mi|mis|tu|su|nuestr[oa]s?) (?:tio|chic|viej|senor|chav|muchach)\w*/g,' ');
+  if (RE_ALGUIEN_DE_FUERA.test(x) && (RE_SUJETA.test(x) || RE_NO_SUELTA.test(x) ||
+      RE_NO_DEJA.test(x) && !/\b(?:museo|taquill\w+|porter[oa]|puerta|entrada|vigilante|guardia|segurid\w*|recepcion\w*|hotel|empresa|agencia|trabajo|web|app|pagina)\b/.test(x))) return true;
+  return RE_PAREJA.test(m) && (RE_NO_SUELTA.test(m) && RE_AGARRA.test(m) || /\b(?:me|la) (?:ha |esta )?(?:empuj|zarande|encerr|acorral)\w+(?! a )/.test(m));
+}
 var RE_URGENCIA = new RegExp(
   /* español */
   // Una agresión, un incendio y un ictus dichos como se dicen: contestaban «se lo paso al encargado» (sexta ronda, 26-dic-2026).
@@ -6001,6 +6020,8 @@ var RE_MENOR_SOLO = new RegExp(
    propósito la muleta, la escayola y la silla de ruedas: eso es ACCESIBILIDAD, su hecho
    está relleno y contesta bien — meterlas aquí era pasarse, y se notó en el banco. */
 var RE_MEDICO = /embaraz|encinta|premama|pregnan|expecting a baby|oper(ar|ad|aci)|cirugia|postoperator|surgery|corazon|cardiac|heart condition|diabet|epilep|\basma\b|\basthma\b|marcapasos|pacemaker|quimio|chemo|oxigeno|convalec|fractur|lesion|injur/;
+// «¿Me guardas plaza? Voy con carrito» no pide que se lo guarden.
+var RE_DEJA_CARRITO = /\b(?:dej|guard|aparc|alquil|prest|rent)\w*\b(?:(?!\b(?:plazas?|huecos?|reservas?|sitio para|con|voy|vamos|llevo|llevamos)\b)[^.?!]){0,24}\b(?:carritos?|cochecitos?|sillitas?|sillas? (?:de|del|para) (?:el |la )?(?:bebes?|nin[oa]s?|paseo|ruedas))\b|\b(?:carritos?|cochecitos?|sillitas?|sillas? (?:de|del|para) (?:el |la )?(?:bebes?|nin[oa]s?|paseo|ruedas))\b(?:[^.?!]{0,16}\b(?:para|de) (?:alquil|prest|rent)\w+|.{0,20}\b(?:(?:lo|la|los|las) (?:pued\w+ |pod\w+ )?(?:dej|guard)\w+|(?:dejar|guardar|aparcar)(?:lo|la)s?)\b)/;
 var RE_PERRO_GUIA = /perro (guia|de asistencia|de servicio|lazarillo)|lazarillo|guide dog|assistance dog|service dog/;
 /* «El servicio» a secas es el aseo; con «de» o «para» detrás es otro servicio. «¿Tenéis
    servicio de guardarropa para maletas?» recibía el hecho de baños, porque bastaba la palabra
@@ -6063,7 +6084,7 @@ function capaCritica(t, lang){
     return xx ? sEN+'\n\n'+sES : (es ? sES : sEN);
   }
 
-  if (RE_URGENCIA.test(m) || RE_URGENCIA_28.test(/\bsilla de ruedas\b/.test(m) && !/\b(?:cayo|caido|caida|golpe|suelo|piso)\b/.test(m) ? m.replace(/\bno (?:se )?(?:puede )?(?:levanta|mueve|para)\w*/g,' ') : m) || (RE_MALESTAR.test(m) && !RE_NO_VENDRA.test(m))){
+  if (RE_URGENCIA.test(m) || RE_URGENCIA_28.test(/\bsilla de ruedas\b/.test(m) && !/\b(?:cayo|caido|caida|golpe|suelo|piso)\b/.test(m) ? m.replace(/\bno (?:se )?(?:puede )?(?:levanta|mueve|para)\w*/g,' ') : m) || noLeSueltan(m) || (RE_MALESTAR.test(m) && !RE_NO_VENDRA.test(m))){
     registraDerivada(t, 'urgencia');
     anotaGuia('⚠️ URGENTE: posible emergencia avisada por el chat');
     var uES = 'Si es una emergencia, llama YA al '+emer+' y avisa al guía en el momento — está a tu lado. '+
@@ -6993,7 +7014,7 @@ function respuestaGuiaES(t){
   }
   /* La queja que no lleva la palabra queja (22-dic-2026): «ha sido una estafa» recibía quiénes somos,
      y «muy bien, pero el guía llegó tarde», «¡tranquilo!» y un ⏰ en su reserva. */
-  if (/\b(ha sido|fue|menuda|menudo|vaya|sois) (un |una |unos |unas )?(autentic[oa] |verdader[oa] )?(estafa|estafadores|timo|engano|verguenza|desastre|tomadura|decepcion)/.test(m) ||
+  if (/\b(ha sido|fue|menuda|menudo|vaya|sois) (un |una |unos |unas )?(autentic[oa] |verdader[oa] )?(estafa|estafadores|timo|engano|verguenza|desastre|tomadura|decepcion)/.test(m) || /\b(?:me|nos) (?:\w+ )?tom\w+ el pelo\b/.test(m) ||
       /\b(muy|bastante|demasiado|super) (floj|aburrid|desorganizad|borde|antipatic|maleducad|mal educad|pesad)[oa]?\w*\b.{0,14}\b(guia|tour|visita|trato|organizacion)\b|\b(guia|tour|visita|trato|organizacion)\b.{0,14}\b(muy|bastante|demasiado|super|fue|estuvo|ha sido|era) (muy |bastante )?(floj|aburrid|desorganizad|borde|antipatic|maleducad|mal educad|pesim|horribl|lamentabl|mal[oa]\b)|\bno (nos|me) (ha |han )?gust(o|ado|aron)\b/.test(m) && !/[?¿]/.test(t) ||
       (/\b(el|la|nuestro|nuestra|vuestro|vuestra) guia\b.{0,14}\bllego\b.{0,10}\btarde\b|\b(empezo|empezamos|salio|salimos) (muy |con |bastante )?(tarde|retraso)\b/.test(m) && !/[?¿]/.test(t)))
     return derivaSiempre(t);
@@ -8078,6 +8099,12 @@ function respuestaGuiaES(t){
       /se anda|se camina|caminar|\britmo|cuestas|escalera|desnivel|en forma|andar mucho|[6-9]\d anos|personas? mayores|gente mayor|tercera edad|anciano|abuel|despacio|lent[oa]s?\b|le cuesta andar|mal de las? (piernas|rodillas)/.test(m)){
     var ri=kb('ritmo'); if(!ri) return derivaPorHueco('ritmo', t);
     return ri;
+  }
+  /* «¿Puedo dejar la silla de bebé en algún sitio?» recibía «sí, vienen muchas familias», y «¿alquiláis carritos?», que se puede
+     ir con él (28-dic-2026). Dejarlo o que lo presten es otra cosa: si la ficha no lo dice, lo contesta una persona. */
+  if (RE_DEJA_CARRITO.test(m) && !/\bdej\w+ (?:que )?(?:ir|entrar|llevar|pasar|venir|subir|hacer)/.test(m)){
+    var deja=[kb('acces'),kb('equipaje'),kb('ninos')].filter(function(x){ x=sinTildes(x||'').toLowerCase(); return /carrito|cochecito|\bsill/.test(x) && /alquil|\bprest|guard|\bdej|aparc/.test(x); })[0];
+    return deja || derivaSiempre(t);
   }
   // «mi madre va con andador» derivaba con la accesibilidad escrita (2-nov-2026).
   if (/silla de ruedas|accesib|movilidad|carrito|cochecito|muleta|baston|escayola|cojea|cojeo|andador/.test(m)){
