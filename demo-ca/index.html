@@ -6205,20 +6205,22 @@ function respuestaPeticionDeDatos(t, lang){
    una combinada («Salimos a las 10 y el tour dura 2 horas»).
    Nada que actúe pasa por aquí (cancelar, cambiar, reservar, llegar tarde, un código):
    contestar dos veces no puede anotar dos veces. Lo que las mitades derivan se deshace. */
-var INTERROG_ES='(?:qu[eé]|cu[aá]nt[oa]s?|cu[aá]ndo|d[oó]nde|c[oó]mo|hay|se puede|puedo|podemos|a qu[eé])(?=[\\s?,.!]|$)';
+/* «… y si puedo llevar al perro», «¿de dónde salen, cuánto dura…?», «… y por la tarde hay tour?» (28-dic-2026): solo se partía por
+   unas pocas palabras, y con cualquier otra se contestaba una de las dos sin decir nada de la otra. */
+var INTERROG_ES='(?:(?:(?:de|desde|por) )?d[oó]nde|qu[eé]|cu[aá]nt[oa]s?|cu[aá]ndo|c[oó]mo|cu[aá]l(?:es)?|hay|se puede|puedo|podemos|a qu[eé]|es apt[oa]|ten[eé]is|tienen|acept[aá](?:is|n)|admit(?:[ií]s|en)|si (?:se|hay|puedo|podemos|puede|es|ten[eé]is|tienen|acept[aá](?:is|n)|admit(?:[ií]s|en)|llueve)|por la (?:ma[nñ]ana|tarde|noche) (?:hay|ten[eé]is|sal[ií]s)|[a-zñáéíóú]+ (?:hay|ten[eé]is|tienen)(?=\\s*(?:\\?|$)))(?=[\\s?,.!]|$)';
 var RE_CORTE_ES=new RegExp('\\?\\s*(?=\\S)|[,;]\\s+(?=¿?\\s*'+INTERROG_ES+')|\\s+y\\s+(?=¿?\\s*'+INTERROG_ES+')','i');
-var RE_EMPIEZA_ES=new RegExp('^¿?\\s*'+INTERROG_ES,'i');
+var RE_EMPIEZA_ES=new RegExp('^¿?\\s*(?:'+INTERROG_ES+'|(?:el |la |los |las )?(?:punto (?:de )?encuentro|precio|horarios?|duraci[oó]n|direcci[oó]n|lugar|sitio|hora)(?=[\\s?,.!]|$))','i');
 /* «¿Dónde quedamos? ¿Y cuánto dura?» (24-dic-2026): con la «y» delante la segunda no se reconocía como
    pregunta, con tres no se partía ninguna, y se contestaba solo una sin decir nada de las demás. Y si una
    de las que van con su propio «?» no tiene dato, se dice cuál es y esa va al encargado. */
-var RE_ENLACE_ES=/^¿?\s*(?:(?:hola|buenas|y|e|pero|ah|tambien|también|ademas|además|por cierto|otra cosa)[\s,:]+)+(?=\S)/i;
+var RE_ENLACE_ES=/^¿?\s*(?:(?:hola|buenas(?: tardes| noches)?|buenos d[ií]as|y|e|pero|ah|tambien|también|ademas|además|por cierto|otra(?: cosa| duda| pregunta)?|una (?:duda|pregunta|consulta)|(?:me gustar[ií]a|quer[ií]a|quisiera|quiero|necesito) saber|me (?:dices|dec[ií]s|pod[eé]is decir|puedes decir)|dime)[\s,:]+)+(?=\S)/i;
 function dosTemasES(t, m){
   if (S._enParte || codEscrito(t)) return null;
-  if (/cancel|anul|cambi|reserv|retras|tarde|confirm|baja|somos|personas? (mas|menos)|apunt/.test(m)) return null;
+  if (/cancel|anul|cambi|reserv|retras|tarde|confirm|baja|somos|personas? (mas|menos)|apunt/.test(m.replace(/\bbuenas tardes\b|\bpor la tarde\b/g,' '))) return null;
   var sueltas=String(t).replace(/\?+/g,'?').split(/(?<=\?)/), partes=[], conSigno=[];
   sueltas.forEach(function(q){
     var signo=/\?\s*$/.test(q), trozos=q.split(RE_CORTE_ES).map(function(x){ return x.replace(RE_ENLACE_ES,'').trim(); })
-      .filter(function(x){ return x.replace(/[¿?¡!.,;:\s\u200d\ufe0f]|[\ud800-\udfff]/g,'').length && !/^(?:muchas |mil )?(?:gracias|por favor|porfa|un saludo|saludos)[\s!.]*$/i.test(x); });
+      .filter(function(x){ return x.replace(/[¿?¡!.,;:\s\u200d\ufe0f]|[\ud800-\udfff]/g,'').length && !/^(?:(?:hola|buenas|buenos d[ií]as|buenas tardes|buenas noches|qu[eé] tal|(?:muchas |mil )?gracias|por favor|porfa|un saludo|saludos)[\s!.,]*)+$/i.test(x); });
     trozos.forEach(function(x){ partes.push(x.replace(/\?$/,'').trim()); conSigno.push(signo && trozos.length===1); });
   });
   /* «Me he perdido, ¿dónde estáis? ¿cuánto dura?» recibía solo «dura 2 horas». Quien no encuentra al
@@ -6280,6 +6282,19 @@ var DIA_SUELTO = '(?:pasado manana|lunes|martes|miercoles|jueves|viernes|sabado|
 function dichoAsi(m, t){
   // «¿Cuánto nos llevaría?» es tiempo; «¿cuánto nos lleváis?», dinero.
   if (/\bcuanto (tiempo )?(nos|me|os) (lleva|llevaria|llevara|ocupa|ocuparia|va a llevar)\b/.test(m)) return 'cuanto dura el tour';
+  /* «El domingo trabajáis?», «¿abrís los lunes?», «¿el domingo cerráis?» (28-dic-2026): es si hay tour ese día, y se pasaba al
+     equipo con el calendario delante. Solo el mensaje entero: «¿la Alhambra cierra el lunes?» habla de otra cosa. */
+  var ab=/^\W*(?:(?:hola|buenas|buenos dias|buenas tardes|y|perdona|una pregunta|una duda)\W+)*(?:(?:trabaja(?:is|n|s)|abr(?:is|en|es)|cerr(?:ais|an|as)|cierra[ns]?|descansa(?:is|n|s)|(?:estais|estan|esta|estareis|teneis|tienen) (?:abiert[oa]s?|cerrad[oa]s?)|o|no|tambien|si|el|los|este|dia)\W+)*(hoy|manana|pasado manana|lunes|martes|miercoles|jueves|viernes|sabados?|domingos?|finde|fin(?:es)? de semana)(?:\W+(?:trabaja(?:is|n|s)|abr(?:is|en|es)|cerr(?:ais|an|as)|cierra[ns]?|descansa(?:is|n|s)|(?:estais|estan|esta|estareis) (?:abiert[oa]s?|cerrad[oa]s?)|o|no|tambien|si))*\W*$/.exec(m);
+  if (ab && /trabaj|abr[ie]|cerr|cierra|descans|abiert/.test(m)) return 'hay tour '+(/^(hoy|manana|pasado)/.test(ab[1]) ? '' : 'el ')+ab[1].replace(/^(sabado|domingo)s$/,'$1').replace(/^finde$|^fines de/,function(x){ return x==='finde' ? 'fin de semana' : 'fin de'; });
+  /* «Si cancelo, ¿hay que pagar algo?» recibía «no, todo se ve por fuera», y «¿me cobran si cancelo a última hora?», hasta cuándo
+     se puede reservar (28-dic-2026). La orden de cancelar y el dinero que ya se pagó siguen por su camino. */
+  if (/\b(cancel|anul)(o|as|a|amos|ar|arla|arlo|acion)\b/.test(m) && /\b(me|nos|os|se) (cobra\w*|cobrarian?)\b|\bcobra(is|n|s)\b|\b(coste|costo|costes|cuesta|penaliz\w*|multa|recargo|gratis|gratuit[ao])\b|\b(pagar|pago|pierdo|perdemos|pierde)\b/.test(m) && (/[?¿]/.test(t) || /\bsi\b.{0,20}\b(cancel|anul)/.test(m)) &&
+      !/\b(cancela|anula|cancelar|anular) (mi|la|nuestra|esta) reserva\b(?!.{0,6}\b(tiene|cuesta|es)\b)|devol|devuelv|reembols|\bdinero\b.{0,12}\b(que|ya)\b|\b(he|hemos|habeis|han|ha) (pagado|cobrado)|codigo|\bvosotros\b|\b(cancelais|suspend)/.test(m)) return 'cancelar tiene coste';
+  // «Silla de bebé» es el carrito: recibía «sí, vienen muchas familias», que no dice si se puede ir con él (28-dic-2026).
+  if (/\bsill(a|ita)s? (de|para) (el |la |mi )?(bebes?|nin[oa]s?|paseo)\b/.test(m) && !/alquil|dej|prest|coche/.test(m)) return m.replace(/\bsill(a|ita)s? (de|para) (el |la |mi )?(bebes?|nin[oa]s?|paseo)\b/g,'carrito');
+  if (/^\W*(y )?(descansais|cerrais|descansan|cierran) (algun|que) dias?\W*$/.test(m)) return 'que dias hay tour';
+  // «¿Hay sitio para ir al baño?» recibía «sí, queda sitio en la de las 10» (28-dic-2026).
+  if (/\b(ir|pasar|entrar|parar|parada) (al|a un|en el|en un|para el) banos?\b/.test(m) && /\b(sitio|lugar|donde|hay|puedo|podemos|se puede|paramos|parais)\b/.test(m) && !/reserv|cancel|tarde/.test(m)) return 'hay banos';
   /* «¿Hay algún tour más tarde?» pide otro horario. Recibía «¡tranquilo!, el guía espera cinco minutos», y a
      quien tenía reserva se la marcaba como que llegaba tarde (22-dic-2026). */
   if (/\b(hay|habra|teneis|tienen|haceis|salis|sale|otr[oa]|algun[oa]?|ir|venir|hacerlo|reservar)\b.{0,24}\bmas (tarde|temprano|pronto)\b/.test(m) && !/lleg|retras|\btard(o|a|amos|are|aremos)\b|otro dia|cambi|cuanto|antelacion/.test(m)) return 'que horarios hay';
@@ -6401,6 +6416,14 @@ function dichoAsi(m, t){
    las palabras que las reglas conocen, y se usa SOLO cuando ninguna ha contestado: delante de
    ellas le robaría preguntas a la que ya acertaba. Devuelve la frase nueva o null. */
 var OTRA_FRASE=[
+  /* Lo que la auditoría del 28-dic-2026 vio pasar al equipo con el dato escrito. */
+  [/\b(robot|bot|maquina|persona de verdad)\b.{0,20}\bo\b.{0,12}\b(persona|robot|maquina|humano)\b/, 'eres un robot'],
+  [/\b(sois|soys|son|eres)\b.{0,16}\b(autonom[oa]s?|una empresa|particulares|una agencia)\b/, 'quienes sois'],
+  [/\bsi (al final )?no (llego|llegamos|voy|vamos|puedo|podemos|aparezco|aparecemos)\b.{0,40}\b(avis\w*)\b/, 'hay que avisar si no voy'],
+  [/\b(nin[oa]s?|menores|bebes?)\b.{0,16}\b(pagan?|cuestan?)\b/, 'pagan los ninos'],
+  [/\b(todavia|aun)\b.{0,16}\b(alcanzo|alcanzamos|llego|llegamos|da tiempo|estoy a tiempo|estamos a tiempo)\b.{0,24}\bhoy\b/, 'hay tour hoy'],
+  [/\b(dura|durar|duracion)\b.{0,24}\b(\d{1,2}|una|dos|tres|cuatro)\b.{0,8}\b(h|horas?|min\w*)\b/, 'cuanto dura el tour'],
+  [/\b(sale|salen|salis|salimos|empieza|quedamos) (de|desde|en) (la |el )?(plaza|calle|puerta|fuente|parque|estatua|iglesia|catedral|puente|metro|estacion|paseo|avenida|mercado|museo|oficina|esquina)\b/, 'donde quedamos'],
   [/\b(truco|trampa|letra pequena|gato encerrado)\b/, 'es gratis de verdad'],
   [/\bsi no (dejo|dejamos|doy|damos|pago|pagamos|aporto|aportamos) (nada|dinero|propina)\b/, 'cuanto cuesta'],
   [/^\W*((estupendo|genial|perfecto|vale|ok|pues|y|entonces)\W+)*(como (lo |se )?(hacemos|hago|hace)|que (hay que|tenemos que|tengo que) hacer)\W*$/, 'quiero reservar', function(){ return !S.codConocido; }],
@@ -6500,6 +6523,11 @@ function enOtrasPalabras(m){
   var limpio=sinSaludo(m).replace(/[^a-z0-9]+(?:no|verdad|cierto|porfa|por favor|gracias|jaja|jajaja|plis)[^a-z0-9]*$/,'').replace(/\b(donde|cuando|cuanto|a que hora|que hora|cual) era\b/,'$1 es');
   var cabe=/\b(cabemos|cabriamos|entramos|cogemos|cabemos los|cabriamos los) (\d{1,2}|dos|tres|cuatro|cinco|seis|siete|ocho)\b/.exec(limpio);
   if (cabe) return limpio.replace(cabe[0],'hay sitio para '+cabe[2]);
+  // «¿Quedan 2 sitios?», «¿hay lugar para el sábado?»: la misma pregunta de plazas, con otra forma (28-dic-2026).
+  var quedan=/\b(?:quedan|quedaran|tienen|teneis|hay) (\d{1,2}|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez) (?:plazas?|sitios?|lugares|cupos?|huecos?)\b/.exec(limpio);
+  if (quedan) return limpio.replace(quedan[0],'hay sitio para '+quedan[1]);
+  var lugar=/\b(?:hay|habra|queda|tienen|teneis) (?:lugar|cupo|espacio)(?= para\b| el\b| manana\b| hoy\b)/.exec(limpio);
+  if (lugar) return limpio.replace(lugar[0],'hay sitio').replace(/\ba la manana\b/,'por la manana');
   for (var j=0;j<OTRA_FRASE.length;j++) if (OTRA_FRASE[j][0].test(limpio) && (!OTRA_FRASE[j][2] || OTRA_FRASE[j][2]())) return OTRA_FRASE[j][1];
   if (limpio!==m) return enOtrasPalabras(limpio) || limpio;
   var gr=/\b(grupo|colectivo|clase|equipo|asociacion|familia) de (\d{1,3})\b/.exec(m);
@@ -6589,6 +6617,30 @@ function cuandoEs(r){
   var n=diasHasta(r.fecha), f=DIAS_SEM_TXT[dowDe(r.fecha)]+' '+(+r.fecha.slice(8,10));
   return (n===0 ? 'hoy' : n===1 ? 'mañana, '+f : 'el '+f+' de '+MESES_ES[+r.fecha.slice(5,7)-1])+' a las '+r.hora;
 }
+/* «¿ES MAÑANA MI TOUR?», «mañana a las 11, ¿no?» (28-dic-2026). Con su reserva delante se pasaba al equipo. Se contesta sí o no
+   solo si el mensaje entero es eso: una palabra que no esté en la lista («¿el viernes HAY tour?», «¿PUEDE ser mañana?») y
+   pregunta otra cosa. */
+var RE_SOLO_SU_DIA=/^(?:(?:es|era|sera|para|mi|mis|nuestr[oa]|el|la|lo|mio|de|del|free|tour|reserva|visita|ruta|nos|me|toca|tengo|tenemos|quedamos|empieza|empezamos|vemos|que|yo|entonces) ?)*$/;
+var RE_HORA_DICHA=/\ba las? (\d{1,2})(?:[:.h](\d\d)| y (media|cuarto))?(?: ?(?:h|hs|horas))?(?: (?:de|por) la (?:manana|tarde|noche))?\b/;
+function preguntaPorSuDia(m, t){
+  var x=' '+m.replace(/[¿?¡!,;]+|\.(?!\d)/g,' ').replace(/\s+/g,' ').trim(), cola=/ (?:o )?(?:no|verdad|cierto|correcto|si)$/;
+  x=x.replace(/^(?: (?:hola|buenas|buenos dias|buenas tardes|buenas noches|perdona|perdon|oye|una duda|y|vale|ok))+(?= )/,'');
+  var pide=cola.test(x); while (cola.test(x)) x=x.replace(cola,'');
+  if (!pide && !/[?¿]/.test(t)) return null;
+  var h=RE_HORA_DICHA.exec(x); if (h) x=x.replace(RE_HORA_DICHA,' ');
+  var d=/\b(hoy|pasado manana|manana|(?:el |este )?(lunes|martes|miercoles|jueves|viernes|sabado|domingo)(?: (?:dia )?(\d{1,2}))?|el (?:dia )?(\d{1,2}))\b/.exec(x);
+  if (d) x=x.replace(d[0],' ');
+  x=x.replace(/\s+/g,' ').trim();
+  if ((!d && !h) || !RE_SOLO_SU_DIA.test(x) || !(pide || /\b(es|era|sera|toca|tengo|tenemos|quedamos|empieza|empezamos|vemos)\b/.test(x))) return null;
+  return { d:d, h:h, suyo:/\b(mi|nuestr[oa]|mio|toca|tengo|tenemos)\b/.test(x) };
+}
+function esSuDia(p, r){
+  var n=diasHasta(r.fecha), d=p.d, h=p.h, H=String(r.hora).split(':');
+  var dia=!d || (d[1]==='hoy' ? n===0 : d[1]==='manana' ? n===1 : d[1]==='pasado manana' ? n===2 :
+    (!d[2] || d[2]===sinTildes(DIAS_SEM_TXT[dowDe(r.fecha)].toLowerCase())) && (!(d[3]||d[4]) || +(d[3]||d[4])===+r.fecha.slice(8,10)));
+  var min=h && (h[3]==='media' ? 30 : h[3]==='cuarto' ? 15 : +(h[2]||0));
+  return dia && (!h || ((+h[1]===+H[0] || +h[1]+12===+H[0]) && min===+H[1]));
+}
 function personasDe(n){ return n+(n===1 ? ' persona' : ' personas'); }
 function lineaSuya(r){ return '«'+r.tour+'», '+cuandoEs(r)+', para '+personasDe(r.pax); }
 /* «No me ha llegado el correo de confirmación» quiere saber si su reserva existe, y con ella
@@ -6602,6 +6654,10 @@ function respuestaSinCorreo(m){
       !/devol|reembols|dinero|factura|pago|cobr/.test(m)
     ? 'No te preocupes por el correo, tu reserva está hecha: '+lineaSuya(S.suyas[0])+' 🙂 Con esto te vale.' : null;
 }
+var RE_HORA_Y_SITIO=(function(){
+  var va='(?: (?:es|era|sera|quedamos|nos vemos|empieza|empezamos|salimos|hay que estar|tengo que estar|tenemos que estar))?', cuando='(?:a que hora|que hora|la hora|hora|cuando|que dia)'+va, donde='(?:(?:en )?donde|(?:en )?que (?:sitio|lugar)|el sitio|sitio|el lugar|lugar|(?:el )?punto(?: de encuentro)?)'+va;
+  return new RegExp('^\\W*(?:(?:hola|buenas|perdona|oye|y|entonces|me (?:dices|recuerdas|dais|decis)|dime|decidme|recuerdame|recordadme)\\W+)*(?:'+cuando+' y (?:a )?'+donde+'|'+donde+' y '+cuando+')(?: (?:el tour|la visita))?(?:\\W+(?:por favor|porfa|gracias))*\\W*$');
+})();
 function respuestaDeSuReserva(t, m){
   /* UN TOUR SUSPENDIDO NO «SIGUE EN PIE». El servidor marca la salida; sin mirarlo, a quien
      preguntaba con lluvia si salíamos se le decía que sí. */
@@ -6639,6 +6695,11 @@ function respuestaDeSuReserva(t, m){
     var nL=+losN[losN.length-1] || {dos:2,tres:3,cuatro:4,cinco:5,seis:6,siete:7,ocho:8}[losN[losN.length-1]];
     if (nL===+sus.pax) return 'Eso es, así la tengo apuntada: '+lineaSuya(sus)+' 🙂';
   }
+  var suDia=preguntaPorSuDia(m, t);
+  if (suDia && sus && !sus.suspendida) return (esSuDia(suDia, sus) ? 'Sí, así es: ' : 'No, tu reserva es esta: ')+lineaSuya(sus)+' 🙂'+(kb('punto') ? ' Quedamos '+conEn(kb('punto'))+'.' : '');
+  dia=dia || !!(suDia && suDia.suyo);
+  // «¿A qué hora y dónde es?» recibía el horario de siempre, sin mirar qué día va (28-dic-2026).
+  dia=dia || (!!sus && RE_HORA_Y_SITIO.test(m));
   // «Se ha puesto a llover, ¿sigue en pie?» pregunta por la lluvia, no por su reserva.
   if ((!guia && !tiene && !dia && !cuantos && !erro && !ya) || /cancel|anul|cambi|modific|lluev|lluvia|llov|tormenta|mal tiempo|niev/.test(m)) return null;
   if ((erro || ya) && (S.suyas||[]).length!==1) return null;
@@ -6872,8 +6933,11 @@ function diceQueSi(m){
 /* Los que no ven a nadie, aparte porque llevan palabras que la regla del perdido descarta («no veo
    ningún paraguas» no es un paraguas olvidado). */
 var RE_NO_LOS_VEO = /\bno (os|les|te) (veo|vemos)\b|\bno (veo|vemos) (a )?(ningun|ninguna|nadie)\b.{0,14}(paraguas|guia|grupo|cartel|bandera|chaleco|farol|\W*$)|\b(el|la) guia no (ha (venido|aparecido|llegado)|esta|aparece|viene|llega)\b|\bno (ha|han) (aparecido|llegado|venido) (nadie|el guia|la guia)\b|\bhabeis salido\b|\bpor donde (vais|andais|vamos a ir ahora)\b|\bdonde (andais|vais)\b|\bdonde esta (el|la) guia\b/;
+/* YA ESTÁ EN EL PUNTO Y NO HAY NADIE (28-dic-2026): «llevo media hora esperando», «no aparece nadie». Esperar al guía o esperar
+   sin más; «esperando a mi hermano» y «dos días esperando el correo» son otra cosa. */
+var RE_ESPERA_AHI = /\b(somos|soy) (los|las|el|la) unic[oa]s? (aqui|que hay|en (el|la) (punto|plaza|sitio|puerta))\b|\b(estoy|estamos|hemos llegado|he llegado|llegamos)\b.{0,30}\bno (hay|veo|vemos) (ningun )?(grupo|guia|tour)\b|\bno (aparece|viene|llega|vemos|veo|encontramos|acude|se presenta|se ve|esta) (a )?(nadie|al guia|(ningun|ninguna|el|la|nuestro|nuestra) (guia|grupo))\b|\baqui no (hay|esta|viene|aparece) (nadie|ningun guia|ninguna guia|(el|la) guia)\b|\bnadie (aparece|viene|llega|ha (venido|aparecido|llegado))\b|\b(el|la) guia no se (ha )?presenta(do)?\b|\b(llevo|llevamos|estoy|estamos|sigo|seguimos)\b(?!.{0,24}\b(dias?|semanas?|mes(es)?)\b).{0,30}\besperando(os|les)?(?=\W*$|\W*[,.;]| (al? (el |la )?guia|al grupo|a que (venga|vengan|vengais|llegue|lleguen|llegueis|aparezca)|a alguien|a ustedes|a vosotros|y|en|aqui|desde|hace)\b)/;
 function buscaAlGrupo(m){
-  return RE_NO_LOS_VEO.test(m) || /perdido|\bno( os| te| le| lo| la| les| los)? (encuentro|encontramos)\b|donde esta el grupo|donde estais\b|where are you|no veo a nadie|no veo (al|a la) (guia|grupo)|no hay nadie|no ha venido nadie/.test(m)
+  return RE_NO_LOS_VEO.test(m) || RE_ESPERA_AHI.test(m) && !/\b(respuesta|respond|contest)/.test(m) || /perdido|\bno( os| te| le| lo| la| les| los)? (encuentro|encontramos)\b|donde esta el grupo|donde estais\b|where are you|no veo a nadie|no veo (al|a la) (guia|grupo)|no hay nadie|no ha venido nadie/.test(m)
       && !/movil|telefono|cartera|monedero|mochila|gafas|chaqueta|abrigo|paraguas|llaves|camara|bolso|maleta|sombrero|gorra|botella|vuelo|avion|\btren\b|autobus|\bbus\b|metro|barco|crucero|conexion|traslado|transfer|reserva|codigo|email|correo|confirmacion|booking|voucher|bono|pasaporte|dni|documentacion/.test(m);
 }
 
@@ -7052,7 +7116,7 @@ function respuestaGuiaES(t){
     registraDerivada(t, 'persona');
     /* Quien espera en el inicio y no ve a nadie («estoy aquí y no veo al guía») puede estar
        en otro sitio: mientras llega la persona, el punto y la señal escritos (2-nov-2026). */
-    var puR = (RE_NO_LOS_VEO.test(m) || /aqui|no veo|no hay nadie|no ha venido/.test(m)) && kb('punto');
+    var puR = (RE_NO_LOS_VEO.test(m) || RE_ESPERA_AHI.test(m) || /aqui|no veo|no hay nadie|no ha venido/.test(m)) && kb('punto');
     /* Quien busca al grupo el día que no es, con su reserva delante, se entera aquí. */
     var suR=suyaConocida(), otroDiaR=suR && diasHasta(suR.fecha)>0;
     return 'No tengo la ubicación actual del grupo. Se lo paso al encargado para que te ayude a encontrarlo 📍'+
@@ -7286,7 +7350,8 @@ function respuestaGuiaES(t){
     var dis=kb('distancia');
     /* Si la distancia está vacía pero el ritmo ya dice los kilómetros («3 km a ritmo
        suave»), eso contesta. Sin cifra no: «ritmo tranquilo» no dice cuánto se anda. */
-    if(!dis && /\d\s*(km|kilometr)/i.test(sinTildes(kb('ritmo')||''))) return kb('ritmo');
+    // Y con letra: «kilómetro y medio» pasaba al equipo (28-dic-2026).
+    if(!dis && /\d\s*(km|kilometr)|\b(un|dos|tres|cuatro|cinco|seis|medio) kilometro|\bkilometro y (medio|pico)/i.test(sinTildes(kb('ritmo')||''))) return kb('ritmo');
     if(!dis) return derivaPorHueco('distancia', t);
     var duC=kb('dur');
     // Sin «con paradas frecuentes»: el ritmo es el campo `ritmo`, y puede decir lo contrario.
