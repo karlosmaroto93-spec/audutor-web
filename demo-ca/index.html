@@ -6022,6 +6022,9 @@ var RE_MENOR_SOLO = new RegExp(
 var RE_MEDICO = /embaraz|encinta|premama|pregnan|expecting a baby|oper(ar|ad|aci)|cirugia|postoperator|surgery|corazon|cardiac|heart condition|diabet|epilep|\basma\b|\basthma\b|marcapasos|pacemaker|quimio|chemo|oxigeno|convalec|fractur|lesion|injur/;
 // «¿Me guardas plaza? Voy con carrito» no pide que se lo guarden.
 var RE_DEJA_CARRITO = /\b(?:dej|guard|aparc|alquil|prest|rent)\w*\b(?:(?!\b(?:plazas?|huecos?|reservas?|sitio para|con|voy|vamos|llevo|llevamos)\b)[^.?!]){0,24}\b(?:carritos?|cochecitos?|sillitas?|sillas? (?:de|del|para) (?:el |la )?(?:bebes?|nin[oa]s?|paseo|ruedas))\b|\b(?:carritos?|cochecitos?|sillitas?|sillas? (?:de|del|para) (?:el |la )?(?:bebes?|nin[oa]s?|paseo|ruedas))\b(?:[^.?!]{0,16}\b(?:para|de) (?:alquil|prest|rent)\w+|.{0,20}\b(?:(?:lo|la|los|las) (?:pued\w+ |pod\w+ )?(?:dej|guard)\w+|(?:dejar|guardar|aparcar)(?:lo|la)s?)\b)/;
+/* La ficha lo contesta si habla de eso en la misma frase: «accesible para carrito — dímelo y lo dejo preparado» decía que sí se
+   puede ir, y lo vio la demo ya publicada (28-dic-2026). «Dejamos entrar con carrito» tampoco dice dónde dejarlo. */
+var RE_FICHA_DEJA = /(?:\balquil|\bprest|\bguard|\baparc|\bdej(?!\w+ (?:que |de |ir|entrar|pasar|venir|subir|llevar|hacer|prepara)))\w*[^.,;:!?()\u2013\u2014]{0,40}(?:carrito|cochecito|\bsill)|(?:carrito|cochecito|\bsill)[^.,;:!?()\u2013\u2014]{0,40}(?:\balquil|\bprest|\bguard|\baparc|\bdejar(?:l[oa]s?)?\b(?! de ))/;
 var RE_PERRO_GUIA = /perro (guia|de asistencia|de servicio|lazarillo)|lazarillo|guide dog|assistance dog|service dog/;
 /* «El servicio» a secas es el aseo; con «de» o «para» detrás es otro servicio. «¿Tenéis
    servicio de guardarropa para maletas?» recibía el hecho de baños, porque bastaba la palabra
@@ -8103,7 +8106,7 @@ function respuestaGuiaES(t){
   /* «¿Puedo dejar la silla de bebé en algún sitio?» recibía «sí, vienen muchas familias», y «¿alquiláis carritos?», que se puede
      ir con él (28-dic-2026). Dejarlo o que lo presten es otra cosa: si la ficha no lo dice, lo contesta una persona. */
   if (RE_DEJA_CARRITO.test(m) && !/\bdej\w+ (?:que )?(?:ir|entrar|llevar|pasar|venir|subir|hacer)/.test(m)){
-    var deja=[kb('acces'),kb('equipaje'),kb('ninos')].filter(function(x){ x=sinTildes(x||'').toLowerCase(); return /carrito|cochecito|\bsill/.test(x) && /alquil|\bprest|guard|\bdej|aparc/.test(x); })[0];
+    var deja=[kb('acces'),kb('equipaje'),kb('ninos')].filter(function(x){ x=sinTildes(x||'').toLowerCase(); return RE_FICHA_DEJA.test(x); })[0];
     return deja || derivaSiempre(t);
   }
   // «mi madre va con andador» derivaba con la accesibilidad escrita (2-nov-2026).
