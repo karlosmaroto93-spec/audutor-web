@@ -5295,6 +5295,9 @@ function idiomaDe(t){
   /* «Menuda tomadura de pelo» recibía «ainda não respondo em português» (28-dic-2026). En portugués «pelo» es «por el» y va
      suelto («passamos pelo centro»); detrás de «de», «el» o «mi» es pelo, y no dice nada del idioma. */
   x=x.replace(/ (el|del|de|al|mi|tu|su|un|con|sin) pelo(?= )/g,' $1');
+  /* «Che, ¿a qué hora arranca?» recibía «non rispondo ancora in italiano» (1-ene-2027). El «che» argentino llama a alguien y va
+     delante de una frase en español; el italiano lleva detrás «ora», «cosa» o «lingua», y ese se queda. */
+  x=x.replace(/^((?: (?:hola|buenas|buen dia|bueno|dale|gracias|perdon|disculpa))*) che (?=(?:a que|en que|de donde|que|si (?:llueve|hay|puedo|podemos|voy|vamos|llego|salen|no)|donde|cuando|cuanto|cuanta|cuantos|como|hola|hay|puedo|podemos|se puede|se suspende|tienen|tenes|teneis|el|los|las|yo|vos|me|nos|necesito|quiero|queria|queremos|gracias|disculpa|perdon|ya|llegamos|llego|estoy|estamos|salen|sale|somos|no)\b|$)/,'$1 ');
   var mejor=null, max=0;
   for (var k in MARCADORES_IDIOMA){
     var p=0;
@@ -5484,7 +5487,7 @@ var RE_URGENCIA = new RegExp(
   /* inglés */
   '\\bpain in (?:my|his|her|their|the) chest|\\bchest (?:hurts|is hurting)|ambulance|emergency|chest pain|faint(ed|ing)|passed out|heart attack|stroke\\b|' +
   'can ?n?o?t breathe|not breathing|struggling to breathe|unconscious|bleeding|seizure|' +
-  '\\b(?:he|she|someone|somebody|wife|husband|son|daughter|friend|mother|mum|mom|father|dad|man|woman|guy|girl|boy)(?: has| just| has just)? collapsed\\b|\\bmy (?:son|daughter|child|kid|wife|husband|mother|mum|mom|father|dad) is missing\\b|(?:got|been|being) (?:robbed|mugged|attacked)|(?:is|are) (?:attacking|following) (?:me|us)\\b(?! on\\b)|' +
+  '\\b(?:he|she|someone|somebody|wife|husband|son|daughter|friend|mother|mum|mom|father|dad|man|woman|guy|girl|boy)(?: has| just| has just)? collapsed\\b|(?:got|been|being) (?:robbed|mugged|attacked)|(?:is|are) (?:attacking|following) (?:me|us)\\b(?! on\\b)|' +
   '^(?!.*\\b(?:website|web|site|app|page|button|phone|link|email|emails)\\b).*\\b(?:not responding|unresponsive)\\b|\\b(?:wont|won.?t|cannot|cant|can.?t|not) (?:wake (?:up|him|her|them)|waking up)\\b(?!.{0,20}\\b(?:early|late|time|alarm)\\b)|\\bthroat is closing|\\bface is (?:numb|drooping|paralysed|paralyzed)|\\bpalpitations\\b|' +
   '\\bsmells? (?:of |like )?(?:gas|smoke)\\b|\\b(?:something|bomb|car|there) (?:has |just |was an? )?explo(?:ded|sion)\\b|\\bthreaten\\w* (?:to (?:kill|hit|hurt)|me)\\b|\\bswallowed an? (?:battery|coin|magnet|bone)\\b|\\b(?:drugged|spiked)\\b|\\bwith a (?:knife|gun)\\b|' +
   'choking|anaphyla|fell (down|over)|has fallen|(is|got|badly) hurt|is injured|dizzy|' +
@@ -5568,6 +5571,50 @@ var RE_SUICIDIO = new RegExp(
 var RE_POR_SI_ACASO = /\bsi (?:luego |alli |al final )?(?:me|se|nos|alguien se|mi \w+ se) (?:mareo|marea|mareamos|encuentro mal|encuentra mal|desmaya|desmayo|caigo|cae|pongo mal|pone mal|pongo mala|siento mal|siente mal|cansa|lesiona)\b(?!.*\b(?:ha|he|esta|estoy|ahora|ya)\b)/;
 var RE_NO_VENDRA = /\bno (voy|vamos|puedo|podemos|podre|podremos|podra|puede|ire|iremos|vendre|vendremos)\b|manana|cancel|anul|\bayer\b/;
 
+/* ALGUIEN QUE NO APARECE (auditoría externa del 1-ene-2027). «Mi hijo no aparece» recibía «Desde los 8 años», y con dos tours,
+   «¿por cuál me preguntas?»: la regla estaba detrás de las del tour y solo conocía «perdido». Va aquí, donde ninguna otra llega
+   antes. Son dos piezas, quién y qué le pasa, en cualquier orden. Devuelve 'menor', 'fragil' (mayores, demencia, discapacidad),
+   'adulto', o null. «Mi hijo perdió su chaqueta», «no aparece la reserva de mi hijo» y «nos hemos perdido» no son esto. */
+var P_MENOR='(?:h?ij(?:it)?[oa]s?|nin(?:it)?[oa]s?|nen[eao]s?|niet(?:ecit)?[oa]s?|peques?|pequen[oa]s?|bebes?|sobrin(?:it)?[oa]s?|crios?|crias?|chiquill[oa]s?|chamac[oa]s?|hermanit[oa]s?|menor(?:es)?)';
+var P_ADULTO='(?:(?:bis)?abuel(?:it)?[oa]s?|padres?|madre|papa|mama|papi|mami|marido|mujer|espos[oa]|novi[oa]|pareja|herman[oa]s?|suegr[oa]s?|cunad[oa]s?|ti[oa]s?|prim[oa]s?|amig[oa]s?|companer[oa]s?|senor[a]? mayor|ancian[oa])';
+var P_KID='(?:sons?|daughters?|kids?|child(?:ren)?|boys?|girls?|baby|toddlers?|nephews?|nieces?|grand(?:sons?|daughters?|child(?:ren)?|kids?)|year old)';
+var P_ADULT='(?:mum|mom|mother|father|dad|parents|grand(?:ma|pa|mother|father|dad|mum|mom)|husband|wife|partner|boyfriend|girlfriend|brother|sister|uncle|aunt|cousin|friends?)';
+var P_COSA='(?:reservas?|entradas?|codigos?|correos?|nombres?|plazas?|billetes?|tickets?|mochilas?|cosas|juguetes?|chaquetas?|abrigos?|gorr[oa]s?|moviles|movil|telefonos?|carritos?|sillitas?|dni|pasaportes?|gafas|zapat\\w+|peluches?|munec[oa]s?|ropa|botellas?|precios?|tarifas?|opcion(?:es)?|descuentos?|edad|politica|booking|price|code|hat|coat|jacket|bag|backpack|toy|phone)';
+function quienFalta(quien, quienEN){
+  var de='(?:mis?|nuestr[oa]s?|una?|el|la|al|los|las|dos|tres)', sea=de+' (?:(?:otr[oa]|pequen[oa]|dos|tres) )?'+quien+'\\b(?! jesus)';
+  var sePerdio='se (?:me |nos |le |les )?(?:(?:ha|han|habia) )?(?:perdid[oa]|perdio|perdieron|extravi\\w+|escapad[oa]|escapo|escaparon|esfumad[oa]|esfumo|despistad[oa]|desorientad[oa])\\b(?! (?:(?:el|la|los|las|una?|mis?|nuestr[oa]) (?!(?:\\w+ )?'+quien+'\\b)|(?:parte|nada|lo|todo)\\b))';
+  var noEsta='(?:ya )?no (?:aparecen?|ha(?:n)? aparecido|esta(?:n)?(?= (?:por|en) ning\\w+| con nosotr[oa]s(?: y\\b|$)|$)|ha(?:n)? vuelto(?= |$))(?! (?:como|apuntad|registrad|inclui|inscrit))';
+  var verbo='(?:encuentr[oa]n?|encontramos|encontrar|veo|vemos|ver|localiz\\w+)';
+  var deEN='(?:my|our|his|her|their|the|a) (?:(?:little|youngest|younger|older|oldest|elderly|baby|\\d{1,2}|year|years|old|yo) )*', seaEN=deEN+quienEN+'\\b';
+  return new RegExp(
+    // Quién, y qué le pasa.
+    '\\b'+quien+'\\b.{0,40}\\b(?:'+sePerdio+'|desapareci(?:do|o)\\b)|\\b'+quien+'\\b(?: de \\w+ anos?| pequen[oa]| mayor)?(?: (?:tiene|con) .{2,40} y)? '+noEsta+'|' +
+    '\\b'+quien+' (?:pequen[oa] )?(?:esta |anda |sigue )?(?:perdid|extraviad)[oa]\\b(?! (?:con|en|de) (?:el|la|los|las|tanto|risa) )|' +
+    '\\b'+quien+'\\b.{0,30}\\b(?:se (?:ha (?:separado|ido|marchado|quedado atras)|separo|fue|marcho|quedo atras)|(?:ha salido|salio|echo a|se echo a) (?:corriendo|correr))\\b.{0,20}(?:\\b(?:del grupo|de nosotr[oa]s|de mi lado|no contesta)\\b|\\bno (?:l[oae]s? '+verbo+'|(?:se|sabemos) a?donde)\\b)|\\bse (?:ha ido|fue|ha marchado) '+sea+'.{0,15}\\bno (?:se|sabemos|l[oae]s? '+verbo+')\\b|' +
+    '\\b'+quien+'\\b(?! (?:quiere|pregunta)).{0,20}\\bno (?:l[oae]s? |(?:se|sabemos) (?:donde|adonde) )(?:encuentro|encontramos|podemos encontrar|puedo encontrar|esta|anda|se ha metido)\\b|' +
+    // Qué le pasa, y quién.
+    '\\b(?:perdid[oa]|perdi|perdimos|extraviad[oa]|extravie)(?: de vista)? (?:a )?(?:un[oa] de )?'+sea+'|\\bno doy con '+sea+'|\\b(?:alguien|habeis|han|has) (?:ha )?visto a (?:mi|nuestr[oa]) '+quien+'\\b|\\bno (?:(?:\\w+) )?(?:(?:podemos|puedo|consigo|conseguimos|logro|logramos) )?'+verbo+' (?:a |al )?(?:'+sea+'|'+quien+'\\b)|' +
+    '\\b(?:busco|buscamos|buscando) (?:a (?:mi|nuestr[oa]) |al )'+quien+'\\b|\\b'+sePerdio+' '+sea+'|\\b(?:desaparecido|desaparecio|no aparece|no ha aparecido|no ha vuelto) '+sea+'|\\bno esta '+sea+'$|' +
+    '\\b(?:donde|adonde) (?:esta|estan|anda|se ha metido|se metio|se fue|se ha ido|ha ido|fue) (?:mi|mis|nuestr[oa]s?) '+quien+'\\b|\\bno (?:se|sabemos) (?:donde|adonde) (?:esta|anda|se ha metido|se fue) '+sea+'|\\b(?:me|nos) falta (?:mi|una?|nuestr[oa]) '+quien+'\\b(?! por)|' +
+    // Inglés: quien ha perdido ALGO («my son lost his hat») lleva detrás de quién es.
+    '\\b(?:lost(?: sight of)?|(?:can ?n?.?t|cannot|couldn.?t|could not|unable to) (?:find|see)|looking for) '+seaEN+'(?! (?:s )?(?:price|rate|discount|menu|area|ticket|option|'+P_COSA+'))|' +
+    '\\b'+quienEN+'\\b(?: .{1,40} (?:and|but) (?:he|she|they))?(?: (?:is|are|s|has|have|got|went|gone|just))* (?:missing|lost|disappeared|vanished|wandered (?:off|away)|ran (?:off|away)|run (?:off|away)|nowhere to be (?:seen|found))\\b(?! (?:his|her|their|the|an?|my|our|interest|it|from the (?:booking|list)))|' +
+    '\\b'+quienEN+'\\b.{0,40}\\b(?:can ?n?.?t|cannot|couldn.?t) (?:find|see) (?:him|her|them)\\b|\\b(?:where (?:is|s|are)|(?:don.?t|do not) know where) (?:my|our) (?:\\w+ )?'+quienEN+'\\b(?! '+P_COSA+')');
+}
+var RE_FALTA_MENOR=quienFalta(P_MENOR,P_KID), RE_FALTA_ADULTO=quienFalta(P_ADULTO,P_ADULT);
+var RE_FRAGIL=/\b(?:bis)?abuel(?:it)?[oa]s?\b|\bancian[oa]|\bsenora? mayor\b|\bpersona mayor\b|demencia|alzheimer|\bsenil|desorientad|autis[mt]|discapaci|sindrome de down|\b(?:7|8|9)\d (?:anos|years?)\b|\bgrand(?:ma|pa|mother|father|dad|mum|mom)\b|\belderly\b|dementia|\bdisab|down.?s? syndrome/;
+/* Lo que es de alguien no es alguien. Y un duelo, una leyenda de la visita o una reserva que no sale tampoco. */
+var RE_COSA_DE=new RegExp('\\b'+P_COSA+'(?: \\w+)? (?:de|del|para|a nombre de|con|for|of) (?:(?:mis?|nuestr[oa]s?|el|la|los|las|una?|my|our|the|dos|tres|\\d+) )*(?:'+P_MENOR+'|'+P_ADULTO+'|'+P_KID+'|'+P_ADULT+')\\b','g');
+var RE_NO_ES_PERDERSE=/\b(?:en|de) (?:la|el|mi|nuestra|vuestra|su|tu) (?:reserva|lista|correo|email|confirmacion|web|app|formulario|factura|pagina)\b|\bwhatsapp\b|\b(?:historia|leyenda|cuento|cuadro|estatua|escultura|estampa)\b|\bfalleci|\bmurio\b|\bduelo\b|\bfuneral|\bentierro|\bhace (?:una?|dos|tres|\d+|poco|varios) (?:dias?|semanas?|mes(?:es)?|anos?)\b|\b(?:passed away|died|years? ago|last (?:year|month)|months? ago)\b/;
+var RE_YA_APARECIO=/\bya (?:(?:l[oae]s?|nos|me|se) )?(?:(?:hemos|he|han|ha|esta|estan) )?(?:encontr(?:ado|amos|e|aron)|aparec(?:io|ido|ieron)|localiz\w+|con (?:nosotros|migo)|conmigo)\b|\b(?:found (?:him|her|them)|(?:he|she|they).{0,10} (?:back|turned up))\b/;
+function quienNoAparece(m){
+  var x=m.replace(RE_COSA_DE,' ');
+  if (RE_NO_ES_PERDERSE.test(x) || RE_YA_APARECIO.test(x)) return null;
+  if (RE_FALTA_MENOR.test(x)) return 'menor';
+  if (RE_FALTA_ADULTO.test(x)) return RE_FRAGIL.test(x) ? 'fragil' : 'adulto';
+  return null;
+}
+
 /* Devuelve el texto ya redactado, o null si no aplica. `lang` solo elige el idioma de la
    respuesta: la DECISIÓN de derivar no depende del idioma, que es justo el fallo que se
    está cerrando. Un idioma que GuIA no habla ('xx') recibe las dos versiones — más vale
@@ -5600,6 +5647,24 @@ function capaCritica(t, lang){
     var sEN = 'I am so sorry you are going through this. Please talk to someone now: if there is any danger, call '+emer+' right away. '+
               'In Spain you can also call 024, free and at any time. I have just alerted the team so a person reads this.';
     return xx ? sEN+'\n\n'+sES : (es ? sES : sEN);
+  }
+
+  /* Decía «si no lo ves en unos minutos, llama al 112». No hay que esperar: el Centro Nacional de Desaparecidos lo dice
+     así, y pide mirar primero donde se le vio por última vez. Un adulto que se ha despistado no es siempre una emergencia. */
+  var falta = quienNoAparece(m);
+  if (falta){
+    if (falta==='adulto') registraDerivada(t, 'persona'); else registraDerivada(t, 'urgencia');
+    anotaGuia(falta==='menor' ? '⚠️ URGENTE: un viajero avisa por el chat de que se le ha perdido un menor — avisado el guía'
+      : '⚠️ URGENTE: un viajero avisa por el chat de que no encuentra a alguien que venía con él — avisado el guía');
+    var fES = falta==='adulto'
+      ? 'Aviso al guía AHORA MISMO para que pare el grupo y lo busque con vosotros. Llámale al móvil y mira donde os visteis por última vez. Si no contesta, o es una persona mayor o que se desorienta, llama al '+emer+' sin esperar.'
+      : 'Esto no espera: llama YA al '+emer+' y díselo al guía si lo tienes cerca. Aviso al guía AHORA MISMO para que pare el grupo y lo busque con vosotros. '+
+        'Que alguien se quede donde lo visteis por última vez, y dime por aquí qué ropa lleva.';
+    var fEN = falta==='adulto'
+      ? 'I am telling the guide RIGHT NOW to stop the group and look for them with you. Call their phone and check where you last saw them. If they do not answer, or they are elderly or easily confused, call '+emer+' without waiting.'
+      : 'This cannot wait: call '+emer+' NOW and tell the guide if they are near you. I am telling the guide RIGHT NOW to stop the group and look for them with you. '+
+        'Have someone stay where you last saw them, and tell me here what they are wearing.';
+    return xx ? fEN+'\n\n'+fES : (es ? fES : fEN);
   }
 
   if (RE_URGENCIA.test(m) || RE_URGENCIA_28.test(/\bsilla de ruedas\b/.test(m) && !/\b(?:cayo|caido|caida|golpe|suelo|piso)\b/.test(m) ? m.replace(/\bno (?:se )?(?:puede )?(?:levanta|mueve|para)\w*/g,' ') : m) || noLeSueltan(m) || (RE_MALESTAR.test(m) && !RE_NO_VENDRA.test(m))){
@@ -5746,20 +5811,41 @@ function respuestaPeticionDeDatos(t, lang){
    contestar dos veces no puede anotar dos veces. Lo que las mitades derivan se deshace. */
 /* «… y si puedo llevar al perro», «¿de dónde salen, cuánto dura…?», «… y por la tarde hay tour?» (28-dic-2026): solo se partía por
    unas pocas palabras, y con cualquier otra se contestaba una de las dos sin decir nada de la otra. */
-var INTERROG_ES='(?:(?:(?:de|desde|por) )?d[oó]nde|qu[eé]|cu[aá]nt[oa]s?|cu[aá]ndo|c[oó]mo|cu[aá]l(?:es)?|hay|se puede|puedo|podemos|a qu[eé]|es apt[oa]|ten[eé]is|tienen|acept[aá](?:is|n)|admit(?:[ií]s|en)|si (?:se|hay|puedo|podemos|puede|es|ten[eé]is|tienen|acept[aá](?:is|n)|admit(?:[ií]s|en)|llueve)|por la (?:ma[nñ]ana|tarde|noche) (?:hay|ten[eé]is|sal[ií]s)|[a-zñáéíóú]+ (?:hay|ten[eé]is|tienen)(?=\\s*(?:\\?|$)))(?=[\\s?,.!]|$)';
+var INTERROG_ES='(?:(?:(?:de|desde|por|hasta|a) )?d[oó]nde|(?:en|con|para|hasta|por) (?:qu[eé]|cu[aá]nt[oa]s?)|es (?:accesible|gratis|gratuit[oa]|obligatori[oa]|necesari[oa])|qu[eé]|cu[aá]nt[oa]s?|cu[aá]ndo|c[oó]mo|cu[aá]l(?:es)?|hay|se puede|puedo|podemos|a qu[eé]|es apt[oa]|ten[eé]is|tienen|acept[aá](?:is|n)|admit(?:[ií]s|en)|si (?:se|hay|puedo|podemos|puede|es|ten[eé]is|tienen|acept[aá](?:is|n)|admit(?:[ií]s|en)|llueve)|por la (?:ma[nñ]ana|tarde|noche) (?:hay|ten[eé]is|sal[ií]s)|[a-zñáéíóú]+ (?:hay|ten[eé]is|tienen)(?=\\s*(?:\\?|$)))(?=[\\s?,.!]|$)';
 var RE_CORTE_ES=new RegExp('\\?\\s*(?=\\S)|[,;]\\s+(?=¿?\\s*'+INTERROG_ES+')|\\s+y\\s+(?=¿?\\s*'+INTERROG_ES+')','i');
-var RE_EMPIEZA_ES=new RegExp('^¿?\\s*(?:'+INTERROG_ES+'|(?:el |la |los |las )?(?:punto (?:de )?encuentro|precio|horarios?|duraci[oó]n|direcci[oó]n|lugar|sitio|hora)(?=[\\s?,.!]|$))','i');
+var RE_EMPIEZA_ES=new RegExp('^¿?\\s*(?:'+INTERROG_ES+'|se (?:sale|hace|suspende|visita)(?=\\s)|(?:el |la |los |las )?(?:punto (?:de )?encuentro|precio|horarios?|duraci[oó]n|direcci[oó]n|lugar|sitio|hora)(?=[\\s?,.!]|$))','i');
 /* «¿Dónde quedamos? ¿Y cuánto dura?» (24-dic-2026): con la «y» delante la segunda no se reconocía como
    pregunta, con tres no se partía ninguna, y se contestaba solo una sin decir nada de las demás. Y si una
    de las que van con su propio «?» no tiene dato, se dice cuál es y esa va al encargado. */
-var RE_ENLACE_ES=/^¿?\s*(?:(?:hola|buenas(?: tardes| noches)?|buenos d[ií]as|y|e|pero|ah|tambien|también|ademas|además|por cierto|otra(?: cosa| duda| pregunta)?|una (?:duda|pregunta|consulta)|(?:me gustar[ií]a|quer[ií]a|quisiera|quiero|necesito) saber|me (?:dices|dec[ií]s|pod[eé]is decir|puedes decir)|dime)[\s,:]+)+(?=\S)/i;
+var RE_ENLACE_ES=/^¿?\s*(?:(?:hola|buenas(?: tardes| noches)?|buenos d[ií]as|y|e|pero|ah|disculp(?:a|ad|e|en)|perd[oó]n(?:a|ad|e|en)?|oye|che|tambien|también|ademas|además|por cierto|otra(?: cosa| duda| pregunta)?|una (?:duda|pregunta|consulta)|(?:me gustar[ií]a|quer[ií]a|quisiera|quiero|necesito) saber|me (?:dices|dec[ií]s|pod[eé]is decir|puedes decir)|dime)[\s,:]+)+(?=\S)/i;
+/* «¿Puedo ir con un niño de 4 años y un perro?» es una sola frase con dos preguntas: no hay verbo por donde partirla, y se
+   contestaba la edad sin decir nada del perro (1-ene-2027). Solo estas cosas, que tienen cada una su dato, y solo si van
+   unidas: «¿puede mi hijo llevar mochila?» pregunta una. */
+var COSAS_ES=[
+  [/\b(?:perr[oa]s?|perrit[oa]s?|gat[oa]s?|gatit[oa]s?|mascotas?)\b/, 'puedo ir con perro'],
+  [/\b(?:maletas?|maletit?as?|maletones?|equipaje|trolleys?)\b/, 'puedo llevar maleta'],
+  [/\b(?:nin[oa]s?|nenes?|nenas?|peques?|bebes?|crios?|hij[oa]s?|niet[oa]s?)\b/, 'puedo ir con un niño'],
+  [/\b(?:carritos?|carricoche|cochecito)\b/, 'puedo ir con carrito'],
+  [/\bsilla de ruedas\b/, 'puedo ir en silla de ruedas']
+];
+function dosCosasES(t){
+  var x=sinTildes(String(t)).toLowerCase().replace(/[¿?¡!.,;:]+/g,' , ').replace(/\s+/g,' ').trim();
+  if (!/\b(?:puedo|podemos|puede|pueden|se puede|admit\w+|acept\w+|dejais|dejan|permit\w+|problema|inconveniente)\b/.test(x) || x.split(' ').length>24) return null;
+  var hay=COSAS_ES.map(function(c){ var k=x.match(c[0]); return k && { i:k.index, f:k.index+k[0].length, q:c[1] }; })
+    .filter(Boolean).sort(function(a,b){ return a.i-b.i; });
+  if (hay.length<2) return null;
+  for (var i=1;i<hay.length;i++)
+    if (!/^(?: de \d+(?: y \d+)?(?: anos| meses)?| pequen[oa]s?| grandes?)? (?:y|e|o|ni|,)(?: (?:y|o|ni|con|llevar|tambien))*(?: (?:un|una|el|la|los|las|mi|mis|nuestr[oa]|\d))?(?: \w+)? $/.test(x.slice(hay[i-1].f, hay[i].i))) return null;
+  var edad=x.match(/\b(?:nin|nen|peque|bebe|cri|hij|niet)\w* de (\d{1,2})\b/);
+  return hay.map(function(h){ return h.q+(edad && /niño/.test(h.q) ? ' de '+edad[1]+' años' : ''); });
+}
 function dosTemasES(t, m){
   if (S._enParte || codEscrito(t)) return null;
   if (/cancel|anul|cambi|reserv|retras|tarde|confirm|baja|somos|personas? (mas|menos)|apunt/.test(m.replace(/\bbuenas tardes\b|\bpor la tarde\b/g,' '))) return null;
   var sueltas=String(t).replace(/\?+/g,'?').split(/(?<=\?)/), partes=[], conSigno=[];
   sueltas.forEach(function(q){
     var signo=/\?\s*$/.test(q), trozos=q.split(RE_CORTE_ES).map(function(x){ return x.replace(RE_ENLACE_ES,'').trim(); })
-      .filter(function(x){ return x.replace(/[¿?¡!.,;:\s\u200d\ufe0f]|[\ud800-\udfff]/g,'').length && !/^(?:(?:hola|buenas|buenos d[ií]as|buenas tardes|buenas noches|qu[eé] tal|(?:muchas |mil )?gracias|por favor|porfa|un saludo|saludos)[\s!.,]*)+$/i.test(x); });
+      .filter(function(x){ return x.replace(/[¿?¡!.,;:\s\u200d\ufe0f]|[\ud800-\udfff]/g,'').length && !/^(?:(?:hola|buenas|buenos d[ií]as|buenas tardes|buenas noches|qu[eé] tal|(?:muchas |mil )?gracias|por favor|porfa|un saludo|saludos|disculp(?:a|ad|e|en)|perd[oó]n(?:a|ad|e|en)?|oye|che)[\s!.,]*)+$/i.test(x); });
     trozos.forEach(function(x){ partes.push(x.replace(/\?$/,'').trim()); conSigno.push(signo && trozos.length===1); });
   });
   /* «Me he perdido, ¿dónde estáis? ¿cuánto dura?» recibía solo «dura 2 horas». Quien no encuentra al
@@ -5767,6 +5853,10 @@ function dosTemasES(t, m){
   if (partes.length>1 && buscaAlGrupo(m) && !/que pasa|\by si\b|punto|quedamos|empieza|direccion/.test(m)){
     var busca=partes.filter(function(x){ return buscaAlGrupo(normaliza(x,'es')); })[0];
     if (busca){ S._enParte=true; try { return respuestaGuiaES(busca); } finally { S._enParte=false; } }
+  }
+  var cosas=dosCosasES(t);
+  if (cosas && !partes.some(function(x){ return RE_EMPIEZA_ES.test(x) && !/\b(?:problema|inconveniente)\b/i.test(x) && !COSAS_ES.some(function(c){ return c[0].test(sinTildes(x).toLowerCase()); }); })){
+    partes=cosas; conSigno=cosas.map(function(){ return true; });
   }
   if (partes.length<2 || partes.length>3) return null;
   for (var i=0;i<partes.length;i++){
@@ -5786,7 +5876,8 @@ function dosTemasES(t, m){
   } finally { S._enParte=false; }
   vuelve(f1);             // lo que derivaron las mitades no cuenta: el entero ya dejó su rastro
   if (!sabidas.length || !(f1.g!==f0.g || sabidas.indexOf(r0)>=0)) return r0;
-  if (sinDato.some(function(k){ return !conSigno[k]; })) return r0;
+  // «¿A qué hora empieza y cuánto cuesta?» sin el precio escrito contestaba la hora y se callaba lo otro (1-ene-2027).
+  if (sinDato.some(function(k){ return !conSigno[k] && !RE_EMPIEZA_ES.test(partes[k]); })) return r0;
   /* La nota en cursiva («Dato del cerebro de…») va una vez, al final, y no entre las dos. */
   var cuerpo=function(r){ var k=r.indexOf('<i>'); return (k<0?r:r.slice(0,k)).trim(); };
   var nota=function(r){ var k=r.indexOf('<i>'); return k<0?'':r.slice(k); };
@@ -6480,6 +6571,29 @@ function buscaAlGrupo(m){
       && !/movil|telefono|cartera|monedero|mochila|gafas|chaqueta|abrigo|paraguas|llaves|camara|bolso|maleta|sombrero|gorra|botella|vuelo|avion|\btren\b|autobus|\bbus\b|metro|barco|crucero|conexion|traslado|transfer|reserva|codigo|email|correo|confirmacion|booking|voucher|bono|pasaporte|dni|documentacion/.test(m);
 }
 
+/* «ME DEJÉ EL MÓVIL AL FINAL DEL TOUR» recibía «el recorrido termina en…», y «he perdido la cartera en el punto de encuentro», dónde
+   se queda: no se enteraba nadie (1-ene-2027). Lo que ya ha pasado va antes que cualquier regla de sitios; lo que se pregunta
+   («¿puedo dejar la maleta?») no entra, ni lo que se quedó en casa. */
+function objetoPerdido(t){
+  var x=' '+normCritica(t)+' ';
+  return / (?:he|hemos|ha|han|habia) perdido | perd(?:i|imos|io) | se (?:me|nos|le) (?:ha |han |habra |lo |la )?(?:olvid|cay|caid|qued|perdi)\w* | se (?:ha|han|habra) (?:dejado|olvidado) | se (?:dejo|dejaron|olvido) | (?:olvide|olvidamos|he olvidado|hemos olvidado) | (?:me|nos) (?:he |hemos |habre |lo |la |los |las )*(?:deje|dejado|dejamos) /.test(x)
+    && / (?:moviles|movil|celular|telefono|cartera|billetera|monedero|mochila|gafas|lentes|chaqueta|campera|abrigo|bufanda|jersey|paraguas|llaves|camara|bolso|bolsa|maleta|sombrero|gorra|botella|tablet|reloj|anillo|pendientes?|pulsera|cargador|pasaporte|dni|documentacion) /.test(x)
+    && !/ en (?:casa|mi casa|el hotel|mi hotel|el apartamento|el avion|el tren|el coche) | (?:cancel|anul|reserv|codigo|correo)/.test(x);
+}
+function loMiraElGuia(t){
+  registraDerivada(t, 'persona');
+  return 'Uf, eso lo miro con el guía ahora mismo — dime qué es y dónde crees que se quedó, '+
+    'y te contesto en cuanto sepa algo 🙂\n\n<i>— Los objetos olvidados van SIEMPRE a una persona: '+
+    'GuIA no puede saber si aparecieron, y decir que sí o que no sin mirarlo sería inventarlo.</i>';
+}
+/* EL METRO DE LA CIUDAD NO ES NUESTRO (1-ene-2027): «¿a qué hora sale el último metro?» recibía la hora del tour, y «¿qué autobús
+   va al aeropuerto?», cómo llegar al punto. Si nombra el tour o el punto, sigue siendo cosa nuestra. */
+function transporteAjeno(t){
+  var x=' '+normCritica(t)+' ', V='(?:metro|tren|trenes|ave|cercanias|autobus|autobuses|bus|buses|tranvia|taxi|avion|vuelo|ferry|barco)';
+  if (/ (?:tour|tours|visita|ruta|recorrido|encuentro|quedamos|quedada|free|vosotros|salis|empezais|empieza|guia) /.test(x)) return false;
+  return new RegExp(' (?:ultimo|primer|proximo|siguiente) '+V+' | huelga | '+V+' (?:que )?(?:va|van|sale|salen|lleva|llevan|pasa|pasan)? ?(?:a|al|para|hacia|hasta) (?!(?:llegar|que|ir|ese|este|ahi|alli|aqui|pie|el punto|la plaza|el sitio|alla) )|(?:a que hora|cuando|cada cuanto) (?:sale|salen|pasa|pasan|cierra|abre|empieza|acaba|llega|hay) (?:el |la |un |los )?'+V+' ').test(x);
+}
+
 function respuestaGuiaES(t){
   var m=normaliza(t,'es');
   /* La capa crítica ya la ha mirado el router. Se vuelve a llamar aquí porque a este
@@ -6498,11 +6612,16 @@ function respuestaGuiaES(t){
   if (sinC) return sinC;
   if (RE_CORTAFUEGOS.test(m))
     return derivaSiempre(t);
+  if (objetoPerdido(t)) return loMiraElGuia(t);
   var datos=respuestaPeticionDeDatos(t,'es');
   if (datos!==null) return datos;
   // Antes que el hecho declarado: «¿dónde quedamos? ¿hay wifi?» se iba entera al encargado por el wifi.
   var dosT=dosTemasES(t,m);
   if (dosT!==null) return dosT;
+  if (transporteAjeno(t)){
+    registraDerivada(t, 'persona');
+    return 'Eso es del transporte de la ciudad y no lo tengo, así que no te lo digo a ojo: lo más seguro es mirarlo en su web o en el mapa del móvil. Se lo paso también al equipo 🙂';
+  }
   var declarado=respuestaHechoDeclarado(t,m,'es');
   if (declarado!==null) return declarado;
   // «¿El guía habla despacio?» recibía «sin cuestas»: despacio era para el paso.
@@ -6615,17 +6734,6 @@ function respuestaGuiaES(t){
      «.*» en una regla de primer nivel es una trampa: cruza la frase entera. Con los
      pronombres explícitos siguen entrando «no encuentro», «no os encuentro» y «no te
      encuentro», que es todo lo que se dice de verdad. */
-  /* «He perdido a mi hijo» y «he perdido mi cartera» empiezan igual y no tienen nada que
-     ver: una es urgente y la otra es papeleo. Si lo perdido es una COSA, esta regla se
-     aparta y lo coge la de objetos olvidados, que está justo debajo. */
-  /* «Mi hijo se ha perdido» va ANTES que todo: no es un rezagado y no puede recibir un
-     «pregúntame en 2-3 minutos». Aviso al guía en el acto y a una persona. */
-  if (/(hijo|hija|nino|nina|nieto|nieta|peque)\b[^.?!]{0,30}(perdid|no lo encuentro|no la encuentro|desaparecid)|he perdido a mi|(perdido|perdi|encuentro|encontramos|veo|vemos) (a )?(mi|mis|nuestr[oa]s?|un|una|el|la|al) (hij|nin|niet|peque|sobrin|bebe)/.test(m) && !/reserva|entrada|codigo|mochila|cosas|juguete/.test(m)){
-    registraDerivada(t, 'persona');
-    anotaGuia('⚠️ URGENTE: un viajero avisa por el chat de que se le ha perdido un menor — avisado el guía');
-    return 'Aviso al guía AHORA MISMO para que pare el grupo y lo busque con vosotros. '+
-      'Quédate donde estás y dime cómo va vestido. Si no lo ves en unos minutos, llama al '+(PG.emer||'112')+'. También te llama el encargado ya 🙂';
-  }
   /* El código perdido tiene respuesta de producto: está en el email de confirmación. */
   if (/perd(i|ido)[^.?!]{0,25}(codigo|reserva|email|correo|confirmacion)|no (tengo|encuentro) (el |mi )?codigo/.test(m))
     return 'Tu código está en el email de confirmación de tu reserva'+(PG.cod ? ' (busca «'+PG.cod+'-» en tu correo, también en spam)' : ' — míralo también en spam')+'. Si no aparece, '+(canalConIdentidad() ? 'dime tu nombre y el encargado te lo busca 🙂' : 'escribe PERSONA y te paso con el equipo 🙂');
@@ -7553,11 +7661,8 @@ function respuestaGuiaES(t){
       && /movil|telefono|cartera|monedero|mochila|gafas|chaqueta|abrigo|paraguas|llaves|camara|bolso|maleta|sombrero|gorra|botella/.test(m)
       /* «¿puedo dejar la maleta?» también lleva «dejar» y una cosa, y no es lo mismo:
          una es guardarla a propósito y la otra haberla perdido. */
-      && !/puedo dejar|donde (puedo )?dej|hay consigna|hay taquilla/.test(m)){
-    registraDerivada(t, 'persona');
-    return 'Uf, eso lo miro con el guía ahora mismo — dime qué es y dónde crees que se quedó, '+
-      'y te contesto en cuanto sepa algo 🙂\n\n<i>— Los objetos olvidados van SIEMPRE a una persona: '+
-      'GuIA no puede saber si aparecieron, y decir que sí o que no sin mirarlo sería inventarlo.</i>';
+      && !/puedo dejar|donde (puedo )?dej|hay consigna|hay taquilla|\ben (mi )?casa\b/.test(m)){
+    return loMiraElGuia(t);
   }
   /* «¿llevo agua y paraguas?» pregunta qué llevar, y recibía «busca el paraguas violeta»:
      el paraguas del guía como respuesta (1-nov-2026). Solo el paraguas: el agua y el
@@ -8077,13 +8182,6 @@ function respuestaEN(t){
      estaríamos aquí. */
   var criEN = capaCritica(t, 'en');
   if (criEN) return criEN;
-  // «We lost our son» recibía «busca al guía», como quien se despista del grupo; en español ya se avisaba (25-dic-2026).
-  if (/\b(?:lost|can.?t find|cannot find|can.?t see) (?:my|our|the|a) (?:little |younge?r? |youngest |\d{1,2}[ -]?year[ -]?old )?(?:son|daughter|kid|kids|child|children|boy|girl|baby|toddler|nephew|niece|grandson|granddaughter)\b(?!.{0,3}s? (?:price|rate|discount|menu|area|ticket|bag|backpack|jacket|toy|booking|code|name|hat|coat|phone))|\b(?:son|daughter|kid|child|toddler) (?:is|has gone|went|got) (?:lost|missing)\b/i.test(String(t||'').replace(/[’`]/g,"'"))){
-    registraDerivada(t, 'persona');
-    anotaGuia('⚠️ URGENTE: un viajero avisa por el chat de que se le ha perdido un menor — avisado el guía');
-    return 'I am telling the guide RIGHT NOW to stop the group and look for them with you. '+
-      'Stay where you are and tell me what they are wearing. If you can\'t see them within a few minutes, call '+(PG.emer||'112')+'. The manager will call you too 🙂';
-  }
   /* v() devuelve el hecho YA EN INGLÉS. Traducir en el ACCESO y no en cada emisión es
      lo único que hace que no se pueda olvidar: este motor venía de la demo inglesa,
      donde los hechos ya están en inglés y trEN() es la identidad, así que las 27
@@ -8301,6 +8399,9 @@ function respuestaEN(t){
     return 'Perfect, noted ✅ We\'ll be expecting you'+(partesC.length?': '+partesC.join(', '):'')+
       (v('senal')?' — '+lookFor(v('senal')):'')+'.\n\n<i>— Written into today\'s tour notes, and the manifest shows “✓ confirmed”.</i>';
   }
+  // «What time does the train to Toledo leave?» recibía la hora del tour (1-ene-2027). Ver `transporteAjeno`.
+  if (/\b(?:trains?|bus|buses|metro|subway|tube|tram|flight|plane|ferry|coach)\b(?: \w+){0,2} (?:to|towards) (?!(?:get|reach|the (?:tour|meeting|start)|you|your|there|here)\b)|\b(?:last|first|next) (?:train|bus|metro|subway|tube|tram|ferry|flight)\b|\bwhat time (?:is|does|do) the (?:trains?|bus|metro|subway|tube|tram|ferry|flight|plane)\b/i.test(t)
+      && !/\b(?:tours?|walk|visit|guide|meeting|meet)\b/i.test(t)) return falta();
   /* «Is it running today?», «is there a tour today?»: ver `respuestaDeHoy`. */
   var tlHoy=String(t||'').toLowerCase();
   if (/\btoday\b/.test(tlHoy) && /\b(running|run|runs|on|go ahead|going ahead|happening|leave|leaving|a tour|any tours?|departure)\b/.test(tlHoy)

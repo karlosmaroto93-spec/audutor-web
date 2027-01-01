@@ -52,13 +52,13 @@
 
 <section class="seccion" id="planes"><div class="calc" id="calcular"><div><h2>¿Cuánta gente llevas al mes?</h2><p class="explica">Pagas según tus viajeros. Ni comisión por reserva, ni parte de las propinas, ni un extra por cada guía.</p>
 <div class="periodo" id="factToggle" role="radiogroup" aria-label="Periodo de facturación"><button type="button" role="radio" aria-checked="true" data-modo="mensual">Pago mensual</button><button type="button" role="radio" aria-checked="false" tabindex="-1" data-modo="anual">Anual, dos meses menos</button></div>
-<div class="calc-pregunta"><label for="calc-v">Viajeros al mes</label><output id="calc-v-val" for="calc-v">1.000</output></div><input type="range" id="calc-v" min="50" max="12000" step="50" value="1000" aria-describedby="calc-aclaracion">
+<div class="calc-pregunta"><label for="calc-v">Viajeros al mes</label><output id="calc-v-val" for="calc-v">1.000</output></div><input type="range" id="calc-v" min="1" max="105" step="1" value="20" aria-valuetext="1.000 viajeros" aria-describedby="calc-aclaracion">
 <label class="casilla"><input type="checkbox" id="calc-equipo"><span>Tengo más de un tour o más de dos guías</span></label>
 <label class="tf-o casilla"><input type="checkbox" data-c="guia" data-eur="25" data-eur-plan='{"pro":15,"plus":15,"premium":15}' onchange="tarifa()"><span class="tf-n">GuIA, el asistente<small>Contesta con los datos que has confirmado. 25 €/mes con Esencial y 15 €/mes con los demás planes.</small></span><span class="tf-p">+15 €</span></label><details class="tf-mas"><summary>Qué hace, exactamente</summary><ul class="lista"><li>Contesta en el chat de tu web solo con datos confirmados por ti, en el idioma en que escribas la ficha (español o inglés).</li><li>Explica el punto de encuentro, el horario, la duración y cómo reconocer al guía.</li><li>Completas la ficha poco a poco y puedes probar sus respuestas antes de publicar.</li><li>Las preguntas sin respuesta le llegan a tu equipo: no se las inventa.</li><li>No concede excepciones que necesiten autorización de una persona, ni confirma plazas sin comprobarlas.</li></ul><a class="enlace" href="demo/#chat">Probar GuIA en la demo</a></details></div>
 <div class="cuota"><p>Te toca <b id="calc-plan">Pro</b></p><p class="cuota-numero"><b id="calc-eur">45 €</b> <span id="calc-periodo">Estimación mensual</span></p><p id="calc-anual">Estimación anual si mantienes este volumen: 450 €</p><a class="boton" id="prueba" href="entrar/?modo=alta">Empezar gratis</a><dl class="desglose"><div><dt>Plan con</dt> <dd id="calc-porque">2.500 viajeros incluidos</dd></div><div><dt>Por viajero</dt> <dd id="calc-pv">0,05 €</dd></div><div><dt>Cuota base</dt> <dd id="calc-base">45 €</dd></div><div><dt>GuIA</dt> <dd id="calc-guia">0 €</dd></div></dl></div></div>
 <div class="planes">
 <article class="plan" data-plan="esencial"><h3>Esencial</h3><div class="precio"><span class="imp" data-base="0" data-mensual="0" data-anual="0">0</span> €<small>/mes</small></div><ul data-bono="250"><li>1 tour · 2 guías</li><li>250 viajeros al mes</li><li>Reservas, lista y cuentas</li></ul><p class="fact-nota" data-nota hidden>facturado anualmente · 0 €/año</p><p class="plan-extra">Al llegar a 250 viajeros, revisas si necesitas Pro.</p></article>
-<article class="plan" data-plan="pro"><h3>Pro</h3><div class="precio"><span class="imp" data-base="45" data-mensual="45" data-anual="37.5">45</span> €<small>/mes</small></div><ul data-bono="2500"><li>Tours y guías ilimitados</li><li>GuIA, el asistente, por 15 € más al mes</li><li>Recordatorios de WhatsApp ya escritos: tú los envías</li><li>2.500 viajeros al mes · historial completo</li><li>Sin la marca «con Audutor» en tu página</li></ul><p class="fact-nota" data-nota hidden>facturado anualmente · 450 €/año</p><p class="plan-extra">¿Pasas de 2.500? Tu siguiente plan es Plus.</p></article>
+<article class="plan" data-plan="pro"><h3>Pro</h3><div class="precio"><span class="imp" data-base="45" data-mensual="45" data-anual="37.5">45</span> €<small>/mes</small></div><ul data-bono="2500"><li>Tours y guías ilimitados</li><li data-guia>GuIA, el asistente, por 15 € más al mes</li><li>Recordatorios de WhatsApp ya escritos: tú los envías</li><li>2.500 viajeros al mes · historial completo</li><li>Sin la marca «con Audutor» en tu página</li></ul><p class="fact-nota" data-nota hidden>facturado anualmente · 450 €/año</p><p class="plan-extra">¿Pasas de 2.500? Tu siguiente plan es Plus.</p></article>
 <article class="plan" data-plan="plus"><h3>Plus</h3><div class="precio"><span class="imp" data-base="59" data-mensual="59" data-anual="49.17">59</span> €<small>/mes</small></div><ul data-bono="3000"><li>Todo lo de Pro</li><li>3.000 viajeros al mes</li><li>Se amplía sin cambiar de plan</li></ul><p class="fact-nota" data-nota hidden>facturado anualmente · 590 €/año</p><p class="plan-extra">¿Pasas de 3.000? +10 € por cada 500 viajeros más, hasta 5.000.</p></article>
 <article class="plan" data-plan="premium"><h3>Premium</h3><div class="precio"><span class="imp" data-base="109" data-mensual="109" data-anual="90.83">109</span> €<small>/mes</small></div><ul data-bono="7500"><li>Todo lo de Pro</li><li>7.500 viajeros al mes</li><li>Puesta en marcha acompañada</li></ul><p class="fact-nota" data-nota hidden>facturado anualmente · 1.090 €/año</p><p class="plan-extra">¿Pasas de 7.500? +10 € por cada 1.000 viajeros más, hasta 20.500. Por encima, lo hablamos.</p></article>
 </div>
@@ -127,6 +127,14 @@ function costeMes(v){
   };
 }
 var TF_MODO = 'mensual';
+/* LA BARRA LLEGA HASTA DONDE LLEGA PREMIUM (1-ene-2027). Se paraba en 12.000 viajeros y Premium se amplía hasta 20.500. Estirarla
+   sin más dejaba en un cuarto del recorrido a casi todos los que la usan: por eso cada posición vale 50 viajeros hasta 3.000,
+   250 hasta 7.500 y 500 desde ahí. La última, 21.000, es «más de 20.500», que se habla. */
+function viajerosEn(pos){
+  var n=Math.max(1,Math.min(105,Math.round(Number(pos)||1)));
+  return n<=60?n*50:n<=78?3000+(n-60)*250:7500+(n-78)*500;
+}
+function posicionDe(v){ for(var i=1;i<105;i++) if(viajerosEn(i)>=v) return i; return 105; }
 /* GuIA se paga aparte en todos los planes y NO cuesta lo mismo en todos: 25 € en Esencial y
    15 en Pro, Plus y Premium (decisión de Carlos, 24-dic-2026; antes iba dentro de esos tres).
    Su casilla lleva el precio de Esencial en `data-eur` y los otros en `data-eur-plan`, la
@@ -158,17 +166,26 @@ function tarifa(){
     imp.textContent=fmt(TF_MODO==='anual'?tfAnual(base):base,true);
     var nota=p.querySelector('[data-nota]');nota.hidden=TF_MODO!=='anual';
     nota.textContent=(en?'billed yearly · ':'facturado anualmente · ')+dinero(base*10)+(en?'/year':'/año');
+    /* La tarjeta seguía diciendo «por 15 € más al mes» con GuIA marcada y los 15 € ya en el precio de arriba. */
+    var g=p.querySelector('[data-guia]'),casilla=document.querySelector('.tf-o input[data-c=guia]');
+    if(g&&casilla){
+      var suma=tfPrecio(casilla,p.dataset.plan);if(TF_MODO==='anual')suma=tfAnual(suma);
+      g.textContent=casilla.checked?(en?'GuIA, the assistant, already in this price':'GuIA, el asistente, ya sumada en este precio')
+        :(en?'GuIA, the assistant, for '+dinero(suma)+' more a month':'GuIA, el asistente, por '+dinero(suma)+' más al mes');
+    }
     var small=p.querySelector('.precio small');small.textContent=TF_MODO==='anual'?(en?'/month equivalent':'/mes equivalente'):(en?'/month':'/mes');
   });
   var entrada=document.getElementById('calc-v'); if(!entrada)return;
-  var v=Number(entrada.value),r=costeMes(v),equipo=document.getElementById('calc-equipo').checked;
+  var v=viajerosEn(entrada.value),r=costeMes(v),equipo=document.getElementById('calc-equipo').checked;
   if(r.plan==='esencial'&&equipo){r={plan:'pro',euros:45,bono:2500};}
   /* `r.euros` y no la base del plan: con una ampliación, Plus cuesta 69 €. */
   var base=r.euros,extras=tfExtras(r.plan);
   var total=r.euros+extras,ver=function(n){return TF_MODO==='anual'?Math.round(n*10*100)/100:n;};
   /* El precio de la casilla, el del plan que le toca: es el que se suma al marcarla. */
   document.querySelector('.tf-o .tf-p').textContent='+'+dinero(ver(tfPrecio(document.querySelector('.tf-o input[data-eur]'),r.plan)))+(TF_MODO==='anual'?(en?'/year':'/año'):(en?'/month':'/mes'));
-  document.getElementById('calc-v-val').textContent=fmt(v);
+  var dicho=v>20500?(en?'Over ':'Más de ')+fmt(20500):fmt(v);
+  document.getElementById('calc-v-val').textContent=dicho;
+  entrada.setAttribute('aria-valuetext',dicho+(en?' travellers':' viajeros'));
   document.getElementById('calc-plan').textContent={esencial:en?'Essential':'Esencial',pro:'Pro',plus:'Plus',premium:'Premium'}[r.plan];
   /* Con ampliación se dice de dónde sale el bono: «3.500 incluidos» solo, en Plus, parecía
      contradecir la tarjeta, que dice 3.000. */
