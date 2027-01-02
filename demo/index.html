@@ -219,10 +219,15 @@
   .demo-alta:hover{ background:#ffd56e; }
   .nav-hamb{ display:none; }
   @media (max-width:760px){
-    .demo-alta{ position:fixed; left:16px; right:88px; bottom:20px; z-index:55; margin:0; min-height:54px;
-      box-shadow:0 10px 26px -8px rgba(18,63,51,.45); }
-    /* Que el botón fijo no tape lo último de la pantalla: el aviso legal. */
-    body:not(.modo-guia) main{ padding-bottom:96px; }
+    /* SOBRE UN PIE OPACO (2-ene-2027). Flotaba encima de la lista y tapaba el centro de «Abrir»: quien iba a abrir un tour
+       acababa en el alta. Ahora la lista termina donde empieza el pie, y al tabular lo enfocado sube hasta verse. */
+    .demo-alta{ position:fixed; left:16px; right:88px; bottom:calc(13px + env(safe-area-inset-bottom)); z-index:55; margin:0; min-height:54px; }
+    body:not(.modo-guia) .app::after{ content:""; position:fixed; left:0; right:0; bottom:0; z-index:54;
+      height:calc(80px + env(safe-area-inset-bottom)); background:#fffdf8; border-top:1px solid var(--line); }
+    body:not(.modo-guia) #sop-burbuja{ bottom:calc(13px + env(safe-area-inset-bottom)); }
+    html:has(body:not(.modo-guia)){ scroll-padding-bottom:calc(92px + env(safe-area-inset-bottom)); }
+    /* Que el pie no tape lo último de la pantalla: el aviso legal. */
+    body:not(.modo-guia) main{ padding-bottom:calc(96px + env(safe-area-inset-bottom)); }
     .nav-hamb{
       display:flex; align-items:center; gap:9px; width:100%; margin:2px 0 0;
       min-height:48px; padding:12px 12px; border:1px solid rgba(255,255,255,.28);
@@ -6327,7 +6332,7 @@ var RE_EMPIEZA_ES=new RegExp('^¿?\\s*(?:'+INTERROG_ES+'|se (?:sale|hace|suspend
 /* «¿Dónde quedamos? ¿Y cuánto dura?» (24-dic-2026): con la «y» delante la segunda no se reconocía como
    pregunta, con tres no se partía ninguna, y se contestaba solo una sin decir nada de las demás. Y si una
    de las que van con su propio «?» no tiene dato, se dice cuál es y esa va al encargado. */
-var RE_ENLACE_ES=/^¿?\s*(?:(?:hola|buenas(?: tardes| noches)?|buenos d[ií]as|y|e|pero|ah|disculp(?:a|ad|e|en)|perd[oó]n(?:a|ad|e|en)?|oye|che|tambien|también|ademas|además|por cierto|otra(?: cosa| duda| pregunta)?|una (?:duda|pregunta|consulta)|(?:me gustar[ií]a|quer[ií]a|quisiera|quiero|necesito) saber|me (?:dices|dec[ií]s|pod[eé]is decir|puedes decir)|dime)[\s,:]+)+(?=\S)/i;
+var RE_ENLACE_ES=/^¿?\s*(?:(?:hola|buenas(?: tardes| noches)?|buenos d[ií]as|y|e|pero|ah|disculp(?:a|ad|e|en)|perd[oó]n(?:a|ad|e|en)?|oye|che|tambien|también|ademas|además|por cierto|otra(?: cosa| duda| pregunta)?|una (?:duda|pregunta|consulta)|(?:me gustar[ií]a|quer[ií]a|quisiera|quiero|necesito) saber|me (?:dices|dec[ií]s|pod[eé]is decir|puedes decir)|dime)[\s,:!]+)+(?=\S)/i;
 /* «¿Puedo ir con un niño de 4 años y un perro?» es una sola frase con dos preguntas: no hay verbo por donde partirla, y se
    contestaba la edad sin decir nada del perro (1-ene-2027). Solo estas cosas, que tienen cada una su dato, y solo si van
    unidas: «¿puede mi hijo llevar mochila?» pregunta una. */
@@ -6349,14 +6354,30 @@ function dosCosasES(t){
   var edad=x.match(/\b(?:nin|nen|peque|bebe|cri|hij|niet)\w* de (\d{1,2})\b/);
   return hay.map(function(h){ return h.q+(edad && /niño/.test(h.q) ? ' de '+edad[1]+' años' : ''); });
 }
+/* «¿Llueve? ¿Silla de ruedas?» (2-ene-2027): en el móvil se pregunta con una palabra, y lo que no empezaba por «qué» o «dónde» ni
+   tenía tres no contaba como pregunta: se contestaba una y se callaba la otra. Vale como pregunta la frase que es ENTERA uno de
+   estos temas. «¿Pequeños?», «¿seguro?» o un «¿dónde?» suelto no están: siguen hablando de lo de antes («¿Baños? ¿Dónde?»). */
+var RE_TEMA_SUELTO=new RegExp('^(?:(?:hola|buenas|buenos dias|tardes|noches|gracias|ok|vale|y|con|para|por|el|la|los|las|un|una|mi|mis|hay|ten[ei]is|tienen|incluye|incluis|admitis|admiten|aceptais|aceptan|llevar|sobre|tema) )*(?:'+
+  'perr[oa]s?|perrit[oa]s?|gat[oa]s?|mascotas?|maletas?|equipaje|mochilas?|nin[oa]s?(?: de \\d{1,2}(?: anos| meses)?)?|menores|bebes?|peques?|carritos?(?: de bebes?)?|sillas? de ruedas|'+
+  'accesib(?:le|ilidad)|llueve|lluvia|banos?|aseos?|wc|comida|bebida|duracion|precios?|propinas?|horarios?|punto (?:de )?encuentro|direccion|ubicacion|idiomas?|tarjeta|efectivo|'+
+  'parking|aparcamiento|fotos?|videos?)(?: incluid[oa]s?)?$');
+function temaSuelto(x){ return RE_TEMA_SUELTO.test(sinTildes(String(x)).toLowerCase().replace(/[¿?¡!.,;:]+/g,' ').replace(/\s+/g,' ').trim()); }
+/* «¿Duración y punto de encuentro?», «perros, niños y maletas?»: una lista solo de temas. */
+function listaDeTemas(q){
+  var xs=q.replace(/[¿?]/g,' ').split(/\s*,\s*(?:y\s+)?|\s+y\s+/i).map(function(x){ return x.replace(RE_ENLACE_ES,'').trim(); }).filter(Boolean);
+  return xs.length>1 && xs.every(temaSuelto) ? xs : null;
+}
 function dosTemasES(t, m){
   if (S._enParte || codEscrito(t)) return null;
-  if (/cancel|anul|cambi|reserv|retras|tarde|confirm|baja|somos|personas? (mas|menos)|apunt/.test(m.replace(/\bbuenas tardes\b|\bpor la tarde\b/g,' '))) return null;
-  var sueltas=String(t).replace(/\?+/g,'?').split(/(?<=\?)/), partes=[], conSigno=[];
+  // «¿Perros? ¿Hay que reservar?» no reserva nada: pregunta una norma, y se callaba (2-ene-2027).
+  if (/cancel|anul|cambi|reserv|retras|tarde|confirm|baja|somos|personas? (mas|menos)|apunt/.test(m.replace(/\bbuenas tardes\b|\bpor la tarde\b|\b(?:hay que|hace falta|es necesario|es obligatorio|tengo que|tenemos que) reservar\b/g,' '))) return null;
+  var sueltas=String(t).replace(/\?+/g,'?').split(/(?<=\?)/), partes=[], conSigno=[], pregunta=[];
   sueltas.forEach(function(q){
-    var signo=/\?\s*$/.test(q), trozos=q.split(RE_CORTE_ES).map(function(x){ return x.replace(RE_ENLACE_ES,'').trim(); })
+    var signo=/\?\s*$/.test(q), lista=listaDeTemas(q.replace(RE_ENLACE_ES,''));
+    if (lista){ lista.forEach(function(x){ partes.push(x); conSigno.push(true); pregunta.push(true); }); return; }
+    var trozos=q.split(RE_CORTE_ES).map(function(x){ return x.replace(RE_ENLACE_ES,'').trim(); })
       .filter(function(x){ return x.replace(/[¿?¡!.,;:\s\u200d\ufe0f]|[\ud800-\udfff]/g,'').length && !/^(?:(?:hola|buenas|buenos d[ií]as|buenas tardes|buenas noches|qu[eé] tal|(?:muchas |mil )?gracias|por favor|porfa|un saludo|saludos|disculp(?:a|ad|e|en)|perd[oó]n(?:a|ad|e|en)?|oye|che)[\s!.,]*)+$/i.test(x); });
-    trozos.forEach(function(x){ partes.push(x.replace(/\?$/,'').trim()); conSigno.push(signo && trozos.length===1); });
+    trozos.forEach(function(x){ partes.push(x.replace(/\?$/,'').trim()); conSigno.push(signo && trozos.length===1); pregunta.push(signo); });
   });
   /* «Me he perdido, ¿dónde estáis? ¿cuánto dura?» recibía solo «dura 2 horas». Quien no encuentra al
      grupo va primero, y lo demás puede esperar. */
@@ -6368,9 +6389,12 @@ function dosTemasES(t, m){
   if (cosas && !partes.some(function(x){ return RE_EMPIEZA_ES.test(x) && !/\b(?:problema|inconveniente)\b/i.test(x) && !COSAS_ES.some(function(c){ return c[0].test(sinTildes(x).toLowerCase()); }); })){
     partes=cosas; conSigno=cosas.map(function(){ return true; });
   }
-  if (partes.length<2 || partes.length>3) return null;
+  // Más de tres, solo si cada una es un tema de la lista: una parrafada no se trocea.
+  if (partes.length<2 || partes.length>6 || (partes.length>3 && !partes.every(temaSuelto))) return null;
   for (var i=0;i<partes.length;i++){
     var n=partes[i].split(/\s+/).length;
+    // El último se queda muchas veces sin cerrar: «perros? silla de ruedas».
+    if (temaSuelto(partes[i]) && (pregunta[i] || (i && conSigno[i-1]))){ conSigno[i]=true; partes[i]=partes[i].replace(/\bwc\b/i,'baño'); continue; }   // «wc» solo es demasiado corto para su regla
     if (RE_EMPIEZA_ES.test(partes[i]) ? n<2 : !(conSigno[i] && n>=3)) return null;
   }
   var foto=function(){ return { g:S.guiaDer||0, d:JSON.stringify(S.derivadas||[]) }; };
