@@ -1434,7 +1434,7 @@ html:not(.sin-plano)::before{ inset:0 0 auto; height:100vh; background:linear-gr
            interruptor, un tour es de pago cuando tiene precio (26-nov-2026). -->
       <div class="dia-pie">
         <div>
-      <button class="btn sec" id="ag-recargar" onclick="recargaManifiesto()">⟳&nbsp; Mirar si hay algo nuevo</button>
+      <button class="btn sec" id="ag-recargar" onclick="recargaManifiesto()">⟳&nbsp; Actualizar</button>
       <p class="mini muted" id="ag-recarga-pie">Esta lista es de hace un momento</p>
         </div>
         <div>
@@ -1444,7 +1444,7 @@ html:not(.sin-plano)::before{ inset:0 0 auto; height:100vh; background:linear-gr
       </div>
     </div>
     <div class="dia-decide" id="dia-decide">
-      <h2 class="dia-decide-tit">Además, te toca decidir <span class="chip gris" id="dia-chapa"></span></h2>
+      <h2 class="dia-decide-tit">Te toca decidir <span class="chip gris" id="dia-chapa"></span></h2>
       <div id="dia-no-pueden"></div>
   <div class="card exc" id="exc-grupo">
     <div class="fila">
@@ -1693,14 +1693,14 @@ html:not(.sin-plano)::before{ inset:0 0 auto; height:100vh; background:linear-gr
         <button type="button" class="btn mini sec" id="bd-configurar" onclick="buzonDemo.accion('configurar')">Simular configuración</button>
         <details class="mas"><summary>Qué se pide en el alta</summary><p>Tu correo y una contraseña. En Gmail, Yahoo o iCloud es una de aplicación, que se crea en tu cuenta; con el correo de tu propio dominio suele valer la del buzón. Audutor busca el servidor. Escríbela solo en tu panel. Los buzones de Microsoft (Outlook, Hotmail) aún no se pueden conectar: reenvía las reservas a un Gmail que uses solo para esto y conecta ese.</p></details>
       </div>
-      <div><h3>2 · Comprueba la recepción</h3><p class="mini">Un correo de prueba comprueba el acceso; la primera reserva, que se leen bien el recorrido, la fecha y las personas.</p><button type="button" class="btn mini sec" id="bd-recibir" onclick="buzonDemo.accion('recibir')">Simular recepción de ejemplo</button></div>
+      <div><h3>2 · Comprueba la recepción</h3><p class="mini">Un correo de prueba comprueba el acceso; la primera reserva, que se leen bien el tour, la fecha y las personas.</p><button type="button" class="btn mini sec" id="bd-recibir" onclick="buzonDemo.accion('recibir')">Simular recepción de ejemplo</button></div>
       <div><h3>3 · Revisa lo dudoso</h3><p class="mini">Ves el correo, lo que se ha leído y a qué salida va, y confirmas.</p><button type="button" class="btn mini sec" id="bd-revisar" onclick="buzonDemo.accion('revisar')">Revisar propuesta</button></div>
     </div>
     <p id="bd-pendientes" role="status" aria-live="polite"></p>
     <div id="bd-detalle" hidden style="border:1px solid var(--line);border-radius:10px;padding:16px;">
       <h3>Antes de incorporar</h3>
       <p><b>Original conservado:</b> Nueva reserva GW-DEMO-101 · Ana Gil · 3 personas · GuruWalk.</p>
-      <p><b>Datos leídos:</b> alta, nombre y tres personas. Falta asociar el recorrido.</p>
+      <p><b>Datos leídos:</b> alta, nombre y tres personas. Falta asociar el tour.</p>
       <p><b>Propuesta de este ejemplo:</b> añadir una reserva a la salida que está en marcha en la demo. En tu panel eliges una salida con fecha, hora y plazas disponibles.</p>
       <div class="fila" style="gap:8px;flex-wrap:wrap;"><button type="button" class="btn mini sec" id="bd-aplicar" onclick="buzonDemo.accion('aplicar')">Confirmar e incorporar</button><button type="button" class="btn mini sec" id="bd-volver" onclick="buzonDemo.accion('volver')">Volver sin cambios</button></div>
     </div>
@@ -1768,7 +1768,7 @@ html:not(.sin-plano)::before{ inset:0 0 auto; height:100vh; background:linear-gr
 
 <!-- ================= LIQUIDACIÓN ================= -->
 <section class="vista" id="v-liquidacion">
-  <div class="cab"><h1>Liquidación a guías</h1><span class="sub">tour a tour, con la cuenta siempre cuadrada</span>
+  <div class="cab"><h1>Pago a guías</h1><span class="sub">tour a tour, con la cuenta siempre cuadrada</span>
     <span style="margin-left:auto;" class="fila">
       <button class="btn mini sec" onclick="rangoRapido(7)">Últimos 7 días</button>
       <button class="btn mini sec" onclick="rangoRapido('mes')">Este mes</button>
@@ -4034,7 +4034,7 @@ var ABREV_WA={ q:'que', k:'que', ke:'que', qe:'que', xq:'porque', pq:'porque', x
    aquí, así que se cambian siempre; las que dependen de la frase van en `enOtrasPalabras`. */
 var DE_AMERICA={ aca:'aqui', alla:'alli', chau:'adios', chao:'adios', celular:'movil', celu:'movil',
   campera:'chaqueta', omnibus:'autobus', guagua:'autobus', cole:'colegio',
-  anotarme:'apuntarme', anotarnos:'apuntarnos', inscribirme:'apuntarme', inscribirnos:'apuntarnos', agendar:'reservar', carriola:'carrito',
+  anticipacion:'antelacion', anotarme:'apuntarme', anotarnos:'apuntarnos', inscribirme:'apuntarme', inscribirnos:'apuntarnos', agendar:'reservar', carriola:'carrito',
   mama:'madre', papa:'padre' };
 
 /* El vocabulario que las reglas necesitan reconocer. No es un diccionario: son las
@@ -4978,7 +4978,7 @@ function sizeDelMensaje(m){
    {delta:±N} | {abs:N} | null. Separado de sizeDelMensaje a propósito: «somos 2
    personas más» NO es «somos 2» — leerlo como absoluto encogería el grupo que crecía.
    El inglés se mira sobre el texto original: «fewer» llega mapeado a «pocas». */
-var RE_CANCELA_N=/\b(?:cancelar?|cancel[eo]s?|cancelas|anular?|quitar?|quitas|borrar?)(?:me|nos)? (?:a |las? |los |solo |a solo )*(\d{1,2}|una|un|uno|dos|tres|cuatro|cinco|seis)(?: (?:de l[oa]s|de nosotr[oa]s|personas?|plazas?|sitios?|entradas?)\b|\W*$)/;
+var RE_CANCELA_N=/\b(?:cancelar?|cancel[eo]s?|cancelas|anular?|quitar?|quitas|borrar?)(?:me|nos)? (?:a |las? |los |solo )*(\d{1,2}|una|un|uno|dos|tres|cuatro|cinco|seis)(?: (?:de l[oa]s|de nosotr[oa]s|personas?|plazas?|sitios?|entradas?)\b|\W*$)/;
 /* «AL FINAL SOMOS 2 ADULTOS Y 3 NIÑOS» SON CINCO (25-dic-2026). Se quedaba con el primer número, encogía la
    reserva a dos y decía «¡Hecho!»: el guía esperaba a menos gente de la que llegaba. Se suman los grupos; con
    todos con su nombre se guarda además quién es niño, que en el dinero no cuenta. */
@@ -6083,6 +6083,27 @@ var RE_SUICIDIO = new RegExp(
   '\\bcort(?:ado|arme|arse) las venas\\b|\\bautolesion|\\btomado (?:un (?:bote|monton|punado)|una caja|muchas|muchisimas|demasiadas|todas las|las) (?:de )?(?:pastillas|pildoras)\\b(?! (?:para|de la|del|que me|y (?:puedo|estoy|me encuentro)|contra)\\b)|' +
   '\\bvoy a (?:tirarme|lanzarme|saltar)\\b.{0,20}\\b(?:puente|ventana|balcon|azotea|via)\\b|\\bme voy a (?:tirar|lanzar) (?:por|de|del|desde)(?: la| el| un)? (?:puente|ventana|balcon|azotea|via|tren)\\b|\\bpuente\\b.{0,15}\\bvoy a saltar\\b|' +
   '\\bkill(?:ing)? (?:my|him|her)self\\b|\\b(?:end|ending|take|taking) my (?:own )?life\\b|\\bi want to die\\b|\\b(?:took|taken) (?:too many|a lot of|a bunch of|all (?:my|the|of my)) (?:pills|tablets)\\b|\\bno reason to (?:live|be alive|go on living)\\b|\\blife is(?:n.?t| not) worth living\\b|\\bdo ?n.?t want to (?:live|be alive)(?: any ?more)?\\W*$');
+/* CUATRO DE CUARENTA Y NUEVE AVISOS NO LLEGABAN A NADIE (pruebas del 2-ene-2027). «A mi hijo se le hincha la cara» recibía la
+   política de niños, y otros («me torcí el tobillo», «se golpeó la cabeza», «nos asaltaron») pasaban al encargado sin el 112:
+   estaba «torcido», no «torcí». Lo de ayer o lo del año pasado se pregunta desde casa, y una batalla de la visita no es un tiroteo. */
+var RE_URGENCIA_ENERO = new RegExp(
+  '\\b(?:se )?(?:me|te|le|les|nos) (?:esta |estan |ha |han )?hinch\\w+ (?:mucho |muchisimo |toda |todo |mas )*(?:la|el|los|las) (?:cara|garganta|lengua|boca|labios?|ojos?|cuello|parpados?)\\b|' +
+  '\\b(?:cara|garganta|lengua|boca|labios?|ojos?|cuello|parpados?) (?:se (?:me|le|les) (?:esta |estan |ha |han )?hinch\\w+|(?:muy |toda |todo |super )?hinchad[oa]s?\\b)|\\bhinchad[oa]s? (?:la|el|los) (?:cara|garganta|lengua|boca|labios?|ojos?|cuello)\\b|' +
+  '\\b(?:torci|torcio|torcido|doble|doblo|doblado|disloqu?e|disloco|dislocado|luxado) (?:mal )?(?:el |la |un |una |mi |su )?(?:tobillo|pie|rodilla|muneca|pierna|hombro|dedo)\\b|' +
+  '\\b(?:me|se|le) (?:(?:ha|he|han) )?(?:(?:golpe|peg)\\w+|di|dio|dado) (?:un |una )?(?:buen |buena |golpe |golpazo |porrazo |hostia |leche )*(?:muy fuerte |fuerte )?(?:en |contra |con )?la cabeza\\b|' +
+  '\\b(?:agarr|dio|dado|dando|dandol|tiene|tengo|teniendo|vino|sufr|hace|haciendo)\\w*\\b.{0,14}\\b(?:reaccion alergica|(?:shock|choque) (?:anafilactico|alergico))\\b|\\banafila|' +
+  '\\b(?:me|nos|le|les|lo|la|los|las) (?:(?:acaban de|quieren|quisieron|intentaron) )?(?:asalt|atrac|apunal|acuchill|agred|golpe|dispar|balace)(?:aron|ieron|ando|ar|ir)\\b|\\b(?:me|nos|le|les|lo|la|los|las) (?:han|ha) (?:asalt|acuchill|balace)ad[oa]s?\\b(?! (?:una?|la|mil|varias|muchas) )|' +
+  '\\b(?:hay|hubo|esta habiendo|escuch\\w+|oimos|oigo|oyen|oyeron|suenan?|en medio de) (?:\\w+ )?(?:balacera|tiroteo|tiros|disparos|balazos)\\b|\\bestan (?:disparando|balaceando)\\b|' +
+  '\\bpegando(?:se|le|les)? (?:a (?:la gente|todo el mundo|todos|(?:(?:una?|mis?|otr[oa]s?|nuestr[oa]s?|el|la|los|las) )?'+U_ALGUIEN+'\\b)|golpes|punetazos|patadas)\\b|\\bse estan (?:pegando|peleando)\\b(?! (?:los|las|el|la) (?:zapat|suel|pie))|' +
+  '\\b(?:twisted|sprained|broke|dislocated) (?:my|his|her|their|an?) (?:ankle|foot|knee|wrist|leg|arm|hip|shoulder)\\b|\\b(?:hit|banged|bumped|cracked) (?:my|his|her|their) head\\b|\\b(?:face|lips?|throat|tongue|eyes?) (?:is |are )?(?:\\w+ )?(?:swelling|swollen)\\b|\\b(?:having|has|got|have) (?:an? )?(?:bad |severe )?allergic reaction\\b|\\b(?:there is|there s|hear|heard|hearing) (?:a )?(?:shooting|gunshots?|shots)\\b');
+/* Lo que ya pasó, lo que se pregunta antes de ir y lo que cuenta el guía. «¿Puede venir alguien?» no es preguntar antes de ir. */
+var RE_YA_PASO = /\b(?:ante)?ayer\b|\bhace (?:una?|unos|unas|dos|tres|cuatro|\d+|varios|varias) (?:dias?|semanas?|mes(?:es)?|anos?)\b|\b(?:semana|mes|ano|lunes|martes|miercoles|jueves|viernes|finde|fin de semana) pasad[oa]\b|\bla (?:otra|ultima) vez\b|\b(?:puedo|podria|podre|podemos|podremos|puede|podra) (?:ir|venir|hacer|apuntarme|apuntarnos|participar) (?:igual |igualmente )?(?:al?|en|el|la) (?:el |la )?(?:tour|free|visita|ruta|paseo|recorrido)\b|\byesterday\b|\b(?:last (?:week|month|year)|(?:days?|weeks?|months?|years?) ago)\b|\bcan (?:i|we|he|she) still (?:come|join|do|go)\b/;
+var RE_TIROS_DE_ANTES = /\b(?:siglo|batalla|guerra|historia|leyenda|cuadro|epoca|revolucion|fusilamiento)\b|\bque ano\b|\b1[0-9]\d\d\b/;
+function urgenciaDeAhora(m){
+  if (RE_YA_PASO.test(m) && !/\b(?:hoy|ahora|ahorita|acaba|acaban|otra vez)\b/.test(m)) return false;
+  if (RE_TIROS_DE_ANTES.test(m)) m=m.replace(/\b(?:balacera|tiroteo|tiros|disparos|balazos|disparando)\b/g,' ');
+  return RE_URGENCIA_ENERO.test(m);
+}
 var RE_POR_SI_ACASO = /\bsi (?:luego |alli |al final )?(?:me|se|nos|alguien se|mi \w+ se) (?:mareo|marea|mareamos|encuentro mal|encuentra mal|desmaya|desmayo|caigo|cae|pongo mal|pone mal|pongo mala|siento mal|siente mal|cansa|lesiona)\b(?!.*\b(?:ha|he|esta|estoy|ahora|ya)\b)/;
 var RE_NO_VENDRA = /\bno (voy|vamos|puedo|podemos|podre|podremos|podra|puede|ire|iremos|vendre|vendremos)\b|manana|cancel|anul|\bayer\b/;
 
@@ -6098,7 +6119,7 @@ var P_COSA='(?:reservas?|entradas?|codigos?|correos?|nombres?|plazas?|billetes?|
 function quienFalta(quien, quienEN){
   var de='(?:mis?|nuestr[oa]s?|una?|el|la|al|los|las|dos|tres)', sea=de+' (?:(?:otr[oa]|pequen[oa]|dos|tres) )?'+quien+'\\b(?! jesus)';
   var sePerdio='se (?:me |nos |le |les )?(?:(?:ha|han|habia) )?(?:perdid[oa]|perdio|perdieron|extravi\\w+|escapad[oa]|escapo|escaparon|esfumad[oa]|esfumo|despistad[oa]|desorientad[oa])\\b(?! (?:(?:el|la|los|las|una?|mis?|nuestr[oa]) (?!(?:\\w+ )?'+quien+'\\b)|(?:parte|nada|lo|todo)\\b))';
-  var noEsta='(?:ya )?no (?:aparecen?|ha(?:n)? aparecido|esta(?:n)?(?= (?:por|en) ning\\w+| con nosotr[oa]s(?: y\\b|$)|$)|ha(?:n)? vuelto(?= |$))(?! (?:como|apuntad|registrad|inclui|inscrit))';
+  var noEsta='(?:ya )?no (?:aparecen?|ha(?:n)? aparecido|esta(?:n)?(?= (?:por|en) ning\\w+| con nosotr[oa]s(?: y\\b|$)| (?:y )?(?:l[oae]s? (?:hemos|he) perdido|no (?:l[oae]s? (?:veo|vemos|encuentro|encontramos)|(?:se|sabemos) (?:donde|adonde)))\\b|$)|ha(?:n)? vuelto(?= |$))(?! (?:como|apuntad|registrad|inclui|inscrit))';
   var verbo='(?:encuentr[oa]n?|encontramos|encontrar|veo|vemos|ver|localiz\\w+)';
   var deEN='(?:my|our|his|her|their|the|a) (?:(?:little|youngest|younger|older|oldest|elderly|baby|\\d{1,2}|year|years|old|yo) )*', seaEN=deEN+quienEN+'\\b';
   return new RegExp(
@@ -6141,6 +6162,11 @@ function capaCritica(t, lang){
   var emer = (typeof PG !== 'undefined' && PG.emer) || '112';
 
   // «¿Qué pasa si me mareo?» pregunta por si acaso: se contesta sin dar la alarma al equipo.
+  // «¿El seguro cubre si me caigo?» pregunta por el seguro, no por qué hacer al caerse (2-ene-2027).
+  if (es && RE_POR_SI_ACASO.test(m) && /\b(?:teneis|tienen|tiene|hay|habria|llevais|llevan|lleva|incluye|con|algun|un|el|vuestro|su|tu|del) (?:\w+ )?seguro\b|\bseguro (?:medico|de)\b|\bcubr(?:e|en|is|ir|iria)\b|\bpoliza\b/.test(m)){
+    registraDerivada(t, 'persona');
+    return 'Paso tu pregunta sobre el seguro al encargado para que compruebe la póliza.';
+  }
   if (es && RE_POR_SI_ACASO.test(m)) return 'Díselo al guía en el momento, que va contigo. Y si es una emergencia, llama al '+emer+' 🙂';
 
   // «Me he roto el pie, no podemos ir mañana» lo escribe desde casa quien quiere cancelar.
@@ -6182,7 +6208,7 @@ function capaCritica(t, lang){
     return xx ? fEN+'\n\n'+fES : (es ? fES : fEN);
   }
 
-  if (RE_URGENCIA.test(m) || RE_URGENCIA_28.test(/\bsilla de ruedas\b/.test(m) && !/\b(?:cayo|caido|caida|golpe|suelo|piso)\b/.test(m) ? m.replace(/\bno (?:se )?(?:puede )?(?:levanta|mueve|para)\w*/g,' ') : m) || noLeSueltan(m) || (RE_MALESTAR.test(m) && !RE_NO_VENDRA.test(m))){
+  if (RE_URGENCIA.test(m) || RE_URGENCIA_28.test(/\bsilla de ruedas\b/.test(m) && !/\b(?:cayo|caido|caida|golpe|suelo|piso)\b/.test(m) ? m.replace(/\bno (?:se )?(?:puede )?(?:levanta|mueve|para)\w*/g,' ') : m) || urgenciaDeAhora(m) || noLeSueltan(m) || (RE_MALESTAR.test(m) && !RE_NO_VENDRA.test(m))){
     registraDerivada(t, 'urgencia');
     anotaGuia('⚠️ URGENTE: posible emergencia avisada por el chat');
     var uES = 'Si es una emergencia, llama YA al '+emer+' y avisa al guía en el momento — está a tu lado. '+
@@ -6517,7 +6543,7 @@ function dichoAsi(m, t){
       && !/cancel|anul|cambi/.test(m)) return 'hasta cuando se puede reservar';
   if (/\b(apunt\w+|reserv\w+)\b.{0,20}\b(un rato|(una|dos|\d+) (horas?|minutos?|dias?)|el dia|la noche) antes\b|\bcon (cuanto|cuanta|que) (tiempo|antelacion)\b.{0,12}\b(reservo|reservamos|me punto|nos apuntamos)\b/.test(m)
       && !/cancel|anul|cambi|mi reserva|he reservado|tengo/.test(m)) return 'hasta cuando se puede reservar';
-  if (/\bcon (cuanto|cuanta|que) (tiempo|antelacion|margen)\b.{0,30}\b(llegar|estar|venir|ir|presentar\w*)\b|\bcuanto (tiempo )?antes\b.{0,15}\b(llegar|llego|llegamos|estar|venir|presentar\w*)\b/.test(m)
+  if (/\bcon (cuanto|cuanta|que) (?:de )?(tiempo|antelacion|margen)\b.{0,30}\b(llegar|llego|llegamos|estar|venir|ir|presentar\w*)\b|\bcuanto (tiempo )?antes\b.{0,15}\b(llegar|llego|llegamos|estar|venir|presentar\w*)\b/.test(m)
       && !/reserv|cancel|anul|cambi|apunt/.test(m)) return 'con cuanta antelacion hay que llegar';
   if (/\b(cuando|en que momento) (se paga|hay que pagar|pagamos|os pagamos|os pago|se pagar)|\b(se paga|pagamos|hay que pagar|se pagar).{0,14}\b(antes|despues|al final|al principio|al acabar|al llegar|al empezar)\b/.test(m)
       && !/propina|entrada/.test(m)){
@@ -7096,7 +7122,10 @@ function diceQueSi(m){
 }
 /* Los que no ven a nadie, aparte porque llevan palabras que la regla del perdido descarta («no veo
    ningún paraguas» no es un paraguas olvidado). */
-var RE_NO_LOS_VEO = /\bno (os|les|te) (veo|vemos)\b|\bno (veo|vemos) (a )?(ningun|ninguna|nadie)\b.{0,14}(paraguas|guia|grupo|cartel|bandera|chaleco|farol|\W*$)|\b(el|la) guia no (ha (venido|aparecido|llegado)|esta|aparece|viene|llega)\b|\bno (ha|han) (aparecido|llegado|venido) (nadie|el guia|la guia)\b|\bhabeis salido\b|\bpor donde (vais|andais|vamos a ir ahora)\b|\bdonde (andais|vais)\b|\bdonde esta (el|la) guia\b/;
+/* La señal del guía que no se ve (2-ene-2027): «no veo el paraguas» recibía «Muy fácil: busca el paraguas». «Mi paraguas» es uno
+   perdido, y «no hay paraguas si llueve» pregunta otra cosa. «De la» no se escribe junto: «de» y «la» ya lo casan, y de las dos
+   maneras a la vez cada repetición doblaba el tiempo (guia-no-se-atasca). */
+var RE_NO_LOS_VEO = /\bno (?:(?:lo |la )?(?:veo|vemos|encuentro|encontramos|localizo|localizamos|aparece|hay|se ve)) (?:por aqui |todavia |aun )?(?:(?:a )?(?:nadie|ningun[oa]?|el|la|vuestro|vuestra|su|tu|un|una|al guia|guia)(?: (?:con|del|de|guia|persona|chic[oa]|el|la|un|una))* )?(?:paraguas|cartel|bandera|banderin|chaleco|farol|pancarta|peto)\b(?!.{0,25}\b(?:lluev|lluvi|llover|mojar|prest|para tod))|\bno (os|les|te) (veo|vemos)\b|\bno (veo|vemos) (a )?(ningun|ninguna|nadie)\b.{0,14}(paraguas|guia|grupo|cartel|bandera|chaleco|farol|\W*$)|\b(el|la) guia no (ha (venido|aparecido|llegado)|esta|aparece|viene|llega)\b|\bno (ha|han) (aparecido|llegado|venido) (nadie|el guia|la guia)\b|\bhabeis salido\b|\bpor donde (vais|andais|vamos a ir ahora)\b|\bdonde (andais|vais)\b|\bdonde esta (el|la) guia\b/;
 /* YA ESTÁ EN EL PUNTO Y NO HAY NADIE (28-dic-2026): «llevo media hora esperando», «no aparece nadie». Esperar al guía o esperar
    sin más; «esperando a mi hermano» y «dos días esperando el correo» son otra cosa. */
 var RE_ESPERA_AHI = /\b(somos|soy) (los|las|el|la) unic[oa]s? (aqui|que hay|en (el|la) (punto|plaza|sitio|puerta))\b|\b(estoy|estamos|hemos llegado|he llegado|llegamos)\b.{0,30}\bno (hay|veo|vemos) (ningun )?(grupo|guia|tour)\b|\bno (aparece|viene|llega|vemos|veo|encontramos|acude|se presenta|se ve|esta) (a )?(nadie|al guia|(ningun|ninguna|el|la|nuestro|nuestra) (guia|grupo))\b|\baqui no (hay|esta|viene|aparece) (nadie|ningun guia|ninguna guia|(el|la) guia)\b|\bnadie (aparece|viene|llega|ha (venido|aparecido|llegado))\b|\b(el|la) guia no se (ha )?presenta(do)?\b|\b(llevo|llevamos|estoy|estamos|sigo|seguimos)\b(?!.{0,24}\b(dias?|semanas?|mes(es)?)\b).{0,30}\besperando(os|les)?(?=\W*$|\W*[,.;]| (al? (el |la )?guia|al grupo|a que (venga|vengan|vengais|llegue|lleguen|llegueis|aparezca)|a alguien|a ustedes|a vosotros|y|en|aqui|desde|hace)\b)/;
@@ -9574,7 +9603,7 @@ function recargaManifiesto(){
   AG_RECARGANDO = true; b.disabled = true; b.textContent = 'Mirando…';
   pie.textContent = '';
   setTimeout(function(){
-    AG_RECARGANDO = false; b.disabled = false; b.innerHTML = '⟳&nbsp; Mirar si hay algo nuevo';
+    AG_RECARGANDO = false; b.disabled = false; b.innerHTML = '⟳&nbsp; Actualizar';
     /* La demo alterna: la primera vez entra gente, la siguiente no. Las dos respuestas
        son igual de importantes y hay que verlas las dos. */
     AG_TRAIDO++;
@@ -9748,7 +9777,7 @@ var SUPLEMENTOS={
   noshow:    { n:'Mensajes', plan:'Pro', d:'Lo que toca mandar a cada viajero: la confirmación de la víspera, el recordatorio del día y el aviso a quien no llega, ya escritos para cada viajero. Tú los envías desde tu móvil.' },
   web:       { n:'Tu página de reservas', plan:'todos', d:'Tu página pública, sacada de lo que ya escribiste en el Cerebro: un bloque por tipo de pregunta y un campo vacío no sale. EL TOUR SE RESERVA AQUÍ, contra el aforo de verdad; los que llevan precio necesitan tu dirección de cobro. También abre la página de cada guía con su QR. Va en todos los planes: en Esencial con la marca «con Audutor», en los planes de pago con la tuya.' },
   cuadro:    { n:'Resultados', plan:'todos', d:'La analítica del negocio: ocupación, canales, propina por guía y por franja, no-shows. Para decidir con datos, no a ojo.' },
-  liquidacion:{ n:'Liquidación a guías', plan:'todos', d:'La cuenta de cada tour siempre cuadrada: reparto por % o tarifa fija, coste de canal, CSV e imprimir. El guía nunca paga.' },
+  liquidacion:{ n:'Pago a guías', plan:'todos', d:'La cuenta de cada tour siempre cuadrada: reparto por % o tarifa fija, coste de canal, CSV e imprimir. El guía nunca paga.' },
   /* Claves de gating INLINE (sin vista propia ni enlace de nav): las usa pintaGatesInline()
      para difuminar bloques dentro de vistas accesibles en todos los planes. */
   conciliacion:{ n:'Conciliación con plataformas', plan:'todos', d:'La lista de no-shows a reportar dentro del plazo de cada plataforma, montada sola con los ajustes del guía, para recuperar las comisiones.' },
@@ -10244,7 +10273,7 @@ document.querySelectorAll('aside nav a').forEach(function(a){
    entrada para GuIA y otra para las cuentas, como en el panel (`SECCIONES` de mando.js), y
    sin esta barra el Probar GuIA, la Conciliación y el Cuadro quedaban sin camino. Cada vista
    sigue siendo la suya: los enlaces de toda la demo a #chat o #cuadro llevan a donde iban. */
-var VISTAS_JUNTAS = [ [['canales','Correo'],['web','Página de reservas']], [['datos','Cerebro'],['cerebro','Lo que no supo'],['chat','Probar GuIA']], [['liquidacion','Liquidación a guías'],['ahorro','Conciliación y ahorro'],['cuadro','Resultados']] ];
+var VISTAS_JUNTAS = [ [['canales','Correo'],['web','Página de reservas']], [['datos','Cerebro'],['cerebro','Lo que no supo'],['chat','Probar GuIA']], [['liquidacion','Pago a guías'],['ahorro','Conciliación y ahorro'],['cuadro','Resultados']] ];
 VISTAS_JUNTAS.forEach(function(grupo){
   grupo.forEach(function(op){
     var sec = document.getElementById('v-'+op[0]); if (!sec) return;
@@ -10868,7 +10897,7 @@ var DIA_TXT = {
   porConfirmar:function(g){ return g+' · aún no ha confirmado'; }, recordar:'Recordárselo', recordado:function(h){ return ' · se lo has recordado a las '+h; },
   abrir:'Abrir', plegar:'Plegar', antesHora:function(h){ return 'antes '+h; },
   porResolver:function(n){ return n ? n+' por resolver' : 'todo en orden'; },
-  teToca:function(n){ return 'Además, te toca decidir: <b>'+n+plural(n,' cosa',' cosas')+'</b>'; },
+  teToca:function(n){ return 'Te toca decidir: <b>'+n+plural(n,' cosa',' cosas')+'</b>'; },
   noPuedeTit:function(r){ return '🙅 '+r.n+' no puede venir'; },
   noPuedePie:function(r, t){ return r.p+plural(r.p,' persona',' personas')+' · '+t.tit+' de las '+t.hora+'. '+(/web/i.test(r.canal) ? 'Quítala de la lista para dejar libre la plaza.' : 'Si no la ha cancelado en '+r.canal+', cancélala allí.'); },
   noPuedeHecho:'✓ Hecho',
@@ -10910,7 +10939,7 @@ var DIA_TXT = {
   motivos:['No apareció','Avisó tarde','Fue a otro grupo'],
   avisar:function(n){ return '✉️ Avisar al encargado: '+plural(n,'falta ','faltan ')+n+plural(n,' reserva',' reservas'); },
   hasAvisado:function(h){ return '✉️ Has avisado al encargado a las '+h+'. Les escribe él.'; },
-  algo:'¿Algo que deba saber el encargado?', algoOps:[['Hubo una incidencia','Incidencia: '],['Cambió el punto','Cambió el punto de encuentro: ']],
+  algo:'¿Algo para el encargado?', algoOps:[['Hubo una incidencia','Incidencia: '],['Cambió el punto','Cambió el punto de encuentro: ']],
   ganadoTour:function(mio, casa){ return 'Te corresponden <b>'+mio+'</b> de este tour. La casa se queda '+casa+'.'; },
   ganadoMes:function(m, mio){ return 'En '+MESES_LARGO[m-1]+' llevas '+mio; },
   ganadoPie:function(n, p, casa){ return n+plural(n,' tour',' tours')+' y '+p+plural(p,' persona',' personas')+'. Para la casa son '+casa+'; la propina es tuya.'; }
@@ -11941,7 +11970,7 @@ function pintaPorMandar(){
   var l=res.filter(function(a){ return !a.escrito; }), faltan=res.filter(function(a){ return a.escrito; });
   if (l.length){
     tit.textContent='Por mandar · '+l.length;
-    c.appendChild(creaDia('p','mini muted','No salen solos: cada uno se abre en tu WhatsApp ya escrito, lo mandas y lo marcas. Mañana a las '+s.t.hora+' · '+s.t.tit+'.'));
+    c.appendChild(creaDia('p','mini muted','Se abren ya escritos en tu WhatsApp: los mandas tú y los marcas. Mañana a las '+s.t.hora+' · '+s.t.tit+'.'));
     /* Seguidos, o la lista plegada desde cuatro, como en la app: nueve filas eran dos pantallas del móvil. */
     if (l.length<2) S.seguidos=false;
     else boton(S.seguidos?'Ver la lista':'Mandar los '+l.length+' seguidos',S.seguidos?'sec':'',function(){ S.seguidos=!S.seguidos; pintaPorMandar(); },c);
@@ -12824,7 +12853,7 @@ function abreFichaGuia(nombre){
       '<p class="mini muted">Lo que no ha marcado no es un sí: es que no ha dicho nada.</p>'+
     '</div></div>'+
     '<p class="mini muted" style="margin:14px 0 0;">Sale de la misma liquidación que ves en '+
-      '<b>💷 Liquidación a guías</b>: si cambias ahí el reparto, estas cifras cambian con él. '+
+      '<b>💷 Pago a guías</b>: si cambias ahí el reparto, estas cifras cambian con él. '+
       '<b>Esta ficha no puntúa a nadie</b> — son sus números, y la lectura la haces tú.</p>';
 
   document.getElementById('ficha-overlay').classList.add('ver');
@@ -13717,7 +13746,7 @@ var buzonDemo = (function(){
     document.getElementById('bd-detalle').hidden=!revisando;
     document.getElementById('bd-pendientes').textContent=fase<2
       ? t('Todavía no ha entrado ningún correo.','No messages received. Configuration is not proof of reception.')
-      : fase===2 ? t('1 pendiente · recorrido sin asociar. Revisa antes de incorporarla.','1 pending · unmatched tour. Review before adding it.')
+      : fase===2 ? t('1 pendiente · tour sin asociar. Revisa antes de incorporarla.','1 pending · unmatched tour. Review before adding it.')
       : t('Incorporada una vez a la salida. Un reintento no añade otra reserva.','Added once to the manifest. Retrying does not add another booking.');
   }
   function accion(a){

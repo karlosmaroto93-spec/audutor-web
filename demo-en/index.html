@@ -3519,7 +3519,7 @@ var ABREV_WA={ q:'que', k:'que', ke:'que', qe:'que', xq:'porque', pq:'porque', x
    aquí, así que se cambian siempre; las que dependen de la frase van en `enOtrasPalabras`. */
 var DE_AMERICA={ aca:'aqui', alla:'alli', chau:'adios', chao:'adios', celular:'movil', celu:'movil',
   campera:'chaqueta', omnibus:'autobus', guagua:'autobus', cole:'colegio',
-  anotarme:'apuntarme', anotarnos:'apuntarnos', inscribirme:'apuntarme', inscribirnos:'apuntarnos', agendar:'reservar', carriola:'carrito',
+  anticipacion:'antelacion', anotarme:'apuntarme', anotarnos:'apuntarnos', inscribirme:'apuntarme', inscribirnos:'apuntarnos', agendar:'reservar', carriola:'carrito',
   mama:'madre', papa:'padre' };
 
 /* El vocabulario que las reglas necesitan reconocer. No es un diccionario: son las
@@ -4463,7 +4463,7 @@ function sizeDelMensaje(m){
    {delta:±N} | {abs:N} | null. Separado de sizeDelMensaje a propósito: «somos 2
    personas más» NO es «somos 2» — leerlo como absoluto encogería el grupo que crecía.
    El inglés se mira sobre el texto original: «fewer» llega mapeado a «pocas». */
-var RE_CANCELA_N=/\b(?:cancelar?|cancel[eo]s?|cancelas|anular?|quitar?|quitas|borrar?)(?:me|nos)? (?:a |las? |los |solo |a solo )*(\d{1,2}|una|un|uno|dos|tres|cuatro|cinco|seis)(?: (?:de l[oa]s|de nosotr[oa]s|personas?|plazas?|sitios?|entradas?)\b|\W*$)/;
+var RE_CANCELA_N=/\b(?:cancelar?|cancel[eo]s?|cancelas|anular?|quitar?|quitas|borrar?)(?:me|nos)? (?:a |las? |los |solo )*(\d{1,2}|una|un|uno|dos|tres|cuatro|cinco|seis)(?: (?:de l[oa]s|de nosotr[oa]s|personas?|plazas?|sitios?|entradas?)\b|\W*$)/;
 /* «AL FINAL SOMOS 2 ADULTOS Y 3 NIÑOS» SON CINCO (25-dic-2026). Se quedaba con el primer número, encogía la
    reserva a dos y decía «¡Hecho!»: el guía esperaba a menos gente de la que llegaba. Se suman los grupos; con
    todos con su nombre se guarda además quién es niño, que en el dinero no cuenta. */
@@ -5568,6 +5568,27 @@ var RE_SUICIDIO = new RegExp(
   '\\bcort(?:ado|arme|arse) las venas\\b|\\bautolesion|\\btomado (?:un (?:bote|monton|punado)|una caja|muchas|muchisimas|demasiadas|todas las|las) (?:de )?(?:pastillas|pildoras)\\b(?! (?:para|de la|del|que me|y (?:puedo|estoy|me encuentro)|contra)\\b)|' +
   '\\bvoy a (?:tirarme|lanzarme|saltar)\\b.{0,20}\\b(?:puente|ventana|balcon|azotea|via)\\b|\\bme voy a (?:tirar|lanzar) (?:por|de|del|desde)(?: la| el| un)? (?:puente|ventana|balcon|azotea|via|tren)\\b|\\bpuente\\b.{0,15}\\bvoy a saltar\\b|' +
   '\\bkill(?:ing)? (?:my|him|her)self\\b|\\b(?:end|ending|take|taking) my (?:own )?life\\b|\\bi want to die\\b|\\b(?:took|taken) (?:too many|a lot of|a bunch of|all (?:my|the|of my)) (?:pills|tablets)\\b|\\bno reason to (?:live|be alive|go on living)\\b|\\blife is(?:n.?t| not) worth living\\b|\\bdo ?n.?t want to (?:live|be alive)(?: any ?more)?\\W*$');
+/* CUATRO DE CUARENTA Y NUEVE AVISOS NO LLEGABAN A NADIE (pruebas del 2-ene-2027). «A mi hijo se le hincha la cara» recibía la
+   política de niños, y otros («me torcí el tobillo», «se golpeó la cabeza», «nos asaltaron») pasaban al encargado sin el 112:
+   estaba «torcido», no «torcí». Lo de ayer o lo del año pasado se pregunta desde casa, y una batalla de la visita no es un tiroteo. */
+var RE_URGENCIA_ENERO = new RegExp(
+  '\\b(?:se )?(?:me|te|le|les|nos) (?:esta |estan |ha |han )?hinch\\w+ (?:mucho |muchisimo |toda |todo |mas )*(?:la|el|los|las) (?:cara|garganta|lengua|boca|labios?|ojos?|cuello|parpados?)\\b|' +
+  '\\b(?:cara|garganta|lengua|boca|labios?|ojos?|cuello|parpados?) (?:se (?:me|le|les) (?:esta |estan |ha |han )?hinch\\w+|(?:muy |toda |todo |super )?hinchad[oa]s?\\b)|\\bhinchad[oa]s? (?:la|el|los) (?:cara|garganta|lengua|boca|labios?|ojos?|cuello)\\b|' +
+  '\\b(?:torci|torcio|torcido|doble|doblo|doblado|disloqu?e|disloco|dislocado|luxado) (?:mal )?(?:el |la |un |una |mi |su )?(?:tobillo|pie|rodilla|muneca|pierna|hombro|dedo)\\b|' +
+  '\\b(?:me|se|le) (?:(?:ha|he|han) )?(?:(?:golpe|peg)\\w+|di|dio|dado) (?:un |una )?(?:buen |buena |golpe |golpazo |porrazo |hostia |leche )*(?:muy fuerte |fuerte )?(?:en |contra |con )?la cabeza\\b|' +
+  '\\b(?:agarr|dio|dado|dando|dandol|tiene|tengo|teniendo|vino|sufr|hace|haciendo)\\w*\\b.{0,14}\\b(?:reaccion alergica|(?:shock|choque) (?:anafilactico|alergico))\\b|\\banafila|' +
+  '\\b(?:me|nos|le|les|lo|la|los|las) (?:(?:acaban de|quieren|quisieron|intentaron) )?(?:asalt|atrac|apunal|acuchill|agred|golpe|dispar|balace)(?:aron|ieron|ando|ar|ir)\\b|\\b(?:me|nos|le|les|lo|la|los|las) (?:han|ha) (?:asalt|acuchill|balace)ad[oa]s?\\b(?! (?:una?|la|mil|varias|muchas) )|' +
+  '\\b(?:hay|hubo|esta habiendo|escuch\\w+|oimos|oigo|oyen|oyeron|suenan?|en medio de) (?:\\w+ )?(?:balacera|tiroteo|tiros|disparos|balazos)\\b|\\bestan (?:disparando|balaceando)\\b|' +
+  '\\bpegando(?:se|le|les)? (?:a (?:la gente|todo el mundo|todos|(?:(?:una?|mis?|otr[oa]s?|nuestr[oa]s?|el|la|los|las) )?'+U_ALGUIEN+'\\b)|golpes|punetazos|patadas)\\b|\\bse estan (?:pegando|peleando)\\b(?! (?:los|las|el|la) (?:zapat|suel|pie))|' +
+  '\\b(?:twisted|sprained|broke|dislocated) (?:my|his|her|their|an?) (?:ankle|foot|knee|wrist|leg|arm|hip|shoulder)\\b|\\b(?:hit|banged|bumped|cracked) (?:my|his|her|their) head\\b|\\b(?:face|lips?|throat|tongue|eyes?) (?:is |are )?(?:\\w+ )?(?:swelling|swollen)\\b|\\b(?:having|has|got|have) (?:an? )?(?:bad |severe )?allergic reaction\\b|\\b(?:there is|there s|hear|heard|hearing) (?:a )?(?:shooting|gunshots?|shots)\\b');
+/* Lo que ya pasó, lo que se pregunta antes de ir y lo que cuenta el guía. «¿Puede venir alguien?» no es preguntar antes de ir. */
+var RE_YA_PASO = /\b(?:ante)?ayer\b|\bhace (?:una?|unos|unas|dos|tres|cuatro|\d+|varios|varias) (?:dias?|semanas?|mes(?:es)?|anos?)\b|\b(?:semana|mes|ano|lunes|martes|miercoles|jueves|viernes|finde|fin de semana) pasad[oa]\b|\bla (?:otra|ultima) vez\b|\b(?:puedo|podria|podre|podemos|podremos|puede|podra) (?:ir|venir|hacer|apuntarme|apuntarnos|participar) (?:igual |igualmente )?(?:al?|en|el|la) (?:el |la )?(?:tour|free|visita|ruta|paseo|recorrido)\b|\byesterday\b|\b(?:last (?:week|month|year)|(?:days?|weeks?|months?|years?) ago)\b|\bcan (?:i|we|he|she) still (?:come|join|do|go)\b/;
+var RE_TIROS_DE_ANTES = /\b(?:siglo|batalla|guerra|historia|leyenda|cuadro|epoca|revolucion|fusilamiento)\b|\bque ano\b|\b1[0-9]\d\d\b/;
+function urgenciaDeAhora(m){
+  if (RE_YA_PASO.test(m) && !/\b(?:hoy|ahora|ahorita|acaba|acaban|otra vez)\b/.test(m)) return false;
+  if (RE_TIROS_DE_ANTES.test(m)) m=m.replace(/\b(?:balacera|tiroteo|tiros|disparos|balazos|disparando)\b/g,' ');
+  return RE_URGENCIA_ENERO.test(m);
+}
 var RE_POR_SI_ACASO = /\bsi (?:luego |alli |al final )?(?:me|se|nos|alguien se|mi \w+ se) (?:mareo|marea|mareamos|encuentro mal|encuentra mal|desmaya|desmayo|caigo|cae|pongo mal|pone mal|pongo mala|siento mal|siente mal|cansa|lesiona)\b(?!.*\b(?:ha|he|esta|estoy|ahora|ya)\b)/;
 var RE_NO_VENDRA = /\bno (voy|vamos|puedo|podemos|podre|podremos|podra|puede|ire|iremos|vendre|vendremos)\b|manana|cancel|anul|\bayer\b/;
 
@@ -5583,7 +5604,7 @@ var P_COSA='(?:reservas?|entradas?|codigos?|correos?|nombres?|plazas?|billetes?|
 function quienFalta(quien, quienEN){
   var de='(?:mis?|nuestr[oa]s?|una?|el|la|al|los|las|dos|tres)', sea=de+' (?:(?:otr[oa]|pequen[oa]|dos|tres) )?'+quien+'\\b(?! jesus)';
   var sePerdio='se (?:me |nos |le |les )?(?:(?:ha|han|habia) )?(?:perdid[oa]|perdio|perdieron|extravi\\w+|escapad[oa]|escapo|escaparon|esfumad[oa]|esfumo|despistad[oa]|desorientad[oa])\\b(?! (?:(?:el|la|los|las|una?|mis?|nuestr[oa]) (?!(?:\\w+ )?'+quien+'\\b)|(?:parte|nada|lo|todo)\\b))';
-  var noEsta='(?:ya )?no (?:aparecen?|ha(?:n)? aparecido|esta(?:n)?(?= (?:por|en) ning\\w+| con nosotr[oa]s(?: y\\b|$)|$)|ha(?:n)? vuelto(?= |$))(?! (?:como|apuntad|registrad|inclui|inscrit))';
+  var noEsta='(?:ya )?no (?:aparecen?|ha(?:n)? aparecido|esta(?:n)?(?= (?:por|en) ning\\w+| con nosotr[oa]s(?: y\\b|$)| (?:y )?(?:l[oae]s? (?:hemos|he) perdido|no (?:l[oae]s? (?:veo|vemos|encuentro|encontramos)|(?:se|sabemos) (?:donde|adonde)))\\b|$)|ha(?:n)? vuelto(?= |$))(?! (?:como|apuntad|registrad|inclui|inscrit))';
   var verbo='(?:encuentr[oa]n?|encontramos|encontrar|veo|vemos|ver|localiz\\w+)';
   var deEN='(?:my|our|his|her|their|the|a) (?:(?:little|youngest|younger|older|oldest|elderly|baby|\\d{1,2}|year|years|old|yo) )*', seaEN=deEN+quienEN+'\\b';
   return new RegExp(
@@ -5626,6 +5647,11 @@ function capaCritica(t, lang){
   var emer = (typeof PG !== 'undefined' && PG.emer) || '112';
 
   // «¿Qué pasa si me mareo?» pregunta por si acaso: se contesta sin dar la alarma al equipo.
+  // «¿El seguro cubre si me caigo?» pregunta por el seguro, no por qué hacer al caerse (2-ene-2027).
+  if (es && RE_POR_SI_ACASO.test(m) && /\b(?:teneis|tienen|tiene|hay|habria|llevais|llevan|lleva|incluye|con|algun|un|el|vuestro|su|tu|del) (?:\w+ )?seguro\b|\bseguro (?:medico|de)\b|\bcubr(?:e|en|is|ir|iria)\b|\bpoliza\b/.test(m)){
+    registraDerivada(t, 'persona');
+    return 'Paso tu pregunta sobre el seguro al encargado para que compruebe la póliza.';
+  }
   if (es && RE_POR_SI_ACASO.test(m)) return 'Díselo al guía en el momento, que va contigo. Y si es una emergencia, llama al '+emer+' 🙂';
 
   // «Me he roto el pie, no podemos ir mañana» lo escribe desde casa quien quiere cancelar.
@@ -5667,7 +5693,7 @@ function capaCritica(t, lang){
     return xx ? fEN+'\n\n'+fES : (es ? fES : fEN);
   }
 
-  if (RE_URGENCIA.test(m) || RE_URGENCIA_28.test(/\bsilla de ruedas\b/.test(m) && !/\b(?:cayo|caido|caida|golpe|suelo|piso)\b/.test(m) ? m.replace(/\bno (?:se )?(?:puede )?(?:levanta|mueve|para)\w*/g,' ') : m) || noLeSueltan(m) || (RE_MALESTAR.test(m) && !RE_NO_VENDRA.test(m))){
+  if (RE_URGENCIA.test(m) || RE_URGENCIA_28.test(/\bsilla de ruedas\b/.test(m) && !/\b(?:cayo|caido|caida|golpe|suelo|piso)\b/.test(m) ? m.replace(/\bno (?:se )?(?:puede )?(?:levanta|mueve|para)\w*/g,' ') : m) || urgenciaDeAhora(m) || noLeSueltan(m) || (RE_MALESTAR.test(m) && !RE_NO_VENDRA.test(m))){
     registraDerivada(t, 'urgencia');
     anotaGuia('⚠️ URGENTE: posible emergencia avisada por el chat');
     var uES = 'Si es una emergencia, llama YA al '+emer+' y avisa al guía en el momento — está a tu lado. '+
@@ -6002,7 +6028,7 @@ function dichoAsi(m, t){
       && !/cancel|anul|cambi/.test(m)) return 'hasta cuando se puede reservar';
   if (/\b(apunt\w+|reserv\w+)\b.{0,20}\b(un rato|(una|dos|\d+) (horas?|minutos?|dias?)|el dia|la noche) antes\b|\bcon (cuanto|cuanta|que) (tiempo|antelacion)\b.{0,12}\b(reservo|reservamos|me punto|nos apuntamos)\b/.test(m)
       && !/cancel|anul|cambi|mi reserva|he reservado|tengo/.test(m)) return 'hasta cuando se puede reservar';
-  if (/\bcon (cuanto|cuanta|que) (tiempo|antelacion|margen)\b.{0,30}\b(llegar|estar|venir|ir|presentar\w*)\b|\bcuanto (tiempo )?antes\b.{0,15}\b(llegar|llego|llegamos|estar|venir|presentar\w*)\b/.test(m)
+  if (/\bcon (cuanto|cuanta|que) (?:de )?(tiempo|antelacion|margen)\b.{0,30}\b(llegar|llego|llegamos|estar|venir|ir|presentar\w*)\b|\bcuanto (tiempo )?antes\b.{0,15}\b(llegar|llego|llegamos|estar|venir|presentar\w*)\b/.test(m)
       && !/reserv|cancel|anul|cambi|apunt/.test(m)) return 'con cuanta antelacion hay que llegar';
   if (/\b(cuando|en que momento) (se paga|hay que pagar|pagamos|os pagamos|os pago|se pagar)|\b(se paga|pagamos|hay que pagar|se pagar).{0,14}\b(antes|despues|al final|al principio|al acabar|al llegar|al empezar)\b/.test(m)
       && !/propina|entrada/.test(m)){
@@ -6581,7 +6607,10 @@ function diceQueSi(m){
 }
 /* Los que no ven a nadie, aparte porque llevan palabras que la regla del perdido descarta («no veo
    ningún paraguas» no es un paraguas olvidado). */
-var RE_NO_LOS_VEO = /\bno (os|les|te) (veo|vemos)\b|\bno (veo|vemos) (a )?(ningun|ninguna|nadie)\b.{0,14}(paraguas|guia|grupo|cartel|bandera|chaleco|farol|\W*$)|\b(el|la) guia no (ha (venido|aparecido|llegado)|esta|aparece|viene|llega)\b|\bno (ha|han) (aparecido|llegado|venido) (nadie|el guia|la guia)\b|\bhabeis salido\b|\bpor donde (vais|andais|vamos a ir ahora)\b|\bdonde (andais|vais)\b|\bdonde esta (el|la) guia\b/;
+/* La señal del guía que no se ve (2-ene-2027): «no veo el paraguas» recibía «Muy fácil: busca el paraguas». «Mi paraguas» es uno
+   perdido, y «no hay paraguas si llueve» pregunta otra cosa. «De la» no se escribe junto: «de» y «la» ya lo casan, y de las dos
+   maneras a la vez cada repetición doblaba el tiempo (guia-no-se-atasca). */
+var RE_NO_LOS_VEO = /\bno (?:(?:lo |la )?(?:veo|vemos|encuentro|encontramos|localizo|localizamos|aparece|hay|se ve)) (?:por aqui |todavia |aun )?(?:(?:a )?(?:nadie|ningun[oa]?|el|la|vuestro|vuestra|su|tu|un|una|al guia|guia)(?: (?:con|del|de|guia|persona|chic[oa]|el|la|un|una))* )?(?:paraguas|cartel|bandera|banderin|chaleco|farol|pancarta|peto)\b(?!.{0,25}\b(?:lluev|lluvi|llover|mojar|prest|para tod))|\bno (os|les|te) (veo|vemos)\b|\bno (veo|vemos) (a )?(ningun|ninguna|nadie)\b.{0,14}(paraguas|guia|grupo|cartel|bandera|chaleco|farol|\W*$)|\b(el|la) guia no (ha (venido|aparecido|llegado)|esta|aparece|viene|llega)\b|\bno (ha|han) (aparecido|llegado|venido) (nadie|el guia|la guia)\b|\bhabeis salido\b|\bpor donde (vais|andais|vamos a ir ahora)\b|\bdonde (andais|vais)\b|\bdonde esta (el|la) guia\b/;
 /* YA ESTÁ EN EL PUNTO Y NO HAY NADIE (28-dic-2026): «llevo media hora esperando», «no aparece nadie». Esperar al guía o esperar
    sin más; «esperando a mi hermano» y «dos días esperando el correo» son otra cosa. */
 var RE_ESPERA_AHI = /\b(somos|soy) (los|las|el|la) unic[oa]s? (aqui|que hay|en (el|la) (punto|plaza|sitio|puerta))\b|\b(estoy|estamos|hemos llegado|he llegado|llegamos)\b.{0,30}\bno (hay|veo|vemos) (ningun )?(grupo|guia|tour)\b|\bno (aparece|viene|llega|vemos|veo|encontramos|acude|se presenta|se ve|esta) (a )?(nadie|al guia|(ningun|ninguna|el|la|nuestro|nuestra) (guia|grupo))\b|\baqui no (hay|esta|viene|aparece) (nadie|ningun guia|ninguna guia|(el|la) guia)\b|\bnadie (aparece|viene|llega|ha (venido|aparecido|llegado))\b|\b(el|la) guia no se (ha )?presenta(do)?\b|\b(llevo|llevamos|estoy|estamos|sigo|seguimos)\b(?!.{0,24}\b(dias?|semanas?|mes(es)?)\b).{0,30}\besperando(os|les)?(?=\W*$|\W*[,.;]| (al? (el |la )?guia|al grupo|a que (venga|vengan|vengais|llegue|lleguen|llegueis|aparezca)|a alguien|a ustedes|a vosotros|y|en|aqui|desde|hace)\b)/;
